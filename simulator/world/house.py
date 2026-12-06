@@ -27,15 +27,10 @@ class World:
         init.update({k: v for k, v in scen["initial_state"].items() if k != "rooms"})
         per_room = scen["initial_state"].get("rooms", {})
 
-        weather = scen["weather"]
-        self.weather = {
-            "t_out_c": weather["t_mean_c"],  # właściwa wartość liczona w weather.py
-            "cloud": weather["cloud"][0]["value"],
-            "rain": weather["rain"][0]["value"],
-            "irradiance_w_m2": 0.0,
-            "outdoor_lux": 0.0,
-        }
-        self.price_pln_kwh = None  # liczone w energy.py
+        # Pogodę i cenę liczą weather.py i energy.py w każdym kroku, przed zapisem stanu.
+        self.weather = {"t_out_c": None, "cloud": None, "rain": None,
+                        "irradiance_w_m2": None, "outdoor_lux": None}
+        self.price_pln_kwh = None
         self.tariff_zone = None
 
         self.rooms = {}

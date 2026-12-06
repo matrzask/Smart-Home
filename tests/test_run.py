@@ -37,3 +37,20 @@ def test_same_seed_same_log(tmp_path):
     b = run_offline(tmp_path, "b", "--seed", "3")
     strip = lambda evs: [e for e in evs if e["type"] not in ("run_start", "run_end")]
     assert strip(a) == strip(b)
+
+
+def test_energy_never_decreases(tmp_path):
+    states = [e["state"] for e in run_offline(tmp_path, "a") if e["type"] == "state"]
+    totals = [s["energy_total_kwh"] for s in states]
+    costs = [s["cost_total_pln"] for s in states]
+    assert all(a <= b for a, b in zip(totals, totals[1:]))
+    assert all(a <= b for a, b in zip(costs, costs[1:]))
+    assert totals[-1] > 0
+
+
+def test_different_seed_different_weather(tmp_path):
+    def t_out(run_id, seed):
+        return [e["state"]["weather"]["t_out_c"] for e in run_offline(tmp_path, run_id, "--seed", seed)
+                if e["type"] == "state"]
+    assert t_out("a", "1") == t_out("b", "1")
+    assert t_out("a", "1") != t_out("c", "2")

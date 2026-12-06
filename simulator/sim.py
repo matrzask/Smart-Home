@@ -20,7 +20,9 @@ import config
 from clock import Clock
 from logger import EventLog
 from rng import make_rngs
+from world import energy, light, thermal
 from world.house import World
+from world.weather import Weather
 
 TOPIC_CLOCK = "or/clock"
 TOPIC_CONTROL = "or/control"
@@ -58,6 +60,18 @@ class Mqtt:
         self.client.disconnect()
 
 
+def step_physics(world, weather, clock, sim):
+    """Krok fizyki w kolejności z sekcji 9.1: pogoda, rolety, ogrzewanie, temperatura, światło, energia."""
+    physics = sim["physics"]
+    dt_s = sim["minutes_per_tick"] * 60
+    weather.step(world, clock, physics)
+    light.step_blinds(world, physics)
+    thermal.step_heaters(world, physics)
+    thermal.step_temperatures(world, physics, dt_s)
+    light.update_lux(world, physics)
+    energy.step(world, physics, sim["tariff"], clock.hour(), dt_s)
+
+
 def run(args):
     cfg = config.load(args.config, seed=args.seed, scenario=args.scenario,
                       tick_real_seconds=args.tick_real_seconds)
@@ -70,9 +84,10 @@ def run(args):
     (run_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
     log = EventLog(run_dir / "events.jsonl")
 
-    rngs = make_rngs(seed)  # używane od dnia 2 (pogoda, mieszkańcy, czujniki)
+    rngs = make_rngs(seed)
     clock = Clock(scen["start_time"], sim["minutes_per_tick"])
     world = World(cfg, clock)
+    weather = Weather(scen["weather"], rngs["weather"])
 
     mqtt = None
     if not args.offline:
@@ -88,7 +103,8 @@ def run(args):
         # 2. Akcje agentów odebrane od poprzedniego kroku.
         # 3. Zdarzenia scenariusza.
         # 4. Mieszkańcy.
-        # 5. Fizyka: pogoda, rolety, ogrzewanie, temperatura, światło, energia.
+        # 5. Fizyka.
+        step_physics(world, weather, clock, sim)
         # 6. Prawdziwy stan do logu.
         log.write("state", tick, now, state=world.to_dict())
         # 7. Publikacje: zegar, czujniki, komendy, stan dla wizualizatora.

@@ -18,6 +18,7 @@ def make_world(monkeypatch, initial_state=None):
 def test_initial_state(monkeypatch):
     rooms = make_world(monkeypatch).rooms
     assert all(r["temp_c"] == 20.5 for r in rooms.values())
+    assert all(r["lux"] == 0 and r["heater_u"] == 0 for r in rooms.values())
     assert all(not r["lamp"]["on"] for r in rooms.values())
     assert rooms["salon"]["setpoint_c"] == 21.0
     assert rooms["salon"]["blinds_pos"] == 100
