@@ -89,6 +89,9 @@ def run(args):
     clock = Clock(scen["start_time"], sim["minutes_per_tick"])
     world = World(cfg, clock)
     weather = Weather(scen["weather"], rngs["weather"])
+    # Światło dzienne na starcie, żeby mieszkańcy wiedzieli, czy jest ciemno (bez losowania pogody).
+    weather.update(world, clock, sim["physics"])
+    light.update_lux(world, sim["physics"])
     residents = Residents(world, rngs["residents"])
 
     mqtt = None

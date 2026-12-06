@@ -22,12 +22,16 @@ class Weather:
         self.e = 0.0  # odchyłka losowa temperatury (proces AR(1))
 
     def step(self, world, clock, physics):
+        """Krok pogody. Losujemy w każdym kroku, zawsze raz, żeby przebieg zależał tylko od seeda."""
+        self.e = 0.98 * self.e + self.rng.gauss(0, self.params["ar_sd_c"])
+        self.update(world, clock, physics)
+
+    def update(self, world, clock, physics):
+        """Liczy pogodę dla bieżącej chwili bez losowania (używane też raz przed startem przebiegu)."""
         p = self.params
         h = clock.hour()
 
         # Temperatura: sinusoida doby z maksimum o 15:00 plus odchyłka AR(1).
-        # Losujemy w każdym kroku, zawsze raz, żeby przebieg zależał tylko od seeda.
-        self.e = 0.98 * self.e + self.rng.gauss(0, p["ar_sd_c"])
         t_out = p["t_mean_c"] + p["t_amp_c"] * math.sin(2 * math.pi * (h - 9) / 24) + self.e
 
         minute = clock.minute_of_day()

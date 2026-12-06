@@ -247,3 +247,24 @@ def test_override_brings_child_home_early():
     res.step()
     assert world.residents["dziecko"]["location"] == "pokoj_dziecka"
     assert world.residents["dziecko"]["activity"] == "home"
+
+
+def test_lights_on_at_start_for_awake_people_in_dark():
+    """Lux = 0 na starcie (helper nie liczy światła), więc pokoje z kimś, kto nie śpi, mają zapalone lampy."""
+    world, _ = make_residents(start="2027-01-11T18:00:00")
+    for room in world.rooms.values():
+        awake = [r for r in room["occupants"] if world.residents[r]["activity"] != "sleep"]
+        assert room["lamp"]["on"] == bool(awake)
+
+
+def test_no_lights_at_start_for_sleeping_people():
+    world, _ = make_residents(start="2027-01-11T03:00:00")
+    assert not any(room["lamp"]["on"] for room in world.rooms.values())
+
+
+def test_no_lights_at_start_in_bright_room():
+    world, cfg = make_world(start_time="2027-01-11T18:00:00")
+    for room in world.rooms.values():
+        room["lux"] = 500.0
+    Residents(world, random.Random(1))
+    assert not any(room["lamp"]["on"] for room in world.rooms.values())

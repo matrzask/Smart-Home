@@ -27,7 +27,7 @@ BEHAVIOR_KEYS = ["day_shift_sd_min", "door_stay_open_prob", "pref_periods", "the
                  "light_off_prob"]
 ROOM_KEYS = ["area_m2", "window_m2", "blinds", "speaker", "thermostat", "heater_kw",
              "lamp_max_lux", "lamp_max_w"]
-RESIDENT_KEYS = ["id", "pref_temp_c", "bed_room", "schedule"]
+RESIDENT_KEYS = ["id", "pref_temp_c", "schedule"]
 SCENARIO_KEYS = ["name", "start_time", "ticks", "weather", "events", "initial_state"]
 WEATHER_KEYS = ["t_mean_c", "t_amp_c", "ar_sd_c", "cloud", "rain", "sunrise", "sunset",
                 "irradiance_max_w_m2"]
@@ -92,8 +92,6 @@ def validate(cfg):
     for res in house["residents"]:
         require(res, RESIDENT_KEYS, "house.json/residents")
         where = f"house.json/residents/{res['id']}"
-        if res["bed_room"] not in rooms:
-            raise ConfigError(f"{where}: nieznany pokój '{res['bed_room']}'")
         for day_type in ("weekday", "weekend"):
             if day_type not in res["schedule"]:
                 raise ConfigError(f"{where}: brak planu '{day_type}'")

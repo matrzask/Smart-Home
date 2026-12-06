@@ -42,7 +42,6 @@
     {
       "id": "rodzic_1",
       "pref_temp_c": {"day": 21.0, "evening": 22.0, "night": 19.0},
-      "bed_room": "sypialnia",
       "schedule": {
         "weekday": [
           {"from": "00:00", "to": "06:30", "activity": "sleep",   "rooms": {"sypialnia": 1.0}},
@@ -65,7 +64,6 @@
     {
       "id": "rodzic_2",
       "pref_temp_c": {"day": 22.0, "evening": 23.0, "night": 19.5},
-      "bed_room": "sypialnia",
       "schedule": {
         "weekday": [
           {"from": "00:00", "to": "06:45", "activity": "sleep",   "rooms": {"sypialnia": 1.0}},
@@ -87,7 +85,6 @@
     {
       "id": "dziecko",
       "pref_temp_c": {"day": 22.0, "evening": 22.0, "night": 20.0},
-      "bed_room": "pokoj_dziecka",
       "schedule": {
         "weekday": [
           {"from": "00:00", "to": "07:00", "activity": "sleep",   "rooms": {"pokoj_dziecka": 1.0}},

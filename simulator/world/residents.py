@@ -51,6 +51,14 @@ class Residents:
         for rid in self.people:
             self.world.residents[rid]["pref_now_c"] = self.pref_now(rid)
 
+        # Kto na starcie nie śpi i jest w ciemnym pokoju, ma już zapalone światło.
+        # Na starcie nie ma jeszcze prawdziwych wartości lux, więc sim.py liczy je przed utworzeniem mieszkańców.
+        for room in self.world.rooms.values():
+            awake = [r for r in room["occupants"] if self.world.residents[r]["activity"] != "sleep"]
+            if awake and room["lux"] < self.behavior["light_on_below_lux"]:
+                room["lamp"]["on"] = True
+                room["lamp"]["brightness"] = self.behavior["light_on_brightness"]
+
     # --- plan dnia ---
 
     def new_day_if_needed(self):
