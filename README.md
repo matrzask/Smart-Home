@@ -18,8 +18,7 @@ w tym samym symulatorze środowiska.
 
 - `contracts/api.md` – kontrakt API (tematy MQTT, czujniki, aktuatory)
 - `simulator/README.md` – dokumentacja symulatora
-- `docs/symulator.md` – specyfikacja implementacyjna symulatora
-- `docs/faza1.pptx` – prezentacja fazy 1
+- `docs/OR-faza1.pptx` – prezentacja fazy 1
 
 ---
 
@@ -28,7 +27,8 @@ w tym samym symulatorze środowiska.
 ```
 docker-compose.yml     broker MQTT (Mosquitto)
 simulator/sim.py       symulator: model środowiska, seed, szum, logi JSONL
-simulator/config.json  parametry przebiegu (seed, liczba kroków, szum, ...)
+config/                parametry przebiegu (sim.json) oraz dom i mieszkańcy (house.json)
+scenarios/             scenariusze testowe
 agents/rule_agent.py   przykładowy agent regułowy (wariant klasyczny)
 contracts/api.md       kontrakt API: tematy MQTT i formaty JSON (szablon do faz 1–5)
 eval/summarize.py      metryki per przebieg + średnia i odchylenie z wielu przebiegów
