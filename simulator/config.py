@@ -1,0 +1,100 @@
+"""Wczytanie konfiguracji: config/sim.json + config/house.json + scenariusz.
+
+Wynik to jeden słownik z trzema częściami:
+  {"sim": {...}, "house": {...}, "scenario": {...}}
+Ten słownik trafia w całości do runs/<run_id>/config.json i do zdarzenia run_start.
+"""
+import json
+from pathlib import Path
+
+# Klucze, bez których symulator nie ruszy. Brak któregoś = czytelny błąd zamiast KeyError w połowie przebiegu.
+SIM_KEYS = ["seed", "scenario", "house", "minutes_per_tick", "tick_real_seconds",
+            "publish_viewer_state", "weather_update_ticks", "contact_heartbeat_ticks",
+            "noise", "tariff", "physics"]
+NOISE_KEYS = ["temp_sd_c", "lux_rel_sd", "dropout_prob", "delay_ticks", "pir_detect_prob",
+              "pir_false_prob", "contact_flip_prob", "command_word_drop_prob"]
+TARIFF_KEYS = ["cheap_hours", "price_cheap_pln_kwh", "price_peak_pln_kwh"]
+PHYSICS_KEYS = ["heat_capacity_j_per_k_per_m2", "ua_w_per_k_per_m2", "window_open_ua_w_per_k",
+                "door_open_ua_w_per_k", "person_heat_w", "solar_gain_factor", "heater_band_c",
+                "heater_inertia", "daylight_lux_per_w_m2", "daylight_transmission",
+                "blinds_speed_pct_per_tick", "base_load_w"]
+HOUSE_KEYS = ["hall", "audio_w", "rooms", "initial_state", "activity_params", "residents"]
+ROOM_KEYS = ["area_m2", "window_m2", "blinds", "speaker", "thermostat", "heater_kw",
+             "lamp_max_lux", "lamp_max_w"]
+RESIDENT_KEYS = ["id", "pref_temp_c", "bed_room", "schedule"]
+SCENARIO_KEYS = ["name", "start_time", "ticks", "weather", "events", "initial_state"]
+WEATHER_KEYS = ["t_mean_c", "t_amp_c", "ar_sd_c", "cloud", "rain", "sunrise", "sunset",
+                "irradiance_max_w_m2"]
+
+
+class ConfigError(Exception):
+    pass
+
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ConfigError(f"brak pliku: {path}")
+    except json.JSONDecodeError as e:
+        raise ConfigError(f"{path}: niepoprawny JSON ({e})")
+
+
+def require(d, keys, where):
+    missing = [k for k in keys if k not in d]
+    if missing:
+        raise ConfigError(f"{where}: brak kluczy {missing}")
+
+
+def validate(cfg):
+    sim, house, scen = cfg["sim"], cfg["house"], cfg["scenario"]
+    require(sim, SIM_KEYS, "sim.json")
+    require(sim["noise"], NOISE_KEYS, "sim.json/noise")
+    require(sim["tariff"], TARIFF_KEYS, "sim.json/tariff")
+    require(sim["physics"], PHYSICS_KEYS, "sim.json/physics")
+
+    require(house, HOUSE_KEYS, "house.json")
+    rooms = house["rooms"]
+    for room_id, room in rooms.items():
+        require(room, ROOM_KEYS, f"house.json/rooms/{room_id}")
+    if house["hall"] not in rooms:
+        raise ConfigError(f"house.json: korytarz '{house['hall']}' nie jest na liście pokoi")
+
+    # Każdy pokój użyty w planie dnia musi istnieć, każda aktywność musi mieć parametry.
+    for res in house["residents"]:
+        require(res, RESIDENT_KEYS, "house.json/residents")
+        where = f"house.json/residents/{res['id']}"
+        if res["bed_room"] not in rooms:
+            raise ConfigError(f"{where}: nieznany pokój '{res['bed_room']}'")
+        for day_type in ("weekday", "weekend"):
+            if day_type not in res["schedule"]:
+                raise ConfigError(f"{where}: brak planu '{day_type}'")
+            for block in res["schedule"][day_type]:
+                if block["activity"] not in house["activity_params"]:
+                    raise ConfigError(f"{where}: aktywność '{block['activity']}' bez activity_params")
+                for room_id in block["rooms"]:
+                    if room_id not in rooms:
+                        raise ConfigError(f"{where}: nieznany pokój '{room_id}'")
+
+    require(scen, SCENARIO_KEYS, "scenariusz")
+    require(scen["weather"], WEATHER_KEYS, "scenariusz/weather")
+    for room_id in scen["initial_state"].get("rooms", {}):
+        if room_id not in rooms:
+            raise ConfigError(f"scenariusz/initial_state: nieznany pokój '{room_id}'")
+
+
+def load(config_path, seed=None, scenario=None, tick_real_seconds=None):
+    """Wczytuje i scala konfigurację. Argumenty różne od None nadpisują wartości z sim.json."""
+    sim = read_json(config_path)
+    if seed is not None:
+        sim["seed"] = seed
+    if scenario is not None:
+        sim["scenario"] = scenario
+    if tick_real_seconds is not None:
+        sim["tick_real_seconds"] = tick_real_seconds
+    if "house" not in sim or "scenario" not in sim:
+        raise ConfigError("sim.json: brak kluczy 'house' lub 'scenario'")
+
+    cfg = {"sim": sim, "house": read_json(sim["house"]), "scenario": read_json(sim["scenario"])}
+    validate(cfg)
+    return cfg
