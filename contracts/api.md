@@ -49,6 +49,8 @@ Zakłócenia (parametry w `config/sim.json`, zależne od seeda): szum Gaussa, gu
 (`dropout_prob`), opóźnienie publikacji o k kroków, awarie wstrzykiwane ze scenariusza
 (czujnik zamarza na N kroków albo milknie; aktuator ignoruje rozkaz). Każda awaria trafia
 do logu jako zdarzenie `fault`. Zgubiona próbka nie jest publikowana.
+Pole `tick` w wiadomości czujnika to krok pomiaru. Przy opóźnieniu jest mniejsze niż bieżący krok
+z `or/clock`, więc agent może policzyć wiek odczytu.
 
 Taryfa G12: strefa tańsza i droższa; godziny stref i ceny są w `config/sim.json`
 i są jawne dla agentów (mogą je znać z góry).
