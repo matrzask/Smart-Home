@@ -1,0 +1,40 @@
+{
+  "seed": 1,
+  "scenario": "scenarios/wieczor_filmowy.json",
+  "house": "config/house.json",
+  "minutes_per_tick": 1,
+  "tick_real_seconds": 2.0,
+  "publish_viewer_state": true,
+  "weather_update_ticks": 15,
+  "contact_heartbeat_ticks": 10,
+  "noise": {
+    "temp_sd_c": 0.3,
+    "lux_rel_sd": 0.05,
+    "dropout_prob": 0.02,
+    "delay_ticks": 0,
+    "pir_detect_prob": 0.95,
+    "pir_false_prob": 0.01,
+    "contact_flip_prob": 0.001,
+    "command_word_drop_prob": 0.0
+  },
+  "tariff": {
+    "type": "G12",
+    "cheap_hours": [[22, 6], [13, 15]],
+    "price_cheap_pln_kwh": 0.65,
+    "price_peak_pln_kwh": 1.10
+  },
+  "physics": {
+    "heat_capacity_j_per_k_per_m2": 60000,
+    "ua_w_per_k_per_m2": 3.0,
+    "window_open_ua_w_per_k": 100.0,
+    "door_open_ua_w_per_k": 50.0,
+    "person_heat_w": 100.0,
+    "solar_gain_factor": 0.6,
+    "heater_band_c": 1.0,
+    "heater_inertia": 0.2,
+    "daylight_lux_per_w_m2": 120.0,
+    "daylight_transmission": 0.1,
+    "blinds_speed_pct_per_tick": 10,
+    "base_load_w": 50.0
+  }
+}
