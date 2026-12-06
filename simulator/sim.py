@@ -22,6 +22,7 @@ from logger import EventLog
 from rng import make_rngs
 from world import energy, light, thermal
 from world.house import World
+from world.residents import Residents
 from world.weather import Weather
 
 TOPIC_CLOCK = "or/clock"
@@ -88,6 +89,7 @@ def run(args):
     clock = Clock(scen["start_time"], sim["minutes_per_tick"])
     world = World(cfg, clock)
     weather = Weather(scen["weather"], rngs["weather"])
+    residents = Residents(world, rngs["residents"])
 
     mqtt = None
     if not args.offline:
@@ -103,6 +105,8 @@ def run(args):
         # 2. Akcje agentów odebrane od poprzedniego kroku.
         # 3. Zdarzenia scenariusza.
         # 4. Mieszkańcy.
+        for action in residents.step():
+            log.write("resident_action", tick, now, **action)
         # 5. Fizyka.
         step_physics(world, weather, clock, sim)
         # 6. Prawdziwy stan do logu.

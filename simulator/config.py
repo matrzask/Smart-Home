@@ -7,6 +7,8 @@ Ten słownik trafia w całości do runs/<run_id>/config.json i do zdarzenia run_
 import json
 from pathlib import Path
 
+from clock import hhmm_to_minutes
+
 # Klucze, bez których symulator nie ruszy. Brak któregoś = czytelny błąd zamiast KeyError w połowie przebiegu.
 SIM_KEYS = ["seed", "scenario", "house", "minutes_per_tick", "tick_real_seconds",
             "publish_viewer_state", "weather_update_ticks", "contact_heartbeat_ticks",
@@ -18,7 +20,11 @@ PHYSICS_KEYS = ["heat_capacity_j_per_k_per_m2", "ua_w_per_k_per_m2", "window_ope
                 "door_open_ua_w_per_k", "person_heat_w", "solar_gain_factor", "heater_band_c",
                 "heater_inertia", "daylight_lux_per_w_m2", "daylight_transmission",
                 "blinds_speed_pct_per_tick", "base_load_w"]
-HOUSE_KEYS = ["hall", "audio_w", "rooms", "initial_state", "activity_params", "residents"]
+HOUSE_KEYS = ["hall", "audio_w", "rooms", "initial_state", "behavior", "activity_params", "residents"]
+BEHAVIOR_KEYS = ["day_shift_sd_min", "door_stay_open_prob", "pref_periods", "thermostat_diff_c",
+                 "thermostat_patience_ticks", "thermostat_prob", "window_too_warm_c", "window_prob",
+                 "window_open_ticks", "light_on_below_lux", "light_on_prob", "light_on_brightness",
+                 "light_off_prob"]
 ROOM_KEYS = ["area_m2", "window_m2", "blinds", "speaker", "thermostat", "heater_kw",
              "lamp_max_lux", "lamp_max_w"]
 RESIDENT_KEYS = ["id", "pref_temp_c", "bed_room", "schedule"]
@@ -46,6 +52,27 @@ def require(d, keys, where):
         raise ConfigError(f"{where}: brak kluczy {missing}")
 
 
+def validate_schedule(blocks, rooms, activity_params, where):
+    """Plan dnia: bloki bez dziur od 00:00 do 24:00, znane pokoje, prawdopodobieństwa sumują się do 1,
+    'away' (poza domem) ma pusty rozkład pokoi, a każdy inny blok niepusty."""
+    expected_from = 0
+    for block in blocks:
+        if hhmm_to_minutes(block["from"]) != expected_from:
+            raise ConfigError(f"{where}: blok od {block['from']} nie zaczyna się tam, gdzie kończy poprzedni")
+        expected_from = hhmm_to_minutes(block["to"])
+        if block["activity"] not in activity_params:
+            raise ConfigError(f"{where}: aktywność '{block['activity']}' bez activity_params")
+        for room_id in block["rooms"]:
+            if room_id not in rooms:
+                raise ConfigError(f"{where}: nieznany pokój '{room_id}'")
+        if (block["activity"] == "away") != (not block["rooms"]):
+            raise ConfigError(f"{where}: blok {block['from']}: tylko 'away' ma pusty rozkład pokoi")
+        if block["rooms"] and abs(sum(block["rooms"].values()) - 1) > 1e-6:
+            raise ConfigError(f"{where}: blok {block['from']}: prawdopodobieństwa pokoi nie sumują się do 1")
+    if expected_from != 24 * 60:
+        raise ConfigError(f"{where}: plan nie kończy się o 24:00")
+
+
 def validate(cfg):
     sim, house, scen = cfg["sim"], cfg["house"], cfg["scenario"]
     require(sim, SIM_KEYS, "sim.json")
@@ -54,6 +81,7 @@ def validate(cfg):
     require(sim["physics"], PHYSICS_KEYS, "sim.json/physics")
 
     require(house, HOUSE_KEYS, "house.json")
+    require(house["behavior"], BEHAVIOR_KEYS, "house.json/behavior")
     rooms = house["rooms"]
     for room_id, room in rooms.items():
         require(room, ROOM_KEYS, f"house.json/rooms/{room_id}")
@@ -69,12 +97,8 @@ def validate(cfg):
         for day_type in ("weekday", "weekend"):
             if day_type not in res["schedule"]:
                 raise ConfigError(f"{where}: brak planu '{day_type}'")
-            for block in res["schedule"][day_type]:
-                if block["activity"] not in house["activity_params"]:
-                    raise ConfigError(f"{where}: aktywność '{block['activity']}' bez activity_params")
-                for room_id in block["rooms"]:
-                    if room_id not in rooms:
-                        raise ConfigError(f"{where}: nieznany pokój '{room_id}'")
+            validate_schedule(res["schedule"][day_type], rooms, house["activity_params"],
+                              f"{where}/{day_type}")
 
     require(scen, SCENARIO_KEYS, "scenariusz")
     require(scen["weather"], WEATHER_KEYS, "scenariusz/weather")

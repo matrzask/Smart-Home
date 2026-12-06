@@ -56,3 +56,12 @@ def test_unknown_room_in_schedule_is_reported(tmp_path):
 def test_missing_file_is_reported(tmp_path):
     with pytest.raises(config.ConfigError, match="brak pliku"):
         config.load(write_sim(tmp_path, scenario="nie_ma.json"))
+
+
+def test_schedule_gap_is_reported(tmp_path):
+    house = json.loads((ROOT / "config/house.json").read_text(encoding="utf-8"))
+    house["residents"][0]["schedule"]["weekday"][1]["from"] = "06:45"
+    house_path = tmp_path / "house.json"
+    house_path.write_text(json.dumps(house))
+    with pytest.raises(config.ConfigError, match="nie zaczyna się"):
+        config.load(write_sim(tmp_path, house=str(house_path)))
