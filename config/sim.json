@@ -30,7 +30,7 @@
     "door_open_ua_w_per_k": 50.0,
     "person_heat_w": 100.0,
     "solar_gain_factor": 0.6,
-    "heater_band_c": 1.0,
+    "heater_band_c": 0.3,
     "heater_inertia": 0.2,
     "daylight_lux_per_w_m2": 120.0,
     "daylight_transmission": 0.1,

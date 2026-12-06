@@ -235,7 +235,8 @@ T(t+1) = T(t) + Q · Δt / C
 ```
 
 `C` (pojemność cieplna) i `UA` (straty) są proporcjonalne do powierzchni pokoju. Grzejnik dąży do mocy
-wynikającej z różnicy między nastawą a temperaturą (pasmo 1 °C) z bezwładnością. Przykładowo salon bez
+wynikającej z różnicy między nastawą a temperaturą (pasmo 0,3 °C) z bezwładnością. Jak prawdziwa głowica
+termostatyczna, w mróz utrzymuje temperaturę ok. 0,2–0,3 °C poniżej nastawy. Przykładowo salon bez
 ogrzewania przy 0 °C na zewnątrz traci ok. 0,06 °C na minutę.
 
 ### Światło
