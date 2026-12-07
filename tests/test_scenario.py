@@ -54,6 +54,7 @@ def test_movie_scenario_log(tmp_path):
     (cmd,) = [e for e in events if e["type"] == "user_command"]
     assert cmd["tick"] == 180 and cmd["source"] == "script" and cmd["speaker"] == "rodzic_1"
     assert cmd["expected"]["audio_salon"] == {"on": True, "scene": "movie"}
+    assert cmd["accepted"] is True and cmd["reason"] == "ok"
     state = [e for e in events if e["type"] == "state" and e["tick"] == 200][0]["state"]
     assert state["residents"]["rodzic_1"]["activity"] == "movie"
     assert state["residents"]["rodzic_1"]["location"] == "salon"
@@ -132,13 +133,32 @@ def test_control_commands():
     assert not sim.handle_control(b'nie json', c)["accepted"]
 
 
-def test_live_commands_only():
+def test_live_commands():
+    from helpers import make_world
+    world, _ = make_world()
     live = b'{"tick": 5, "room": "salon", "text": "Zgas swiatlo", "source": "live"}'
-    script = b'{"tick": 5, "room": "salon", "text": "x", "source": "script"}'
-    assert sim.live_command(live) == {"room": "salon", "text": "Zgas swiatlo", "text_original": "Zgas swiatlo",
-                                      "source": "live", "speaker": None, "expected": None}
-    assert sim.live_command(script) is None          # własne komendy symulatora wracają z brokera
-    assert sim.live_command(b"[]") is None
+    assert sim.live_command(live, world) == {
+        "room": "salon", "text": "Zgas swiatlo", "text_original": "Zgas swiatlo", "source": "live",
+        "speaker": None, "expected": None, "accepted": True, "reason": "ok"}
+    # własne komendy symulatora wracają z brokera: pomijamy, są już w logu
+    assert sim.live_command(b'{"room": "salon", "text": "x", "source": "script"}', world) is None
+
+
+@pytest.mark.parametrize("raw, reason", [
+    (b"nie json", "invalid_json"),
+    (b"[]", "invalid_json"),
+    (b'{"room": "salon", "text": "x", "source": "Live"}', "invalid_source"),
+    (b'{"room": "salon", "text": "x"}', "invalid_source"),
+    (b'{"room": "salon", "source": "live"}', "missing_text"),
+    (b'{"room": "salon", "text": "   ", "source": "live"}', "missing_text"),
+    (b'{"room": "garaz", "text": "x", "source": "live"}', "unknown_room"),
+    (b'{"text": "x", "source": "live"}', "unknown_room"),
+])
+def test_invalid_live_commands_are_logged(raw, reason):
+    from helpers import make_world
+    world, _ = make_world()
+    fields = sim.live_command(raw, world)
+    assert fields["accepted"] is False and fields["reason"] == reason
 
 
 def test_inbox_messages_are_handled_in_loop(tmp_path):

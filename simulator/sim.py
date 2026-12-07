@@ -121,13 +121,29 @@ def handle_control(raw, clock):
     return {"cmd": cmd, "factor": factor, "accepted": accepted}
 
 
-def live_command(raw):
-    """Komenda z wizualizatora (source = live). Własne komendy ze skryptu wracają z brokera i je pomijamy."""
+def live_command(raw, world):
+    """Komenda z or/user/command. Zwraca pola zdarzenia user_command albo None.
+
+    Własne komendy symulatora (source = script) wracają z brokera i je pomijamy, bo są już w logu.
+    Każda inna wiadomość trafia do logu; błędna z accepted = false i powodem, jak akcje agentów.
+    """
     data = read_json_object(raw)
-    if not data or data.get("source") != "live" or not isinstance(data.get("text"), str):
+    if data is not None and data.get("source") == "script":
         return None
-    return {"room": data.get("room"), "text": data["text"], "text_original": data["text"],
-            "source": "live", "speaker": data.get("speaker"), "expected": None}
+    data = data or {}
+    text = data.get("text")
+    if not data:
+        reason = "invalid_json"
+    elif data.get("source") != "live":
+        reason = "invalid_source"
+    elif not isinstance(text, str) or not text.strip():
+        reason = "missing_text"
+    elif data.get("room") not in world.rooms:
+        reason = "unknown_room"
+    else:
+        reason = "ok"
+    return {"room": data.get("room"), "text": text, "text_original": text, "source": data.get("source"),
+            "speaker": data.get("speaker"), "expected": None, "accepted": reason == "ok", "reason": reason}
 
 
 def step_physics(world, weather, clock, sim):
@@ -206,7 +222,7 @@ def run(args, inbox=None):
             else:
                 log.write(log_type, tick, now, **fields)
         for raw in inbox.take("commands"):
-            fields = live_command(raw)
+            fields = live_command(raw, world)
             if fields:
                 log.write("user_command", tick, now, **fields)
 

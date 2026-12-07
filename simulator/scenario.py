@@ -42,6 +42,7 @@ def apply_event(event, tick, world, residents, faults, weather, scenario):
         return "user_command", {
             "room": event["room"], "text": text, "text_original": event["text"],
             "source": "script", "speaker": event.get("speaker"), "expected": event.get("expected"),
+            "accepted": True, "reason": "ok",
         }
     if kind == "fault":
         return "fault", faults.start(event["fault"], event["target"], event["duration_ticks"], tick)
