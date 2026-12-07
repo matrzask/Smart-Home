@@ -18,8 +18,10 @@ from pathlib import Path
 
 import config
 from clock import Clock
+from faults import Faults
 from logger import EventLog
 from rng import make_rngs
+from sensors import Sensors
 from world import energy, light, thermal
 from world.house import World
 from world.residents import Residents
@@ -27,6 +29,7 @@ from world.weather import Weather
 
 TOPIC_CLOCK = "or/clock"
 TOPIC_CONTROL = "or/control"
+TOPIC_SENSOR = "or/sensors/{sensor_id}"
 
 
 def parse_args(argv):
@@ -93,6 +96,8 @@ def run(args):
     weather.update(world, clock, sim["physics"])
     light.update_lux(world, sim["physics"])
     residents = Residents(world, rngs["residents"])
+    faults = Faults(world)
+    sensors = Sensors(world, sim, scen, rngs["sensors"], faults)
 
     mqtt = None
     if not args.offline:
@@ -106,7 +111,9 @@ def run(args):
         tick, now = clock.tick, clock.iso()
         # 1. Sterowanie czasem (or/sim/control).
         # 2. Akcje agentów odebrane od poprzedniego kroku.
-        # 3. Zdarzenia scenariusza.
+        # 3. Zdarzenia scenariusza (najpierw kończą się awarie, którym minął czas).
+        for event in faults.step(tick):
+            log.write("fault", tick, now, **event)
         # 4. Mieszkańcy.
         for action in residents.step():
             log.write("resident_action", tick, now, **action)
@@ -117,6 +124,13 @@ def run(args):
         # 7. Publikacje: zegar, czujniki, komendy, stan dla wizualizatora.
         if mqtt:
             mqtt.publish(TOPIC_CLOCK, {"tick": tick, "sim_time": now})
+        for r in sensors.step(tick, now):
+            # w wiadomości tick i sim_time pomiaru (przy opóźnieniu wcześniejsze niż bieżący krok)
+            if mqtt and r["publish"]:
+                mqtt.publish(TOPIC_SENSOR.format(sensor_id=r["sensor"]),
+                             {"tick": r["tick"], "sim_time": r["sim_time"], "value": r["measured"], "unit": r["unit"]})
+            log.write("sensor", tick, now, sensor=r["sensor"], true=r["true"], measured=r["measured"],
+                      dropped=r["dropped"], delayed_from_tick=r["tick"], fault=r["fault"])
         # 8. Czekanie w czasie rzeczywistym.
         if not args.offline:
             time.sleep(clock.real_seconds_per_tick(sim["tick_real_seconds"]))
