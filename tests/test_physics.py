@@ -90,19 +90,19 @@ def test_weather_same_seed_same_values():
 
 # --- rolety i światło ---
 
-def test_blinds_reach_target_within_10_ticks():
+def test_blinds_reach_target_within_2_ticks():
     world, physics = isolated_world()
     salon = world.rooms["salon"]
     salon["blinds_target"] = 0
-    for _ in range(10):
-        light.step_blinds(world, physics)
+    light.step_blinds(world, physics)
+    assert salon["blinds_pos"] == 50       # maks. 50% na krok
+    light.step_blinds(world, physics)
     assert salon["blinds_pos"] == 0
     salon["blinds_target"] = 35
     light.step_blinds(world, physics)
-    assert salon["blinds_pos"] == 10       # maks. 10% na krok
-    for _ in range(5):
-        light.step_blinds(world, physics)
     assert salon["blinds_pos"] == 35       # nie przejeżdża celu
+    light.step_blinds(world, physics)
+    assert salon["blinds_pos"] == 35
 
 
 def test_closed_blinds_block_daylight():

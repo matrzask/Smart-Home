@@ -275,7 +275,7 @@ ogrzewania przy 0 °C na zewnątrz traci ok. 0,06 °C na minutę.
 ### Światło
 
 Światło dzienne zależy od pory dnia (wschód i zachód słońca w scenariuszu), zachmurzenia, wielkości okna
-i położenia rolet. Do tego dochodzi lampa: jasność × maksymalne natężenie. Rolety przesuwają się o 10% na minutę.
+i położenia rolet. Do tego dochodzi lampa: jasność × maksymalne natężenie. Rolety przesuwają się o 50% na minutę.
 
 ### Energia i koszt
 
@@ -297,7 +297,7 @@ Każda jest sprawdzana w tej kolejności, a pierwszy błąd daje powód odrzucen
 | zakres (jasność, rolety, głośność 0–100, nastawa 16–26) | `out_of_range` |
 
 Odrzucona akcja nic nie zmienia i trafia do logu z `accepted: false`. Dla światła i audio można wysłać
-część pól, np. samo `{"brightness": 20}`. Światło i audio działają od razu, rolety jadą 10% na minutę,
+część pól, np. samo `{"brightness": 20}`. Światło i audio działają od razu, rolety jadą 50% na minutę,
 termostat zmienia nastawę. Aktuator z awarią `actuator_stuck` przyjmuje rozkaz bez skutku (`effective: false`).
 Opóźnienie akcji to `latency_ticks = krok zastosowania − tick z wiadomości agenta`.
 

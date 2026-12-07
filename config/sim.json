@@ -39,7 +39,7 @@
     "heater_inertia": 0.2,
     "daylight_lux_per_w_m2": 120.0,
     "daylight_transmission": 0.1,
-    "blinds_speed_pct_per_tick": 10,
+    "blinds_speed_pct_per_tick": 50,
     "base_load_w": 50.0
   }
 }

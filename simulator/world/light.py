@@ -9,7 +9,7 @@ def blinds_fraction(room):
 
 
 def step_blinds(world, physics):
-    """Rolety jadą do celu z ograniczoną prędkością (domyślnie 10% na krok)."""
+    """Rolety jadą do celu z ograniczoną prędkością (domyślnie 50% na krok)."""
     speed = physics["blinds_speed_pct_per_tick"]
     for room in world.rooms.values():
         if room["blinds_pos"] is None:

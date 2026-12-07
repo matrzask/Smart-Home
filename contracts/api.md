@@ -60,7 +60,7 @@ i są jawne dla agentów (mogą je znać z góry).
 | actuator_id | Dozwolone wartości | Efekt w modelu | Odrzucenie, gdy |
 | --- | --- | --- | --- |
 | `light_<room>` | `{"on": bool, "brightness": 0–100, "color": "#RRGGBB"}` | natychmiast: lux w pokoju + zużycie energii | nieznany pokój, brightness poza 0–100, zły format koloru |
-| `blinds_<room>` | number 0–100 (100 = odsłonięte) | przesuw 10% na krok; wpływa na światło dzienne i zysk ciepła od słońca | pokój bez okna, wartość poza 0–100 |
+| `blinds_<room>` | number 0–100 (100 = odsłonięte) | przesuw 50% na krok; wpływa na światło dzienne i zysk ciepła od słońca | pokój bez okna, wartość poza 0–100 |
 | `thermostat_<room>` | number 16–26 (°C) | grzejnik dąży do nastawy z bezwładnością; zużycie energii | `korytarz`, wartość poza 16–26 |
 | `audio_<room>` | `{"on": bool, "volume": 0–100, "scene": "music" \| "movie" \| "news" \| "off"}` | natychmiast; zużycie energii | pokój bez głośnika, nieznana scena, volume poza 0–100 |
 
