@@ -43,7 +43,7 @@ Symulator startuje z domyślnym scenariuszem (`config/sim.json`), publikuje dane
 i zapisuje przebieg do `runs/demo/events.jsonl`. Agenci i wizualizator uruchamiani są w osobnych
 terminalach (patrz główne README projektu).
 
-Szybki test bez brokera i agentów (cały przebieg w kilka sekund):
+Szybki test bez brokera i agentów (cały przebieg trwa poniżej sekundy):
 
 ```bash
 python simulator/sim.py --offline --seed 1 --run-id test
@@ -93,13 +93,15 @@ Katalog `runs/` nie jest commitowany.
 | `{"cmd": "resume"}` | wznowienie |
 | `{"cmd": "speed", "factor": 4}` | 4× szybciej (zakres 0.1–20) |
 
-Przykład z linii poleceń:
+Przykład z linii poleceń (mosquitto_pub jest w kontenerze brokera):
 
 ```bash
-mosquitto_pub -t or/sim/control -m '{"cmd": "speed", "factor": 4}'
+docker compose exec broker mosquitto_pub -t or/sim/control -m '{"cmd": "speed", "factor": 4}'
 ```
 
-Zmiana tempa wpływa tylko na czas rzeczywisty – fizyka i losowania pozostają takie same.
+Komenda działa od następnego kroku. Tempo spoza zakresu 0.1–20 albo nieznana komenda są odrzucane
+(tempo się nie zmienia) i zapisane w logu jako `sim_control` z `accepted: false`.
+Zmiana tempa wpływa tylko na czas rzeczywisty. Fizyka i losowania pozostają takie same.
 
 ---
 
@@ -117,12 +119,15 @@ w `runs/<run_id>/config.json`.
 | `minutes_per_tick` | 1 | minuty symulacji na krok |
 | `tick_real_seconds` | 2.0 | sekundy rzeczywiste na krok |
 | `publish_viewer_state` | true | publikacja pełnego stanu dla wizualizatora |
+| `weather_update_ticks` | 15 | co ile kroków publikowana jest pogoda |
+| `contact_heartbeat_ticks` | 10 | co ile kroków drzwi i okna publikują stan bez zmiany |
 | `noise.temp_sd_c` | 0.3 | szum czujnika temperatury [°C] |
 | `noise.lux_rel_sd` | 0.05 | względny szum czujnika światła |
 | `noise.dropout_prob` | 0.02 | prawdopodobieństwo zgubienia próbki |
 | `noise.delay_ticks` | 0 | opóźnienie odczytów [kroki] |
 | `noise.pir_detect_prob` | 0.95 | czujnik ruchu wykrywa poruszającą się osobę |
 | `noise.pir_false_prob` | 0.01 | fałszywy alarm czujnika ruchu w pustym pokoju |
+| `noise.contact_flip_prob` | 0.001 | przekłamanie czujnika drzwi lub okna |
 | `noise.command_word_drop_prob` | 0.0 | gubienie słów w komendzie głosowej (błędy rozpoznawania mowy) |
 | `random_faults.prob_per_tick` | 0.0 | szansa na losową awarię w kroku (0 = wyłączone) |
 | `random_faults.duration_ticks` | [30, 120] | czas trwania losowej awarii [kroki] |
@@ -142,6 +147,14 @@ w `runs/<run_id>/config.json`.
 | korytarz | 8 | – | nie | nie | – | 150 / 15 |
 
 Każdy pokój ma drzwi do korytarza (`door_<pokój>`), `door_korytarz` to drzwi wejściowe.
+
+Stan początkowy (`initial_state`): 20,5 °C, nastawy 21 °C, rolety odsłonięte, okna zamknięte,
+drzwi otwarte oprócz łazienki i wejściowych. Lampy są zgaszone, ale kto na starcie nie śpi i jest
+w ciemnym pokoju, ma już zapalone światło.
+
+Sekcja `behavior` zawiera stałe zachowań mieszkańców: kiedy zmieniają termostat, otwierają okno,
+zapalają i gaszą światło, jak bardzo przesuwa się ich plan dnia. `activity_params` mówi, jak często
+osoba w danej aktywności się rusza i zmienia pokój.
 
 Mieszkańcy (liczba i profile do zmiany w pliku):
 
@@ -165,9 +178,21 @@ Scenariusz (`scenarios/*.json`) ustala datę i godzinę startu, długość, pogo
 | `niespodziewany_powrot` | pon. 12:00–18:00 | dziecko wraca wcześniej do wychłodzonego domu |
 | `awaria_czujnika` | pon. 16:00–23:00 | zamrożony czujnik temperatury, wyłączony czujnik ruchu, opóźnienia odczytów |
 
-Dostępne typy zdarzeń: `command` (komenda głosowa z oczekiwanym efektem), `fault` (awaria),
-`set_activity`, `override_schedule` (zmiana planu mieszkańca), `open_window` / `close_window`,
-`weather` (zmiana pogody).
+Każde zdarzenie ma `time` ("HH:MM") i `type`. Godzina wcześniejsza niż start oznacza następną dobę.
+Zdarzenie poza czasem trwania scenariusza jest błędem konfiguracji.
+
+| `type` | Pola | Efekt |
+|---|---|---|
+| `command` | `room`, `text`, `speaker`, `expected` | komenda głosowa na `or/user/command` |
+| `fault` | `fault`, `target`, `duration_ticks` | awaria czujnika lub aktuatora |
+| `set_activity` | `residents`, `activity`, `room`, `duration_ticks` | wymusza aktywność i pokój kilku osobom |
+| `override_schedule` | `resident`, `activity`, `room`, `duration_ticks` | zmienia plan jednej osoby (np. wcześniejszy powrót) |
+| `open_window`, `close_window` | `room` | okno otwarte do zdarzenia `close_window` |
+| `weather` | `params` | zmienia parametry pogody od tej chwili, np. `{"t_mean_c": -15}` |
+
+Scenariusz może też zmienić szum na czas przebiegu (`"noise": {"delay_ticks": 2}`)
+i opóźnić wybrane czujniki (`"sensor_delay": {"temp_salon": 3}`), a `initial_state` nadpisuje
+stan początkowy całego domu albo pojedynczych pokoi (`"rooms": {"salon": {"window_open": true}}`).
 
 Przykład komendy z oczekiwanym efektem (oczekiwany efekt trafia tylko do logu, agenci go nie widzą):
 
@@ -213,15 +238,20 @@ Własny scenariusz: skopiuj istniejący plik, zmień zdarzenia i uruchom z `--sc
 5. Fizyka: pogoda → rolety → ogrzewanie → temperatura → światło → energia i koszt.
 6. Zapis prawdziwego stanu do logu.
 7. Publikacja zegara, czujników (z zakłóceniami), komend i stanu dla wizualizatora.
+8. Czekanie `tick_real_seconds / tempo` (w trybie offline bez czekania).
+
+Na starcie każdy mieszkaniec stoi od razu tam, gdzie wskazuje jego plan dnia, bez przechodzenia przez drzwi.
 
 ### Mieszkańcy
 
 Każda osoba ma plan dnia złożony z bloków (sen, poranek, poza domem, wieczór) z rozkładem
 prawdopodobieństwa pokoi. Granice bloków przesuwają się codziennie losowo (ok. ±10 min).
-Ruch między pokojami to łańcuch Markowa; przejście otwiera drzwi. Osoba może siedzieć bez ruchu,
-czego czujnik ruchu nie wykrywa. Mieszkańcy działają też sami:
+Ruch między pokojami to łańcuch Markowa. Każde przejście prowadzi przez korytarz, więc czujnik ruchu
+w korytarzu widzi przechodzącą osobę. Zamknięte drzwi otwierają się na jedną minutę, a w 10% przypadków
+zostają otwarte. Osoba może siedzieć bez ruchu, czego czujnik ruchu nie wykrywa. Mieszkańcy działają też sami:
 
-- zmieniają nastawę termostatu, gdy przez 30 min jest im za zimno lub za ciepło,
+- zmieniają nastawę termostatu, gdy przez 30 min jest im za zimno lub za ciepło (dyskomfort liczy się
+  w każdym pokoju, nastawę zmieniają tam, gdzie jest termostat),
 - otwierają okno, gdy jest za ciepło,
 - włączają światło w ciemnym pokoju i czasem zapominają je wyłączyć.
 
@@ -254,9 +284,29 @@ Koszt = kWh × cena bieżącej strefy taryfy G12.
 
 ### Akcje agentów
 
-Każda akcja jest walidowana. Niepoprawna zostaje odrzucona z powodem (`out_of_range`, `no_such_device`,
-`invalid_value`, `unknown_room`, …) i zapisana w logu z `accepted: false`. Dla poprawnych symulator
-zapisuje także opóźnienie: ile kroków po wysłaniu akcja została zastosowana.
+Akcje odebrane między krokami są stosowane na początku następnego kroku, w kolejności odbioru.
+Każda jest sprawdzana w tej kolejności, a pierwszy błąd daje powód odrzucenia:
+
+| Sprawdzenie | `reason` |
+|---|---|
+| poprawny JSON i obiekt | `invalid_json` |
+| znany typ aktuatora i pokój | `unknown_actuator`, `unknown_room` |
+| urządzenie jest w pokoju (np. brak rolet w łazience) | `no_such_device` |
+| są pola `agent_id` i `reason` | `missing_field` |
+| typ wartości, kolor `#RRGGBB`, znana scena audio | `invalid_value` |
+| zakres (jasność, rolety, głośność 0–100, nastawa 16–26) | `out_of_range` |
+
+Odrzucona akcja nic nie zmienia i trafia do logu z `accepted: false`. Dla światła i audio można wysłać
+część pól, np. samo `{"brightness": 20}`. Światło i audio działają od razu, rolety jadą 10% na minutę,
+termostat zmienia nastawę. Aktuator z awarią `actuator_stuck` przyjmuje rozkaz bez skutku (`effective: false`).
+Opóźnienie akcji to `latency_ticks = krok zastosowania − tick z wiadomości agenta`.
+
+### Komendy głosowe
+
+Komendy ze scenariusza symulator publikuje na `or/user/command` z `source: "script"`. Oczekiwany efekt
+(`expected`) trafia tylko do logu. Wizualizator może wysłać komendę na żywo z `source: "live"`.
+Symulator zapisuje ją w logu, a błędną (brak tekstu, nieznany pokój, złe `source`) zapisuje
+z `accepted: false` i powodem. Własne komendy symulatora wracające z brokera są pomijane.
 
 ---
 
@@ -270,7 +320,12 @@ zapisuje także opóźnienie: ile kroków po wysłaniu akcja została zastosowan
 | pominięcie i fałszywy alarm | czujnik ruchu | `noise.pir_detect_prob`, `noise.pir_false_prob` |
 | przekłamanie kontaktronu | drzwi, okna | `noise.contact_flip_prob` |
 | rzadkie odczyty | pogoda (co 15 min, jak z API) | `weather_update_ticks` |
+| publikacja przy zmianie | drzwi, okna (przy zmianie i co 10 min) | `contact_heartbeat_ticks` |
 | błędy rozpoznawania mowy | komendy głosowe | `noise.command_word_drop_prob` |
+
+Czujniki potwierdzeń (rolety, nastawa, audio) i czujnik okna są tylko tam, gdzie jest to urządzenie,
+np. nie ma `setpoint_korytarz` ani `blinds_lazienka`. Pole `tick` w wiadomości czujnika to krok pomiaru,
+więc przy opóźnieniu agent widzi, ile minut ma odczyt.
 
 Awarie mają dwa źródła:
 
@@ -285,8 +340,8 @@ Rodzaje awarii:
 
 | Awaria | Efekt |
 |---|---|
-| `sensor_freeze` | czujnik powtarza ostatnią wartość |
-| `sensor_offline` | czujnik nic nie publikuje |
+| `sensor_freeze` | czujnik powtarza ostatni odczyt sprzed awarii |
+| `sensor_offline` | czujnik nic nie publikuje (w logu `measured: null`) |
 | `actuator_stuck` | rozkaz przyjęty, ale bez efektu |
 
 ---
@@ -297,7 +352,8 @@ Każda losowa część świata ma osobny generator liczb losowych, wyprowadzony 
 pogoda, mieszkańcy, czujniki, awarie, komendy. W efekcie:
 
 - ten sam seed i scenariusz → ten sam przebieg pogody, mieszkańców, szumu i awarii,
-- akcje agentów nie zmieniają zachowania mieszkańców,
+- akcje agentów nie zmieniają zachowania mieszkańców (każda osoba w każdym kroku losuje zawsze tyle samo liczb),
+- zmiana poziomu szumu nie zmienia ruchu mieszkańców,
 - klasyczny MAS i MAS z LLM są porównywane na identycznym świecie; różnice w stanie wynikają tylko z ich decyzji.
 
 Czas odpowiedzi agentów przez sieć może się różnić między przebiegami, dlatego wyniki podajemy
@@ -313,12 +369,13 @@ jako średnią i rozrzut z kilku seedów.
 |---|---|
 | `run_start` | seed, scenariusz, pełna konfiguracja |
 | `state` | prawdziwy stan świata w danym kroku |
-| `sensor` | wartość prawdziwa i zmierzona, czy zgubiona, opóźnienie, aktywna awaria |
-| `action` | akcja agenta, czy przyjęta, powód, opóźnienie w krokach |
-| `resident_action` | działanie mieszkańca (termostat, okno, światło) |
-| `user_command` | tekst komendy, źródło, oczekiwany efekt |
-| `fault` | początek i koniec awarii, źródło (`scenario` albo `random`) |
-| `sim_control` | pauza, wznowienie, zmiana tempa |
+| `sensor` | `sensor`, `true`, `measured` (null gdy nie opublikowano), `dropped`, `delayed_from_tick` (krok pomiaru, także bez opóźnienia), `fault` |
+| `action` | `actuator`, `payload`, `agent_id`, `accepted`, `reason`, `latency_ticks`, `effective` |
+| `resident_action` | `resident`, `target`, `value`, `cause` (`thermostat_override`, `window`, `light_on`, `light_off`) |
+| `user_command` | `room`, `text` (po szumie), `text_original`, `source`, `speaker`, `expected`, `accepted`, `reason` |
+| `fault` | `fault`, `target`, `phase` (`start`/`end`), `source` (`scenario`/`random`) |
+| `scenario_event` | pozostałe zdarzenia scenariusza (aktywności, okna, pogoda), cała treść w `event` |
+| `sim_control` | `cmd`, `factor`, `accepted` |
 | `run_end` | łączna energia [kWh] i koszt [PLN] |
 
 Metryki liczone są z tego logu w `eval/`. Wizualizator może też odtwarzać z niego zapisane przebiegi
@@ -345,11 +402,11 @@ scenarios/          scenariusze testowe
 tests/              testy (pytest)
 ```
 
-Logika świata nie zależy od MQTT, więc da się ją testować bez brokera.
+Logika świata nie zależy od MQTT, więc da się ją testować bez brokera
+(pytest jest w `requirements.txt`).
 
 ```bash
-pip install pytest
-pytest tests/
+python -m pytest tests/
 ```
 
 Testy sprawdzają m.in. determinizm (ten sam seed → identyczny log), niezależność mieszkańców
