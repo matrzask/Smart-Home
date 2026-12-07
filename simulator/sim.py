@@ -21,7 +21,7 @@ from clock import Clock
 from faults import Faults
 from logger import EventLog
 from rng import make_rngs
-from sensors import Sensors
+from sensors import Sensors, sensor_list
 from world import energy, light, thermal
 from world.house import World
 from world.residents import Residents
@@ -96,7 +96,8 @@ def run(args):
     weather.update(world, clock, sim["physics"])
     light.update_lux(world, sim["physics"])
     residents = Residents(world, rngs["residents"])
-    faults = Faults(world)
+    faults = Faults(world, sim["random_faults"], rngs["faults"],
+                    [sid for sid, _, _ in sensor_list(world)], world.actuator_ids())
     sensors = Sensors(world, sim, scen, rngs["sensors"], faults)
 
     mqtt = None
@@ -111,7 +112,7 @@ def run(args):
         tick, now = clock.tick, clock.iso()
         # 1. Sterowanie czasem (or/sim/control).
         # 2. Akcje agentów odebrane od poprzedniego kroku.
-        # 3. Zdarzenia scenariusza (najpierw kończą się awarie, którym minął czas).
+        # 3. Zdarzenia scenariusza (najpierw awarie: koniec tych, którym minął czas, i ewentualnie losowa).
         for event in faults.step(tick):
             log.write("fault", tick, now, **event)
         # 4. Mieszkańcy.

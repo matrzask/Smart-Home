@@ -24,7 +24,7 @@ def make_sensors(noise=None, scenario_extra=None, seed=1, **sim_changes):
     scen = dict(cfg["scenario"], **(scenario_extra or {}))
     world.weather.update({"t_out_c": 1.0, "cloud": 0.5, "rain": 0, "irradiance_w_m2": 0.0, "outdoor_lux": 0.0})
     world.price_pln_kwh = 1.1
-    faults = Faults(world)
+    faults = Faults(world, sim["random_faults"], random.Random(0), [], [])
     return world, Sensors(world, sim, scen, random.Random(seed), faults), faults
 
 
@@ -165,17 +165,55 @@ def test_sensor_offline_publishes_nothing_but_is_logged():
     assert all(r["fault"] == "sensor_offline" and r["measured"] is None for r in records[:5])
 
 
+def make_faults(prob=0.0, seed=0):
+    world, cfg = make_world()
+    random_cfg = dict(cfg["sim"]["random_faults"], prob_per_tick=prob)
+    sensor_ids = [sid for sid, _, _ in sensor_list(world)]
+    return world, Faults(world, random_cfg, random.Random(seed), sensor_ids, world.actuator_ids())
+
+
 def test_fault_start_and_end_events():
-    world, _ = make_world()
-    faults = Faults(world)
+    world, faults = make_faults()
     assert faults.start("actuator_stuck", "light_salon", 3, 10) == \
-        {"fault": "actuator_stuck", "target": "light_salon", "phase": "start"}
+        {"fault": "actuator_stuck", "target": "light_salon", "phase": "start", "source": "scenario"}
     assert faults.actuator_stuck("light_salon") and world.faults_active
     assert faults.step(12) == []
-    assert faults.step(13) == [{"fault": "actuator_stuck", "target": "light_salon", "phase": "end"}]
+    assert faults.step(13) == [{"fault": "actuator_stuck", "target": "light_salon", "phase": "end",
+                                "source": "scenario"}]
     assert not faults.actuator_stuck("light_salon") and world.faults_active == []
     with pytest.raises(ValueError):
         faults.start("pozar", "temp_salon", 1, 0)
+
+
+def test_random_faults_off_by_default():
+    _, faults = make_faults(prob=0.0)
+    assert all(faults.step(t) == [] for t in range(5000))
+
+
+def test_random_faults_when_enabled():
+    world, faults = make_faults(prob=0.05)
+    starts = []
+    for t in range(2000):
+        for e in faults.step(t):
+            assert e["source"] == "random"
+            if e["phase"] == "start":
+                starts.append(e)
+                f = faults.active[e["target"]]
+                assert 30 <= f["until_tick"] - t <= 120
+                if f["fault"] == "actuator_stuck":
+                    assert e["target"] in world.actuator_ids()
+                else:
+                    assert e["target"] in [sid for sid, _, _ in sensor_list(world)]
+    assert len(starts) == pytest.approx(100, abs=30)
+    assert {e["fault"] for e in starts} == {"sensor_freeze", "sensor_offline", "actuator_stuck"}
+
+
+def test_random_faults_repeatable():
+    def history(seed):
+        _, faults = make_faults(prob=0.05, seed=seed)
+        return [e for t in range(500) for e in faults.step(t)]
+    assert history(3) == history(3)
+    assert history(3) != history(4)
 
 
 # --- pełny przebieg ---

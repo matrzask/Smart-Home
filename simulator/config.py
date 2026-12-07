@@ -12,9 +12,11 @@ from clock import hhmm_to_minutes
 # Klucze, bez których symulator nie ruszy. Brak któregoś = czytelny błąd zamiast KeyError w połowie przebiegu.
 SIM_KEYS = ["seed", "scenario", "house", "minutes_per_tick", "tick_real_seconds",
             "publish_viewer_state", "weather_update_ticks", "contact_heartbeat_ticks",
-            "noise", "tariff", "physics"]
+            "noise", "random_faults", "tariff", "physics"]
 NOISE_KEYS = ["temp_sd_c", "lux_rel_sd", "dropout_prob", "delay_ticks", "pir_detect_prob",
               "pir_false_prob", "contact_flip_prob", "command_word_drop_prob"]
+RANDOM_FAULT_KEYS = ["prob_per_tick", "duration_ticks", "types"]
+FAULT_TYPES = ["sensor_freeze", "sensor_offline", "actuator_stuck"]
 TARIFF_KEYS = ["cheap_hours", "price_cheap_pln_kwh", "price_peak_pln_kwh"]
 PHYSICS_KEYS = ["heat_capacity_j_per_k_per_m2", "ua_w_per_k_per_m2", "window_open_ua_w_per_k",
                 "door_open_ua_w_per_k", "person_heat_w", "solar_gain_factor", "heater_band_c",
@@ -77,6 +79,10 @@ def validate(cfg):
     sim, house, scen = cfg["sim"], cfg["house"], cfg["scenario"]
     require(sim, SIM_KEYS, "sim.json")
     require(sim["noise"], NOISE_KEYS, "sim.json/noise")
+    require(sim["random_faults"], RANDOM_FAULT_KEYS, "sim.json/random_faults")
+    for fault in sim["random_faults"]["types"]:
+        if fault not in FAULT_TYPES:
+            raise ConfigError(f"sim.json/random_faults: nieznany typ awarii '{fault}'")
     require(sim["tariff"], TARIFF_KEYS, "sim.json/tariff")
     require(sim["physics"], PHYSICS_KEYS, "sim.json/physics")
 

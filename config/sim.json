@@ -17,6 +17,11 @@
     "contact_flip_prob": 0.001,
     "command_word_drop_prob": 0.0
   },
+  "random_faults": {
+    "prob_per_tick": 0.0,
+    "duration_ticks": [30, 120],
+    "types": ["sensor_freeze", "sensor_offline", "actuator_stuck"]
+  },
   "tariff": {
     "type": "G12",
     "cheap_hours": [[22, 6], [13, 15]],

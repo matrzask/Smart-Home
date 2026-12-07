@@ -124,6 +124,9 @@ w `runs/<run_id>/config.json`.
 | `noise.pir_detect_prob` | 0.95 | czujnik ruchu wykrywa poruszającą się osobę |
 | `noise.pir_false_prob` | 0.01 | fałszywy alarm czujnika ruchu w pustym pokoju |
 | `noise.command_word_drop_prob` | 0.0 | gubienie słów w komendzie głosowej (błędy rozpoznawania mowy) |
+| `random_faults.prob_per_tick` | 0.0 | szansa na losową awarię w kroku (0 = wyłączone) |
+| `random_faults.duration_ticks` | [30, 120] | czas trwania losowej awarii [kroki] |
+| `random_faults.types` | wszystkie | rodzaje losowanych awarii |
 | `tariff` | G12 | strefy tanie 22–6 i 13–15; ceny 0,65 / 1,10 PLN/kWh (syntetyczne) |
 | `physics.*` | – | parametry modelu cieplnego i świetlnego (sekcja 6) |
 
@@ -269,7 +272,16 @@ zapisuje także opóźnienie: ile kroków po wysłaniu akcja została zastosowan
 | rzadkie odczyty | pogoda (co 15 min, jak z API) | `weather_update_ticks` |
 | błędy rozpoznawania mowy | komendy głosowe | `noise.command_word_drop_prob` |
 
-Awarie wstrzykiwane w scenariuszu:
+Awarie mają dwa źródła:
+
+- **scenariusz** (zdarzenie `fault`): awaria zawsze w tym samym miejscu i czasie, niezależnie od seeda.
+  Tak testujemy odporność agentów, bo oba warianty MAS dostają identyczne warunki.
+- **losowe** (`random_faults` w `config/sim.json`): domyślnie wyłączone. Po ustawieniu `prob_per_tick > 0`
+  symulator w każdym kroku może zepsuć losowy czujnik albo aktuator na 30–120 kroków. Miejsce i czas zależą
+  od seeda, więc dla danego seeda oba warianty MAS dostają te same awarie. Do osobnych eksperymentów
+  z odpornością; w podstawowych scenariuszach zostają wyłączone, żeby nie zaciemniać wyników.
+
+Rodzaje awarii:
 
 | Awaria | Efekt |
 |---|---|
@@ -305,7 +317,7 @@ jako średnią i rozrzut z kilku seedów.
 | `action` | akcja agenta, czy przyjęta, powód, opóźnienie w krokach |
 | `resident_action` | działanie mieszkańca (termostat, okno, światło) |
 | `user_command` | tekst komendy, źródło, oczekiwany efekt |
-| `fault` | początek i koniec awarii |
+| `fault` | początek i koniec awarii, źródło (`scenario` albo `random`) |
 | `sim_control` | pauza, wznowienie, zmiana tempa |
 | `run_end` | łączna energia [kWh] i koszt [PLN] |
 

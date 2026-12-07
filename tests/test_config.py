@@ -65,3 +65,12 @@ def test_schedule_gap_is_reported(tmp_path):
     house_path.write_text(json.dumps(house))
     with pytest.raises(config.ConfigError, match="nie zaczyna się"):
         config.load(write_sim(tmp_path, house=str(house_path)))
+
+
+def test_unknown_random_fault_type_is_reported(tmp_path):
+    sim_path = write_sim(tmp_path)
+    sim = json.loads(sim_path.read_text())
+    sim["random_faults"]["types"] = ["pozar"]
+    sim_path.write_text(json.dumps(sim))
+    with pytest.raises(config.ConfigError, match="pozar"):
+        config.load(sim_path)

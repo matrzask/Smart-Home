@@ -76,6 +76,19 @@ class World:
             return spec["window_m2"] > 0
         return bool(spec[device])
 
+    def actuator_ids(self):
+        """Aktuatory z contracts/api.md, tylko dla urządzeń, które są w pokoju."""
+        ids = []
+        for room_id in self.rooms:
+            ids.append(f"light_{room_id}")
+            if self.has_device(room_id, "blinds"):
+                ids.append(f"blinds_{room_id}")
+            if self.has_device(room_id, "thermostat"):
+                ids.append(f"thermostat_{room_id}")
+            if self.has_device(room_id, "speaker"):
+                ids.append(f"audio_{room_id}")
+        return sorted(ids)
+
     def to_dict(self):
         return round_floats({
             "tick": self.clock.tick,

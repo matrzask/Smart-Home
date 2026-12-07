@@ -54,3 +54,9 @@ def test_to_dict_rounds_floats(monkeypatch):
     w = make_world(monkeypatch)
     w.rooms["salon"]["temp_c"] = 20.123456
     assert w.to_dict()["rooms"]["salon"]["temp_c"] == 20.123
+
+
+def test_actuators_only_for_existing_devices(monkeypatch):
+    ids = make_world(monkeypatch).actuator_ids()
+    assert len(ids) == 6 + 4 + 5 + 3     # lampy, rolety, termostaty, głośniki
+    assert "thermostat_korytarz" not in ids and "blinds_lazienka" not in ids and "audio_sypialnia" not in ids
