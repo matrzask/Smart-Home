@@ -74,5 +74,11 @@ python eval/summarize.py runs/*
 
 ## Deklaracja użycia narzędzi AI
 
-Na końcu README każdego projektu: jakich narzędzi AI użyliście (np. do pisania kodu
-lub tekstu) i do czego. Każda osoba musi umieć wyjaśnić kod ze swojej części.
+Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, oraz umie wyjaśnić jej kod.
+
+- **Symulator (Jakub Sikora):**
+  - **Faza 1 (Claude, claude.ai):** pomoc przy przygotowaniu specyfikacji symulatora i części prezentacji.
+  - **Faza 2 (Claude Code):** pomoc przy pisaniu kodu symulatora i testów według tej specyfikacji,
+    przy sprawdzaniu zgodności z `contracts/api.md` i przy redagowaniu `simulator/README.md`.
+    Decyzje o modelu, parametrach i niejasnościach specyfikacji podejmował autor.
+    Kod został przejrzany i przetestowany.
