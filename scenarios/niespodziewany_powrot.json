@@ -1,0 +1,16 @@
+{
+  "name": "niespodziewany_powrot",
+  "start_time": "2027-01-11T12:00:00",
+  "ticks": 360,
+  "weather": {
+    "t_mean_c": -3.0, "t_amp_c": 3.0, "ar_sd_c": 0.05,
+    "cloud": [{"from": "00:00", "value": 0.6}],
+    "rain":  [{"from": "00:00", "value": 0}],
+    "sunrise": "07:40", "sunset": "15:55", "irradiance_max_w_m2": 300
+  },
+  "events": [
+    {"time": "13:00", "type": "override_schedule", "resident": "dziecko", "activity": "home",
+     "room": "pokoj_dziecka", "duration_ticks": 90}
+  ],
+  "initial_state": {"temp_c": 17.0, "setpoint_c": 17.0}
+}

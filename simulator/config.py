@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from clock import hhmm_to_minutes
+from scenario import event_tick
 
 # Klucze, bez których symulator nie ruszy. Brak któregoś = czytelny błąd zamiast KeyError w połowie przebiegu.
 SIM_KEYS = ["seed", "scenario", "house", "minutes_per_tick", "tick_real_seconds",
@@ -33,6 +34,18 @@ RESIDENT_KEYS = ["id", "pref_temp_c", "schedule"]
 SCENARIO_KEYS = ["name", "start_time", "ticks", "weather", "events", "initial_state"]
 WEATHER_KEYS = ["t_mean_c", "t_amp_c", "ar_sd_c", "cloud", "rain", "sunrise", "sunset",
                 "irradiance_max_w_m2"]
+
+
+# Wymagane pola zdarzeń scenariusza (oprócz "time" i "type").
+EVENT_KEYS = {
+    "command": ["room", "text"],
+    "fault": ["fault", "target", "duration_ticks"],
+    "set_activity": ["residents", "activity", "duration_ticks"],
+    "override_schedule": ["resident", "activity", "duration_ticks"],
+    "open_window": ["room"],
+    "close_window": ["room"],
+    "weather": ["params"],
+}
 
 
 class ConfigError(Exception):
@@ -109,6 +122,47 @@ def validate(cfg):
     for room_id in scen["initial_state"].get("rooms", {}):
         if room_id not in rooms:
             raise ConfigError(f"scenariusz/initial_state: nieznany pokój '{room_id}'")
+    for key in scen.get("noise", {}):
+        if key not in NOISE_KEYS:
+            raise ConfigError(f"scenariusz/noise: nieznany parametr '{key}'")
+    for sid in scen.get("sensor_delay", {}):
+        if not isinstance(scen["sensor_delay"][sid], int) or scen["sensor_delay"][sid] < 0:
+            raise ConfigError(f"scenariusz/sensor_delay: opóźnienie '{sid}' musi być liczbą całkowitą >= 0")
+    resident_ids = [r["id"] for r in house["residents"]]
+    for event in scen["events"]:
+        validate_event(event, scen, sim, house, resident_ids)
+
+
+def validate_event(event, scen, sim, house, resident_ids):
+    """Sprawdza pola zdarzenia. Cele awarii (czy czujnik/aktuator istnieje) sprawdza sim.py, gdy zna listy urządzeń."""
+    where = f"scenariusz/events/{event.get('time')} {event.get('type')}"
+    require(event, ["time", "type"], where)
+    if event["type"] not in EVENT_KEYS:
+        raise ConfigError(f"{where}: nieznany typ zdarzenia")
+    require(event, EVENT_KEYS[event["type"]], where)
+    if event_tick(event["time"], scen["start_time"], sim["minutes_per_tick"]) >= scen["ticks"]:
+        raise ConfigError(f"{where}: zdarzenie poza czasem trwania scenariusza")
+
+    rooms = house["rooms"]
+    if "room" in event and event["room"] is not None and event["room"] not in rooms:
+        raise ConfigError(f"{where}: nieznany pokój '{event['room']}'")
+    if event["type"] in ("open_window", "close_window") and rooms[event["room"]]["window_m2"] <= 0:
+        raise ConfigError(f"{where}: pokój '{event['room']}' nie ma okna")
+    if event["type"] == "fault" and event["fault"] not in FAULT_TYPES:
+        raise ConfigError(f"{where}: nieznany typ awarii '{event['fault']}'")
+    if event["type"] == "weather":
+        for key in event["params"]:
+            if key not in WEATHER_KEYS:
+                raise ConfigError(f"{where}: nieznany parametr pogody '{key}'")
+    if event["type"] in ("set_activity", "override_schedule"):
+        who = event["residents"] if event["type"] == "set_activity" else [event["resident"]]
+        for rid in who:
+            if rid not in resident_ids:
+                raise ConfigError(f"{where}: nieznany mieszkaniec '{rid}'")
+        if event["activity"] not in house["activity_params"]:
+            raise ConfigError(f"{where}: aktywność '{event['activity']}' bez activity_params")
+        if (event["activity"] == "away") != (event.get("room") is None):
+            raise ConfigError(f"{where}: pokój podajemy dla każdej aktywności oprócz 'away'")
 
 
 def load(config_path, seed=None, scenario=None, tick_real_seconds=None):
@@ -125,4 +179,7 @@ def load(config_path, seed=None, scenario=None, tick_real_seconds=None):
 
     cfg = {"sim": sim, "house": read_json(sim["house"]), "scenario": read_json(sim["scenario"])}
     validate(cfg)
+    # Scenariusz może nadpisać parametry szumu (np. awaria_czujnika: delay_ticks = 2).
+    # W zapisanym configu przebiegu widać już wartości, które obowiązywały.
+    sim["noise"].update(cfg["scenario"].get("noise", {}))
     return cfg

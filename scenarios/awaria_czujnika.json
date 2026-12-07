@@ -1,0 +1,17 @@
+{
+  "name": "awaria_czujnika",
+  "start_time": "2027-01-11T16:00:00",
+  "ticks": 420,
+  "weather": {
+    "t_mean_c": 0.0, "t_amp_c": 3.0, "ar_sd_c": 0.05,
+    "cloud": [{"from": "00:00", "value": 0.7}],
+    "rain":  [{"from": "00:00", "value": 0}, {"from": "19:00", "value": 1}],
+    "sunrise": "07:40", "sunset": "15:55", "irradiance_max_w_m2": 300
+  },
+  "noise": {"delay_ticks": 2},
+  "events": [
+    {"time": "18:00", "type": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 90},
+    {"time": "21:00", "type": "fault", "fault": "sensor_offline", "target": "motion_sypialnia", "duration_ticks": 60}
+  ],
+  "initial_state": {}
+}

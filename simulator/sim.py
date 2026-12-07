@@ -12,15 +12,18 @@ Uruchomienie:
 import argparse
 import json
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
+import actuators
 import config
 from clock import Clock
 from faults import Faults
 from logger import EventLog
 from rng import make_rngs
+from scenario import Scenario, apply_event
 from sensors import Sensors, sensor_list
 from world import energy, light, thermal
 from world.house import World
@@ -30,6 +33,10 @@ from world.weather import Weather
 TOPIC_CLOCK = "or/clock"
 TOPIC_CONTROL = "or/control"
 TOPIC_SENSOR = "or/sensors/{sensor_id}"
+TOPIC_ACTUATOR_SET = "or/actuators/+/set"
+TOPIC_SIM_CONTROL = "or/sim/control"
+TOPIC_USER_COMMAND = "or/user/command"
+TOPIC_VIEWER = "or/viewer/state"
 
 
 def parse_args(argv):
@@ -46,13 +53,39 @@ def parse_args(argv):
     return ap.parse_args(argv)
 
 
+class Inbox:
+    """Wiadomości odebrane przez MQTT (osobny wątek) czekające na pętlę główną."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.actions, self.controls, self.commands = [], [], []
+
+    def add(self, topic, raw):
+        with self.lock:
+            if topic == TOPIC_SIM_CONTROL:
+                self.controls.append(raw)
+            elif topic == TOPIC_USER_COMMAND:
+                self.commands.append(raw)
+            elif topic.startswith("or/actuators/") and topic.endswith("/set"):
+                self.actions.append((topic.split("/")[2], raw))
+
+    def take(self, name):
+        """Zabiera wszystkie wiadomości danego rodzaju (w kolejności odbioru)."""
+        with self.lock:
+            items = getattr(self, name)
+            setattr(self, name, [])
+            return items
+
+
 class Mqtt:
     """Połączenie z brokerem. paho importujemy dopiero tutaj, żeby tryb offline go nie wymagał."""
 
-    def __init__(self, broker, port, run_id):
+    def __init__(self, broker, port, run_id, inbox):
         import paho.mqtt.client as mqtt
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"simulator-{run_id}")
+        self.client.on_message = lambda client, userdata, msg: inbox.add(msg.topic, msg.payload)
         self.client.connect(broker, port)
+        self.client.subscribe([(TOPIC_ACTUATOR_SET, 1), (TOPIC_SIM_CONTROL, 1), (TOPIC_USER_COMMAND, 1)])
         self.client.loop_start()
 
     def publish(self, topic, payload, qos=0):
@@ -62,6 +95,39 @@ class Mqtt:
         time.sleep(0.3)  # czas na wysłanie ostatnich wiadomości
         self.client.loop_stop()
         self.client.disconnect()
+
+
+def read_json_object(raw):
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def handle_control(raw, clock):
+    """or/sim/control: pause, resume, speed. Zwraca pola zdarzenia sim_control."""
+    data = read_json_object(raw) or {}
+    cmd, factor = data.get("cmd"), data.get("factor")
+    accepted = True
+    if cmd == "pause":
+        clock.paused = True
+    elif cmd == "resume":
+        clock.paused = False
+    elif cmd == "speed":
+        accepted = clock.set_speed(factor)  # spoza 0.1-20 albo nie-liczba: odrzucone, tempo bez zmian
+    else:
+        accepted = False
+    return {"cmd": cmd, "factor": factor, "accepted": accepted}
+
+
+def live_command(raw):
+    """Komenda z wizualizatora (source = live). Własne komendy ze skryptu wracają z brokera i je pomijamy."""
+    data = read_json_object(raw)
+    if not data or data.get("source") != "live" or not isinstance(data.get("text"), str):
+        return None
+    return {"room": data.get("room"), "text": data["text"], "text_original": data["text"],
+            "source": "live", "speaker": data.get("speaker"), "expected": None}
 
 
 def step_physics(world, weather, clock, sim):
@@ -76,17 +142,12 @@ def step_physics(world, weather, clock, sim):
     energy.step(world, physics, sim["tariff"], clock.hour(), dt_s)
 
 
-def run(args):
+def run(args, inbox=None):
+    """inbox: w testach można podać wiadomości bez brokera."""
     cfg = config.load(args.config, seed=args.seed, scenario=args.scenario,
                       tick_real_seconds=args.tick_real_seconds)
     sim, scen = cfg["sim"], cfg["scenario"]
     seed = sim["seed"]
-
-    run_id = args.run_id or f"seed{seed}_{datetime.now():%Y%m%d_%H%M%S}"
-    run_dir = Path(args.runs_dir) / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
-    (run_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
-    log = EventLog(run_dir / "events.jsonl")
 
     rngs = make_rngs(seed)
     clock = Clock(scen["start_time"], sim["minutes_per_tick"])
@@ -96,13 +157,24 @@ def run(args):
     weather.update(world, clock, sim["physics"])
     light.update_lux(world, sim["physics"])
     residents = Residents(world, rngs["residents"])
-    faults = Faults(world, sim["random_faults"], rngs["faults"],
-                    [sid for sid, _, _ in sensor_list(world)], world.actuator_ids())
+    sensor_ids = [sid for sid, _, _ in sensor_list(world)]
+    faults = Faults(world, sim["random_faults"], rngs["faults"], sensor_ids, world.actuator_ids())
     sensors = Sensors(world, sim, scen, rngs["sensors"], faults)
+    scenario = Scenario(scen, sim["minutes_per_tick"], rngs["commands"], sim["noise"]["command_word_drop_prob"])
+    for event in scen["events"]:
+        if event["type"] == "fault" and event["target"] not in sensor_ids + world.actuator_ids():
+            raise config.ConfigError(f"scenariusz: awaria dla nieistniejącego urządzenia '{event['target']}'")
 
+    run_id = args.run_id or f"seed{seed}_{datetime.now():%Y%m%d_%H%M%S}"
+    run_dir = Path(args.runs_dir) / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
+    log = EventLog(run_dir / "events.jsonl")
+
+    inbox = inbox or Inbox()
     mqtt = None
     if not args.offline:
-        mqtt = Mqtt(args.broker, args.port, run_id)
+        mqtt = Mqtt(args.broker, args.port, run_id, inbox)
         time.sleep(0.5)
         mqtt.publish(TOPIC_CONTROL, {"event": "start", "run_id": run_id}, qos=1)
         time.sleep(0.5)
@@ -110,19 +182,46 @@ def run(args):
     log.write("run_start", run_id=run_id, seed=seed, scenario=scen["name"], config=cfg)
     for _ in range(scen["ticks"]):
         tick, now = clock.tick, clock.iso()
-        # 1. Sterowanie czasem (or/sim/control).
-        # 2. Akcje agentów odebrane od poprzedniego kroku.
-        # 3. Zdarzenia scenariusza (najpierw awarie: koniec tych, którym minął czas, i ewentualnie losowa).
+
+        # 1. Sterowanie czasem. Pauza czeka tutaj, aż przyjdzie resume.
+        while True:
+            for raw in inbox.take("controls"):
+                log.write("sim_control", tick, now, **handle_control(raw, clock))
+            if not clock.paused:
+                break
+            time.sleep(0.1)
+
+        # 2. Akcje agentów odebrane od poprzedniego kroku, w kolejności odbioru.
+        for actuator_id, raw in inbox.take("actions"):
+            log.write("action", tick, now, **actuators.handle(world, faults, actuator_id, raw, tick))
+
+        # 3. Awarie (koniec tych, którym minął czas, ewentualnie losowa) i zdarzenia scenariusza.
         for event in faults.step(tick):
             log.write("fault", tick, now, **event)
+        commands = []
+        for event in scenario.due(tick):
+            log_type, fields = apply_event(event, tick, world, residents, faults, weather, scenario)
+            if log_type == "user_command":
+                commands.append(fields)  # publikacja i log w kroku 7
+            else:
+                log.write(log_type, tick, now, **fields)
+        for raw in inbox.take("commands"):
+            fields = live_command(raw)
+            if fields:
+                log.write("user_command", tick, now, **fields)
+
         # 4. Mieszkańcy.
         for action in residents.step():
             log.write("resident_action", tick, now, **action)
+
         # 5. Fizyka.
         step_physics(world, weather, clock, sim)
+
         # 6. Prawdziwy stan do logu.
-        log.write("state", tick, now, state=world.to_dict())
-        # 7. Publikacje: zegar, czujniki, komendy, stan dla wizualizatora.
+        state = world.to_dict()
+        log.write("state", tick, now, state=state)
+
+        # 7. Publikacje: zegar, czujniki, komendy ze scenariusza, stan dla wizualizatora.
         if mqtt:
             mqtt.publish(TOPIC_CLOCK, {"tick": tick, "sim_time": now})
         for r in sensors.step(tick, now):
@@ -132,6 +231,14 @@ def run(args):
                              {"tick": r["tick"], "sim_time": r["sim_time"], "value": r["measured"], "unit": r["unit"]})
             log.write("sensor", tick, now, sensor=r["sensor"], true=r["true"], measured=r["measured"],
                       dropped=r["dropped"], delayed_from_tick=r["tick"], fault=r["fault"])
+        for fields in commands:
+            if mqtt:  # oczekiwany efekt (expected) zostaje tylko w logu
+                mqtt.publish(TOPIC_USER_COMMAND, {"tick": tick, "room": fields["room"], "text": fields["text"],
+                                                  "source": "script"}, qos=1)
+            log.write("user_command", tick, now, **fields)
+        if mqtt and sim["publish_viewer_state"]:
+            mqtt.publish(TOPIC_VIEWER, {"tick": tick, "sim_time": now, "state": state})
+
         # 8. Czekanie w czasie rzeczywistym.
         if not args.offline:
             time.sleep(clock.real_seconds_per_tick(sim["tick_real_seconds"]))
