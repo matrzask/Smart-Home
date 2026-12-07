@@ -268,3 +268,21 @@ def test_no_lights_at_start_in_bright_room():
         room["lux"] = 500.0
     Residents(world, random.Random(1))
     assert not any(room["lamp"]["on"] for room in world.rooms.values())
+
+
+def test_discomfort_counts_in_room_without_thermostat():
+    """W korytarzu (bez termostatu) dyskomfort rośnie, ale nastawy nie da się tam zmienić.
+    Po przejściu do pokoju z termostatem osoba może zareagować od razu."""
+    world, res = make_residents(start="2027-01-11T18:00:00")
+    res.shift_min = {r: 0 for r in res.shift_min}
+    world.house["residents"][0]["schedule"]["weekday"][3]["rooms"] = {"korytarz": 0.5, "salon": 0.5}
+    res.move("rodzic_1", world.residents["rodzic_1"]["location"], "korytarz", draws())
+    for room in world.rooms.values():
+        room["temp_c"] = 18.0
+    for _ in range(40):
+        assert res.step_person("rodzic_1", draws(thermostat=0.0)) == []
+    assert res.uncomfortable["rodzic_1"] == 40
+    assert world.rooms["korytarz"]["setpoint_c"] is None
+    res.move("rodzic_1", "korytarz", "salon", draws())
+    actions = res.step_person("rodzic_1", draws(thermostat=0.0))
+    assert actions[-1]["target"] == "thermostat_salon"

@@ -218,12 +218,14 @@ class Residents:
         pref = state["pref_now_c"]
         b = self.behavior
 
-        # termostat: za zimno lub za ciepło przez dłuższy czas -> czasem ustawia swoją temperaturę
-        if room["setpoint_c"] is not None and abs(room["temp_c"] - pref) > b["thermostat_diff_c"]:
+        # termostat: za zimno lub za ciepło przez dłuższy czas -> czasem ustawia swoją temperaturę.
+        # Dyskomfort liczy się w każdym pokoju, ale nastawę można zmienić tylko tam, gdzie jest termostat.
+        if abs(room["temp_c"] - pref) > b["thermostat_diff_c"]:
             self.uncomfortable[rid] += 1
         else:
             self.uncomfortable[rid] = 0
-        if (self.uncomfortable[rid] >= b["thermostat_patience_ticks"] and room["setpoint_c"] != pref
+        if (room["setpoint_c"] is not None and room["setpoint_c"] != pref
+                and self.uncomfortable[rid] >= b["thermostat_patience_ticks"]
                 and d["thermostat"] < b["thermostat_prob"]):
             room["setpoint_c"] = pref
             self.uncomfortable[rid] = 0
