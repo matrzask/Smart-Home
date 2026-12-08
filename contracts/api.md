@@ -4,6 +4,9 @@ To jest umowa między symulatorem a agentami. Oba warianty MAS (klasyczny i z LL
 korzystają z **tego samego** kontraktu: tych samych czujników i tych samych akcji.
 Zmiana kontraktu po fazie 1 wymaga krótkiego uzasadnienia w CHANGELOG.md.
 
+**Zakres fazy 2:** działają wszystkie tematy symulatora. `or/agents/<agent_id>/msg` (komunikacja
+agent–agent) dojdzie w fazie 3 razem z agentami MAS.
+
 ## Dom
 
 Pomieszczenia (`<room>`): `salon`, `kuchnia`, `sypialnia`, `pokoj_dziecka`, `lazienka`, `korytarz`.
@@ -21,7 +24,7 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 | `or/actuators/<actuator_id>/set` | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int, "reason": str}` | 1 |
 | `or/actuators/<actuator_id>/ack` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "agent_id": str \| null, "request_tick": int \| null, "accepted": bool, "reason": str}` | 1 |
 | `or/agents/<agent_id>/msg` | agent → agent | agent | `{"performative": "inform" \| "request" \| "accept" \| "reject" \| "propose", "sender": str, "receiver": str, "conversation_id": UUID, "content": object, "tick": int, "reason": str}` | 1 |
-| `or/sim/control` | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed", "factor": number}` | 1 |
+| `or/sim/control` | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed" \| "fault", "factor": number, "fault": str, "target": str, "duration_ticks": int}` | 1 |
 | `or/viewer/state` | sym → wizualizator | symulator | pełny prawdziwy stan świata (ten sam format co zdarzenie `state` w `events.jsonl`) | 0 |
 
 **Agenci nie subskrybują `or/viewer/state` ani nie publikują na `or/sim/control`.**
@@ -48,7 +51,7 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 
 Zakłócenia (parametry w `config/sim.json`, zależne od seeda): szum Gaussa, gubienie próbek
 (`dropout_prob`), opóźnienie publikacji o k kroków, awarie wstrzykiwane ze scenariusza
-(czujnik zamarza na N kroków albo milknie; aktuator ignoruje rozkaz). Każda awaria trafia
+albo na żywo przez `or/sim/control` (czujnik zamarza na N kroków albo milknie; aktuator ignoruje rozkaz). Każda awaria trafia
 do logu jako zdarzenie `fault`. Zgubiona próbka nie jest publikowana.
 Pole `tick` w wiadomości czujnika to krok pomiaru. Przy opóźnieniu jest mniejsze niż bieżący krok
 z `or/clock`, więc agent może policzyć wiek odczytu.

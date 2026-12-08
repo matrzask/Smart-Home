@@ -3,7 +3,8 @@
 Dwa źródła awarii:
   * scenariusz (zdarzenie 'fault') - zawsze w tym samym miejscu i czasie,
   * losowe (sim.json/random_faults) - domyślnie wyłączone (prob_per_tick = 0).
-Każdy początek i koniec awarii trafia do logu z polem source: "scenario" albo "random".
+  * na żywo (or/sim/control, cmd "fault") - włączana przez operatora w trakcie przebiegu.
+Każdy początek i koniec awarii trafia do logu z polem source: "scenario", "random" albo "live".
 """
 
 SENSOR_FAULTS = ("sensor_freeze", "sensor_offline")
@@ -26,6 +27,18 @@ class Faults:
                                "until_tick": tick + duration_ticks, "source": source}
         self.world.faults_active = list(self.active.values())
         return {"fault": fault, "target": target, "phase": "start", "source": source}
+
+    def check_live(self, fault, target, duration_ticks):
+        """Sprawdza awarię zleconą na żywo. Zwraca 'ok' albo powód odrzucenia."""
+        if fault not in SENSOR_FAULTS + ACTUATOR_FAULTS:
+            return "unknown_fault"
+        if target not in self.targets["sensor" if fault in SENSOR_FAULTS else "actuator"]:
+            return "unknown_target"
+        if isinstance(duration_ticks, bool) or not isinstance(duration_ticks, int) or duration_ticks < 1:
+            return "invalid_value"
+        if target in self.active:  # jedno urządzenie nie ma dwóch awarii naraz
+            return "target_busy"
+        return "ok"
 
     def step(self, tick):
         """Kończy awarie, którym minął czas, i ewentualnie zaczyna losową. Zwraca zdarzenia do logu."""

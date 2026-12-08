@@ -106,20 +106,38 @@ def read_json_object(raw):
     return data if isinstance(data, dict) else None
 
 
-def handle_control(raw, clock):
-    """or/sim/control: pause, resume, speed. Zwraca pola zdarzenia sim_control."""
-    data = read_json_object(raw) or {}
-    cmd, factor = data.get("cmd"), data.get("factor")
-    accepted = True
-    if cmd == "pause":
-        clock.paused = True
+def handle_control(raw, clock, faults, tick):
+    """or/sim/control: pause, resume, speed, fault.
+
+    Zwraca (pola zdarzenia sim_control, zdarzenie fault albo None).
+    Błędna komenda nic nie zmienia i trafia do logu z accepted = false i powodem, jak akcje agentów.
+    """
+    data = read_json_object(raw)
+    cmd = data.get("cmd") if data else None
+    fields = {"cmd": cmd, "factor": data.get("factor") if data else None}
+    fault_event = None
+    if data is None:
+        reason = "invalid_json"
+    elif cmd == "pause":
+        clock.paused, reason = True, "ok"
     elif cmd == "resume":
-        clock.paused = False
+        clock.paused, reason = False, "ok"
     elif cmd == "speed":
-        accepted = clock.set_speed(factor)  # spoza 0.1-20 albo nie-liczba: odrzucone, tempo bez zmian
+        factor = data.get("factor")
+        if isinstance(factor, bool) or not isinstance(factor, (int, float)):
+            reason = "invalid_value"
+        else:
+            reason = "ok" if clock.set_speed(factor) else "out_of_range"  # tempo spoza 0.1-20: bez zmian
+    elif cmd == "fault":
+        fault, target, duration = data.get("fault"), data.get("target"), data.get("duration_ticks")
+        fields.update(fault=fault, target=target, duration_ticks=duration)
+        reason = faults.check_live(fault, target, duration)
+        if reason == "ok":
+            fault_event = faults.start(fault, target, duration, tick, source="live")
     else:
-        accepted = False
-    return {"cmd": cmd, "factor": factor, "accepted": accepted}
+        reason = "unknown_cmd"
+    fields.update(accepted=reason == "ok", reason=reason)
+    return fields, fault_event
 
 
 def live_command(raw, world):
@@ -200,10 +218,13 @@ def run(args, inbox=None):
     for _ in range(scen["ticks"]):
         tick, now = clock.tick, clock.iso()
 
-        # 1. Sterowanie czasem. Pauza czeka tutaj, aż przyjdzie resume.
+        # 1. Sterowanie (pauza, tempo, awaria na żywo). Pauza czeka tutaj, aż przyjdzie resume.
         while True:
             for raw in inbox.take("controls"):
-                log.write("sim_control", tick, now, **handle_control(raw, clock))
+                fields, fault_event = handle_control(raw, clock, faults, tick)
+                log.write("sim_control", tick, now, **fields)
+                if fault_event:  # awaria włączona na żywo: w logu jak każda inna, z source = live
+                    log.write("fault", tick, now, **fault_event)
             if not clock.paused:
                 break
             time.sleep(0.1)

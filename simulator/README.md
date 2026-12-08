@@ -15,7 +15,7 @@ Część projektu „Obliczenia rozpowszechnione” (AGH, 2026/27). Autor częś
 
 1. [Szybki start](#1-szybki-start)
 2. [Uruchamianie i opcje](#2-uruchamianie-i-opcje)
-3. [Sterowanie czasem](#3-sterowanie-czasem)
+3. [Sterowanie na żywo](#3-sterowanie-na-żywo)
 4. [Konfiguracja](#4-konfiguracja)
 5. [Scenariusze](#5-scenariusze)
 6. [Jak działa symulator](#6-jak-działa-symulator)
@@ -80,7 +80,7 @@ Katalog `runs/` nie jest commitowany.
 
 ---
 
-## 3. Sterowanie czasem
+## 3. Sterowanie na żywo
 
 - **1 krok = 1 minuta** czasu symulacji.
 - Domyślnie krok trwa **2 s** czasu rzeczywistego, dzięki czemu agent z LLM zwykle zdąży odpowiedzieć
@@ -92,6 +92,7 @@ Katalog `runs/` nie jest commitowany.
 | `{"cmd": "pause"}` | zatrzymanie symulacji |
 | `{"cmd": "resume"}` | wznowienie |
 | `{"cmd": "speed", "factor": 4}` | 4× szybciej (zakres 0.1–20) |
+| `{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 30}` | awaria na 30 kroków (rodzaje awarii w sekcji 7) |
 
 Przykład z linii poleceń (mosquitto_pub jest w kontenerze brokera):
 
@@ -99,8 +100,26 @@ Przykład z linii poleceń (mosquitto_pub jest w kontenerze brokera):
 docker compose exec broker mosquitto_pub -t or/sim/control -m '{"cmd": "speed", "factor": 4}'
 ```
 
-Komenda działa od następnego kroku. Tempo spoza zakresu 0.1–20 albo nieznana komenda są odrzucane
-(tempo się nie zmienia) i zapisane w logu jako `sim_control` z `accepted: false`.
+Zakłócenie na żywo, np. wyłączenie czujnika ruchu w salonie na 20 minut:
+
+```bash
+docker compose exec broker mosquitto_pub -t or/sim/control \
+  -m '{"cmd": "fault", "fault": "sensor_offline", "target": "motion_salon", "duration_ticks": 20}'
+```
+
+Komenda działa od następnego kroku. Błędna komenda nic nie zmienia i trafia do logu jako `sim_control`
+z `accepted: false` i powodem:
+
+| `reason` | Kiedy |
+|---|---|
+| `invalid_json` | zły JSON albo nie obiekt |
+| `unknown_cmd` | nieznana komenda |
+| `invalid_value` | tempo nie jest liczbą, czas awarii nie jest liczbą całkowitą ≥ 1 |
+| `out_of_range` | tempo spoza 0.1–20 |
+| `unknown_fault` | nieznany rodzaj awarii |
+| `unknown_target` | nie ma takiego czujnika (dla `sensor_*`) albo aktuatora (dla `actuator_stuck`) |
+| `target_busy` | to urządzenie ma już awarię |
+
 Zmiana tempa wpływa tylko na czas rzeczywisty. Fizyka i losowania pozostają takie same.
 
 ---
@@ -338,7 +357,7 @@ Czujniki potwierdzeń (rolety, nastawa, audio) i czujnik okna są tylko tam, gdz
 np. nie ma `setpoint_korytarz` ani `blinds_lazienka`. Pole `tick` w wiadomości czujnika to krok pomiaru,
 więc przy opóźnieniu agent widzi, ile minut ma odczyt.
 
-Awarie mają dwa źródła:
+Awarie mają trzy źródła:
 
 - **scenariusz** (zdarzenie `fault`): awaria zawsze w tym samym miejscu i czasie, niezależnie od seeda.
   Tak testujemy odporność agentów, bo oba warianty MAS dostają identyczne warunki.
@@ -346,6 +365,8 @@ Awarie mają dwa źródła:
   symulator w każdym kroku może zepsuć losowy czujnik albo aktuator na 30–120 kroków. Miejsce i czas zależą
   od seeda, więc dla danego seeda oba warianty MAS dostają te same awarie. Do osobnych eksperymentów
   z odpornością; w podstawowych scenariuszach zostają wyłączone, żeby nie zaciemniać wyników.
+- **na żywo** (komenda `fault` na `or/sim/control`, sekcja 3): operator włącza awarię w trakcie przebiegu,
+  np. na demo. W logu ma `source: "live"`.
 
 Rodzaje awarii:
 
@@ -368,7 +389,20 @@ pogoda, mieszkańcy, czujniki, awarie, komendy. W efekcie:
 - klasyczny MAS i MAS z LLM są porównywane na identycznym świecie; różnice w stanie wynikają tylko z ich decyzji.
 
 Czas odpowiedzi agentów przez sieć może się różnić między przebiegami, dlatego wyniki podajemy
-jako średnią i rozrzut z kilku seedów.
+jako średnią i rozrzut z kilku seedów. Awarie włączone na żywo też nie wynikają z seeda, więc przebieg
+z nimi nie powtórzy się sam. Są jednak w logu, a do porównań używamy awarii ze scenariusza.
+
+Sprawdzenie powtarzalności (bez agentów logi muszą być identyczne):
+
+```bash
+python simulator/sim.py --offline --seed 3 --run-id powt_a
+python simulator/sim.py --offline --seed 3 --run-id powt_b
+diff runs/powt_a/events.jsonl runs/powt_b/events.jsonl
+```
+
+`diff` pokazuje tylko pierwszą i ostatnią linię (`run_start` i `run_end`), bo różnią się nazwą przebiegu
+`run_id`. Wszystkie zdarzenia pomiędzy są identyczne. Bez `--offline` (z brokerem) wynik jest taki sam,
+jeśli nikt nie wysyła akcji ani komend.
 
 ---
 
@@ -384,9 +418,9 @@ jako średnią i rozrzut z kilku seedów.
 | `action` | `actuator`, `payload`, `agent_id`, `accepted`, `reason`, `latency_ticks`, `effective` |
 | `resident_action` | `resident`, `target`, `value`, `cause` (`thermostat_override`, `window`, `light_on`, `light_off`) |
 | `user_command` | `room`, `text` (po szumie), `text_original`, `source`, `speaker`, `expected`, `accepted`, `reason` |
-| `fault` | `fault`, `target`, `phase` (`start`/`end`), `source` (`scenario`/`random`) |
+| `fault` | `fault`, `target`, `phase` (`start`/`end`), `source` (`scenario`/`random`/`live`) |
 | `scenario_event` | pozostałe zdarzenia scenariusza (aktywności, okna, pogoda), cała treść w `event` |
-| `sim_control` | `cmd`, `factor`, `accepted` |
+| `sim_control` | `cmd`, `factor`, `accepted`, `reason`; dla `fault` także `fault`, `target`, `duration_ticks` |
 | `run_end` | łączna energia [kWh] i koszt [PLN] |
 
 Metryki liczone są z tego logu w `eval/`. Wizualizator może też odtwarzać z niego zapisane przebiegi

@@ -8,6 +8,7 @@ import pytest
 import config
 import sim
 from clock import Clock
+from faults import Faults
 from helpers import ROOT, run_offline
 from scenario import Scenario, event_tick
 
@@ -121,16 +122,80 @@ def test_window_and_weather_events(tmp_path):
 
 # --- sterowanie czasem i komendy na żywo ---
 
-def test_control_commands():
-    c = Clock("2027-01-11T17:00:00", 1)
-    assert sim.handle_control(b'{"cmd": "pause"}', c) == {"cmd": "pause", "factor": None, "accepted": True}
+@pytest.fixture
+def control_env():
+    from helpers import make_world
+    world, cfg = make_world()
+    sensor_ids = [sid for sid, _, _ in sim.sensor_list(world)]
+    faults = Faults(world, cfg["sim"]["random_faults"], random.Random(0), sensor_ids, world.actuator_ids())
+    return Clock("2027-01-11T17:00:00", 1), faults, world
+
+
+def control(env, raw, tick=0):
+    clock, faults, _ = env
+    return sim.handle_control(raw, clock, faults, tick)
+
+
+def test_control_commands(control_env):
+    c = control_env[0]
+    fields, fault_event = control(control_env, b'{"cmd": "pause"}')
+    assert fields == {"cmd": "pause", "factor": None, "accepted": True, "reason": "ok"} and fault_event is None
     assert c.paused
-    sim.handle_control(b'{"cmd": "resume"}', c)
+    control(control_env, b'{"cmd": "resume"}')
     assert not c.paused
-    assert sim.handle_control(b'{"cmd": "speed", "factor": 4}', c)["accepted"] and c.speed_factor == 4
-    assert not sim.handle_control(b'{"cmd": "speed", "factor": 50}', c)["accepted"] and c.speed_factor == 4
-    assert not sim.handle_control(b'{"cmd": "jump"}', c)["accepted"]
-    assert not sim.handle_control(b'nie json', c)["accepted"]
+    assert control(control_env, b'{"cmd": "speed", "factor": 4}')[0]["accepted"] and c.speed_factor == 4
+
+
+@pytest.mark.parametrize("raw, reason", [
+    (b"nie json", "invalid_json"),
+    (b"[]", "invalid_json"),
+    (b'{"cmd": "jump"}', "unknown_cmd"),
+    (b'{"cmd": "speed", "factor": 50}', "out_of_range"),
+    (b'{"cmd": "speed", "factor": "4"}', "invalid_value"),
+    (b'{"cmd": "speed"}', "invalid_value"),
+    (b'{"cmd": "fault", "fault": "explode", "target": "temp_salon", "duration_ticks": 5}', "unknown_fault"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_garaz", "duration_ticks": 5}', "unknown_target"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "light_salon", "duration_ticks": 5}', "unknown_target"),
+    (b'{"cmd": "fault", "fault": "actuator_stuck", "target": "temp_salon", "duration_ticks": 5}', "unknown_target"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 0}', "invalid_value"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 2.5}', "invalid_value"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon"}', "invalid_value"),
+])
+def test_invalid_control_is_rejected(control_env, raw, reason):
+    c, faults, _ = control_env
+    fields, fault_event = control(control_env, raw)
+    assert (fields["accepted"], fields["reason"]) == (False, reason)
+    assert fault_event is None and faults.active == {} and c.speed_factor == 1.0
+
+
+def test_live_fault(control_env):
+    _, faults, world = control_env
+    raw = b'{"cmd": "fault", "fault": "sensor_offline", "target": "motion_salon", "duration_ticks": 30}'
+    fields, fault_event = control(control_env, raw, tick=12)
+    assert fields == {"cmd": "fault", "factor": None, "fault": "sensor_offline", "target": "motion_salon",
+                      "duration_ticks": 30, "accepted": True, "reason": "ok"}
+    assert fault_event == {"fault": "sensor_offline", "target": "motion_salon", "phase": "start", "source": "live"}
+    assert world.faults_active == [{"fault": "sensor_offline", "target": "motion_salon",
+                                    "until_tick": 42, "source": "live"}]
+    # drugi raz na to samo urządzenie: odrzucone, pierwsza awaria trwa dalej
+    fields, fault_event = control(control_env, raw.replace(b"sensor_offline", b"sensor_freeze"), tick=13)
+    assert (fields["reason"], fault_event) == ("target_busy", None)
+    assert faults.sensor_fault("motion_salon") == "sensor_offline"
+
+
+def test_live_fault_in_run(tmp_path):
+    """Awaria na żywo w pełnym przebiegu: zdarzenie fault ze startem i końcem, czujnik milknie."""
+    inbox = sim.Inbox()
+    inbox.add("or/sim/control",
+              b'{"cmd": "fault", "fault": "sensor_offline", "target": "temp_salon", "duration_ticks": 3}')
+    sim.run(sim.parse_args(["--offline", "--runs-dir", str(tmp_path), "--run-id", "f"]), inbox)
+    events = [json.loads(l) for l in (tmp_path / "f/events.jsonl").read_text(encoding="utf-8").splitlines()]
+    faults = [(e["tick"], e["phase"], e["target"]) for e in events
+              if e["type"] == "fault" and e["source"] == "live"]
+    assert faults == [(0, "start", "temp_salon"), (3, "end", "temp_salon")]
+    measured = {e["tick"]: e["measured"] for e in events if e["type"] == "sensor" and e["sensor"] == "temp_salon"}
+    assert all(measured[t] is None for t in range(3))
+    assert any(measured[t] is not None for t in range(3, 10))  # po awarii znowu publikuje (poza gubieniem próbek)
 
 
 def test_live_commands():
