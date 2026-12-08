@@ -121,18 +121,20 @@ class Sensors:
 
             fault = self.faults.sensor_fault(sid)
             if fault == "sensor_freeze":
-                # zamrożony czujnik powtarza ostatni odczyt sprzed awarii
+                # zamrożony czujnik powtarza ostatni odczyt, który agent dostał przed awarią
                 if sid not in self.frozen:
                     self.frozen[sid] = self.last_measured.get(sid, measured)
                 measured = self.frozen[sid]
             else:
                 self.frozen.pop(sid, None)
-                self.last_measured[sid] = measured
 
             if not self.is_scheduled(sid, kind, true, tick):
                 continue
             dropped = u_drop < self.noise["dropout_prob"]
             publish = not dropped and fault != "sensor_offline"
+            if publish and fault is None:
+                # tylko opublikowane: zgubiona próbka albo pomiar z wyłączonego czujnika nie może zostać zamrożony
+                self.last_measured[sid] = measured
             record = {
                 "sensor": sid, "unit": UNITS[kind], "tick": tick, "sim_time": sim_time,
                 "true": round_value(true), "measured": round_value(measured) if publish else None,

@@ -378,7 +378,7 @@ Rodzaje awarii:
 
 | Awaria | Efekt |
 |---|---|
-| `sensor_freeze` | czujnik powtarza ostatni odczyt sprzed awarii |
+| `sensor_freeze` | czujnik powtarza ostatni odczyt opublikowany przed awarią |
 | `sensor_offline` | czujnik nic nie publikuje (w logu `measured: null`) |
 | `actuator_stuck` | rozkaz przyjęty, ale bez efektu |
 
@@ -428,6 +428,9 @@ jeśli nikt nie wysyła akcji ani komend.
 | `scenario_event` | pozostałe zdarzenia scenariusza (aktywności, okna, pogoda), cała treść w `event` |
 | `sim_control` | `cmd`, `factor`, `accepted`, `reason`; dla `fault` także `fault`, `target`, `duration_ticks` |
 | `run_end` | łączna energia [kWh] i koszt [PLN] |
+
+Przy opóźnieniu `delay_ticks = k` odczyty z ostatnich k kroków nie zostają opublikowane ani zapisane,
+bo przebieg kończy się wcześniej. Prawdziwy stan (`state`) jest w logu z każdego kroku.
 
 Metryki liczone są z tego logu w `eval/`. Wizualizator może też odtwarzać z niego zapisane przebiegi
 (format zdarzenia `state` jest taki sam jak wiadomości na `or/viewer/state`).

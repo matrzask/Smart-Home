@@ -250,3 +250,36 @@ def test_end_fault_early():
     assert faults.end("temp_salon") == {"fault": "sensor_offline", "target": "temp_salon", "phase": "end",
                                         "source": "live"}
     assert world.faults_active == [] and faults.end("temp_salon") is None
+
+
+def test_freeze_after_offline_uses_last_published_value():
+    world, sensors, faults = make_sensors(noise={"dropout_prob": 0})
+    published = {}
+    for tick in range(12):
+        world.rooms["salon"]["temp_c"] = 20.0 + tick
+        if tick == 3:
+            faults.start("sensor_offline", "temp_salon", 4, tick)   # kroki 3-6 bez publikacji
+        if tick == 7:
+            faults.start("sensor_freeze", "temp_salon", 5, tick)
+        faults.step(tick)
+        (r,) = [r for r in sensors.step(tick, "") if r["sensor"] == "temp_salon"]
+        published[tick] = r["measured"]
+    assert all(published[t] is None for t in range(3, 7))
+    assert all(published[t] == published[2] for t in range(7, 12))  # wartość z kroku 2, nie z czasu wyłączenia
+
+
+def test_freeze_after_dropped_sample_uses_last_published_value():
+    world, sensors, faults = make_sensors(noise={"dropout_prob": 0})
+    for tick in range(3):
+        world.rooms["salon"]["temp_c"] = 20.0 + tick
+        faults.step(tick)
+        if tick == 2:
+            sensors.noise["dropout_prob"] = 1.0  # próbka z kroku 2 ginie
+        records = [r for r in sensors.step(tick, "") if r["sensor"] == "temp_salon"]
+        if tick == 1:
+            last_seen = records[0]["measured"]
+    sensors.noise["dropout_prob"] = 0
+    faults.start("sensor_freeze", "temp_salon", 5, 3)
+    faults.step(3)
+    (r,) = [r for r in sensors.step(3, "") if r["sensor"] == "temp_salon"]
+    assert r["measured"] == last_seen
