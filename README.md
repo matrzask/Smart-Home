@@ -77,8 +77,10 @@ python eval/summarize.py runs/*
 Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, oraz umie wyjaśnić jej kod.
 
 - **Symulator (Jakub Sikora):**
-  - **Faza 1 (Claude, claude.ai):** pomoc przy przygotowaniu specyfikacji symulatora i części prezentacji.
-  - **Faza 2 (Claude Code):** pomoc przy pisaniu kodu symulatora i testów według tej specyfikacji,
-    przy sprawdzaniu zgodności z `contracts/api.md` i przy redagowaniu `simulator/README.md`.
+  - **Faza 1 (Claude Opus 5.5 w trybie medium, claude.ai):** pomoc przy przygotowaniu specyfikacji
+    symulatora i części prezentacji.
+  - **Faza 2 (Claude Opus 5.5 w Claude Code):** pomoc przy pisaniu kodu symulatora i testów według tej
+    specyfikacji, przy sprawdzaniu zgodności z `contracts/api.md` i przy redagowaniu `simulator/README.md`.
+    Kod napisany w Claude Code dodatkowo sprawdzał Claude Opus 5.5 w trybie medium.
     Decyzje o modelu, parametrach i niejasnościach specyfikacji podejmował autor.
     Kod został przejrzany i przetestowany.
