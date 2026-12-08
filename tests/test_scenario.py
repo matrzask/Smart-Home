@@ -239,3 +239,23 @@ def test_inbox_messages_are_handled_in_loop(tmp_path):
     first = [e for e in events if e.get("tick") == 0 and e["type"] in ("action", "user_command", "sim_control")]
     assert [e["type"] for e in first] == ["sim_control", "action", "user_command"]
     assert first[1]["accepted"] and first[1]["latency_ticks"] == 0
+
+
+def test_scenario_fault_ends_live_fault_on_same_target(tmp_path):
+    """Wieczór filmowy zamraża temp_salon o 18:30 (krok 90). Awaria na żywo na tym czujniku dostaje wtedy end."""
+    inbox = sim.Inbox()
+    inbox.add("or/sim/control",
+              b'{"cmd": "fault", "fault": "sensor_offline", "target": "temp_salon", "duration_ticks": 200}')
+    sim.run(sim.parse_args(["--offline", "--runs-dir", str(tmp_path), "--run-id", "f"]), inbox)
+    events = [json.loads(l) for l in (tmp_path / "f/events.jsonl").read_text(encoding="utf-8").splitlines()]
+    faults = [(e["tick"], e["fault"], e["phase"], e["source"]) for e in events
+              if e["type"] == "fault" and e["target"] == "temp_salon"]
+    assert faults == [(0, "sensor_offline", "start", "live"), (90, "sensor_offline", "end", "live"),
+                      (90, "sensor_freeze", "start", "scenario"), (150, "sensor_freeze", "end", "scenario")]
+
+
+def test_no_broker_gives_message_and_no_run_dir(tmp_path, capsys):
+    with pytest.raises(SystemExit) as e:
+        sim.main(["--port", "1", "--runs-dir", str(tmp_path), "--run-id", "x"])
+    assert "docker compose up -d" in str(e.value.code)
+    assert not (tmp_path / "x").exists()

@@ -212,6 +212,8 @@ Zdarzenie poza czasem trwania scenariusza jest błędem konfiguracji.
 Scenariusz może też zmienić szum na czas przebiegu (`"noise": {"delay_ticks": 2}`)
 i opóźnić wybrane czujniki (`"sensor_delay": {"temp_salon": 3}`), a `initial_state` nadpisuje
 stan początkowy całego domu albo pojedynczych pokoi (`"rooms": {"salon": {"window_open": true}}`).
+W pokoju można ustawić tylko urządzenie, które w nim jest. Okno w łazience albo termostat w korytarzu
+to błąd konfiguracji.
 
 Przykład komendy z oczekiwanym efektem (oczekiwany efekt trafia tylko do logu, agenci go nie widzą):
 
@@ -367,6 +369,10 @@ Awarie mają trzy źródła:
   z odpornością; w podstawowych scenariuszach zostają wyłączone, żeby nie zaciemniać wyników.
 - **na żywo** (komenda `fault` na `or/sim/control`, sekcja 3): operator włącza awarię w trakcie przebiegu,
   np. na demo. W logu ma `source: "live"`.
+
+Jedno urządzenie ma naraz najwyżej jedną awarię. Awaria ze scenariusza zawsze się zaczyna, bo scenariusz
+ma być taki sam dla obu wariantów MAS. Jeśli urządzenie ma już inną awarię, tamta kończy się w tym kroku
+(w logu `end`). Losowa awaria i awaria na żywo pomijają urządzenie, które już ma awarię.
 
 Rodzaje awarii:
 

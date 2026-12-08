@@ -78,6 +78,10 @@ class Inbox:
             return items
 
 
+class BrokerError(Exception):
+    pass
+
+
 class Mqtt:
     """Połączenie z brokerem. paho importujemy dopiero tutaj, żeby tryb offline go nie wymagał."""
 
@@ -85,7 +89,11 @@ class Mqtt:
         import paho.mqtt.client as mqtt
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"simulator-{run_id}")
         self.client.on_message = lambda client, userdata, msg: inbox.add(msg.topic, msg.payload)
-        self.client.connect(broker, port)
+        try:
+            self.client.connect(broker, port)
+        except OSError as e:
+            raise BrokerError(f"nie można połączyć z brokerem MQTT {broker}:{port} ({e}). "
+                              "Uruchom go poleceniem 'docker compose up -d' albo użyj --offline.")
         self.client.subscribe([(TOPIC_ACTUATOR_SET, 1), (TOPIC_SIM_CONTROL, 1), (TOPIC_USER_COMMAND, 1)])
         self.client.loop_start()
 
@@ -201,15 +209,17 @@ def run(args, inbox=None):
             raise config.ConfigError(f"scenariusz: awaria dla nieistniejącego urządzenia '{event['target']}'")
 
     run_id = args.run_id or f"seed{seed}_{datetime.now():%Y%m%d_%H%M%S}"
+    inbox = inbox or Inbox()
+    mqtt = None
+    if not args.offline:  # najpierw broker, żeby bez niego nie zostawał pusty katalog w runs/
+        mqtt = Mqtt(args.broker, args.port, run_id, inbox)
+
     run_dir = Path(args.runs_dir) / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
     log = EventLog(run_dir / "events.jsonl")
 
-    inbox = inbox or Inbox()
-    mqtt = None
-    if not args.offline:
-        mqtt = Mqtt(args.broker, args.port, run_id, inbox)
+    if mqtt:
         time.sleep(0.5)
         mqtt.publish(TOPIC_CONTROL, {"event": "start", "run_id": run_id}, qos=1)
         time.sleep(0.5)
@@ -243,6 +253,11 @@ def run(args, inbox=None):
             log.write("fault", tick, now, **event)
         commands = []
         for event in scenario.due(tick):
+            if event["type"] == "fault":
+                # awaria ze scenariusza wygrywa z trwającą (np. włączoną na żywo), ale tamta dostaje w logu end
+                ended = faults.end(event["target"])
+                if ended:
+                    log.write("fault", tick, now, **ended)
             log_type, fields = apply_event(event, tick, world, residents, faults, weather, scenario)
             if log_type == "user_command":
                 commands.append(fields)  # publikacja i log w kroku 7
@@ -303,6 +318,8 @@ def main(argv=None):
         run_dir = run(args)
     except config.ConfigError as e:
         sys.exit(f"Błąd konfiguracji: {e}")
+    except BrokerError as e:
+        sys.exit(f"Błąd: {e}")
     print(f"Zapisano: {run_dir / 'events.jsonl'}")
 
 

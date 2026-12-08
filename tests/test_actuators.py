@@ -143,3 +143,9 @@ def test_ack_does_not_reveal_stuck_actuator(env):
     faults.start("actuator_stuck", "light_salon", 10, 0)
     msg = actuators.ack(send(env, "light_salon", cmd({"on": True})), 10, "t")
     assert msg["accepted"] is True and "effective" not in msg
+
+
+def test_ack_request_tick_only_int(env):
+    # tick jako tekst albo bool: w odpowiedzi null, tak jak latency_ticks w logu
+    assert actuators.ack(send(env, "light_salon", cmd({"on": True}, tick="5")), 10, "t")["request_tick"] is None
+    assert actuators.ack(send(env, "light_salon", cmd({"on": True}, tick=True)), 10, "t")["request_tick"] is None

@@ -100,6 +100,12 @@ def apply(world, kind, room_id, value):
         room["setpoint_c"] = value
 
 
+def request_tick(payload):
+    """Pole tick z wiadomości agenta, jeśli jest liczbą całkowitą. Inaczej None."""
+    sent = payload.get("tick") if payload else None
+    return sent if isinstance(sent, int) and not isinstance(sent, bool) else None
+
+
 def handle(world, faults, actuator_id, raw, tick):
     """Obsługa jednej akcji. Zwraca pola zdarzenia 'action' do logu."""
     payload = None
@@ -118,8 +124,8 @@ def handle(world, faults, actuator_id, raw, tick):
         effective = True
 
     # opóźnienie: ile kroków po decyzji agenta (payload.tick) rozkaz został zastosowany
-    sent_tick = payload.get("tick") if payload else None
-    latency = tick - sent_tick if isinstance(sent_tick, int) and not isinstance(sent_tick, bool) else None
+    sent_tick = request_tick(payload)
+    latency = tick - sent_tick if sent_tick is not None else None
     return {
         "actuator": actuator_id,
         "payload": payload if payload is not None else {"_raw": raw.decode("utf-8", "replace")},
@@ -137,12 +143,11 @@ def ack(result, tick, sim_time):
     Bez pola effective: awarię aktuatora agent ma wykryć z czujników potwierdzeń, nie z odpowiedzi.
     """
     payload = result["payload"]
-    request_tick = payload.get("tick") if "_raw" not in payload else None
     return {
         "tick": tick,
         "sim_time": sim_time,
         "agent_id": result["agent_id"],
-        "request_tick": request_tick,
+        "request_tick": request_tick(payload) if "_raw" not in payload else None,
         "accepted": result["accepted"],
         "reason": result["reason"],
     }

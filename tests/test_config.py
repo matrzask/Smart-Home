@@ -74,3 +74,28 @@ def test_unknown_random_fault_type_is_reported(tmp_path):
     sim_path.write_text(json.dumps(sim))
     with pytest.raises(config.ConfigError, match="pozar"):
         config.load(sim_path)
+
+
+def write_scenario_rooms(tmp_path, rooms):
+    scen = json.loads((ROOT / "scenarios/wieczor_filmowy.json").read_text(encoding="utf-8"))
+    scen["initial_state"] = {"rooms": rooms}
+    path = tmp_path / "scen.json"
+    path.write_text(json.dumps(scen), encoding="utf-8")
+    return write_sim(tmp_path, scenario=str(path))
+
+
+@pytest.mark.parametrize("rooms, match", [
+    ({"lazienka": {"window_open": True}}, "nie ma okna"),
+    ({"korytarz": {"setpoint_c": 22}}, "nie ma termostatu"),
+    ({"lazienka": {"blinds_pos": 0}}, "nie ma rolet"),
+    ({"sypialnia": {"audio": {"on": True}}}, "nie ma głośnika"),
+    ({"salon": {"okno": True}}, "nieznane pole 'okno'"),
+])
+def test_initial_state_rooms_only_existing_devices(tmp_path, rooms, match):
+    with pytest.raises(config.ConfigError, match=match):
+        config.load(write_scenario_rooms(tmp_path, rooms))
+
+
+def test_initial_state_rooms_valid(tmp_path):
+    cfg = config.load(write_scenario_rooms(tmp_path, {"salon": {"window_open": True, "temp_c": 18.0}}))
+    assert cfg["scenario"]["initial_state"]["rooms"]["salon"]["window_open"] is True

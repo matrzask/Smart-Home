@@ -28,6 +28,14 @@ class Faults:
         self.world.faults_active = list(self.active.values())
         return {"fault": fault, "target": target, "phase": "start", "source": source}
 
+    def end(self, target):
+        """Kończy trwającą awarię urządzenia przed czasem. Zwraca zdarzenie end do logu albo None."""
+        f = self.active.pop(target, None)
+        if f is None:
+            return None
+        self.world.faults_active = list(self.active.values())
+        return {"fault": f["fault"], "target": target, "phase": "end", "source": f["source"]}
+
     def check_live(self, fault, target, duration_ticks):
         """Sprawdza awarię zleconą na żywo. Zwraca 'ok' albo powód odrzucenia."""
         if fault not in SENSOR_FAULTS + ACTUATOR_FAULTS:

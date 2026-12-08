@@ -242,3 +242,11 @@ def test_sensor_log_fields(tmp_path):
         assert set(e) == {"type", "tick", "sim_time", "sensor", "true", "measured", "dropped",
                           "delayed_from_tick", "fault"}
         assert e["delayed_from_tick"] == e["tick"]          # domyślnie bez opóźnienia
+
+
+def test_end_fault_early():
+    world, faults = make_faults()
+    faults.start("sensor_offline", "temp_salon", 50, 0, source="live")
+    assert faults.end("temp_salon") == {"fault": "sensor_offline", "target": "temp_salon", "phase": "end",
+                                        "source": "live"}
+    assert world.faults_active == [] and faults.end("temp_salon") is None

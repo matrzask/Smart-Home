@@ -31,6 +31,12 @@ BEHAVIOR_KEYS = ["day_shift_sd_min", "door_stay_open_prob", "pref_periods", "the
 ROOM_KEYS = ["area_m2", "window_m2", "blinds", "speaker", "thermostat", "heater_kw",
              "lamp_max_lux", "lamp_max_w"]
 RESIDENT_KEYS = ["id", "pref_temp_c", "schedule"]
+# Pola stanu pokoju, które scenariusz może nadpisać w initial_state.rooms,
+# i urządzenie (klucz w house.json/rooms), którego pole wymaga.
+ROOM_STATE_KEYS = ["temp_c", "lamp", "blinds_pos", "blinds_target", "setpoint_c", "window_open", "door_open", "audio"]
+ROOM_STATE_DEVICE = {"blinds_pos": ("blinds", "rolet"), "blinds_target": ("blinds", "rolet"),
+                     "setpoint_c": ("thermostat", "termostatu"), "window_open": ("window_m2", "okna"),
+                     "audio": ("speaker", "głośnika")}
 SCENARIO_KEYS = ["name", "start_time", "ticks", "weather", "events", "initial_state"]
 WEATHER_KEYS = ["t_mean_c", "t_amp_c", "ar_sd_c", "cloud", "rain", "sunrise", "sunset",
                 "irradiance_max_w_m2"]
@@ -119,9 +125,16 @@ def validate(cfg):
 
     require(scen, SCENARIO_KEYS, "scenariusz")
     require(scen["weather"], WEATHER_KEYS, "scenariusz/weather")
-    for room_id in scen["initial_state"].get("rooms", {}):
+    for room_id, values in scen["initial_state"].get("rooms", {}).items():
         if room_id not in rooms:
             raise ConfigError(f"scenariusz/initial_state: nieznany pokój '{room_id}'")
+        for key in values:
+            if key not in ROOM_STATE_KEYS:
+                raise ConfigError(f"scenariusz/initial_state/{room_id}: nieznane pole '{key}'")
+            if key in ROOM_STATE_DEVICE:
+                device, name = ROOM_STATE_DEVICE[key]
+                if not rooms[room_id][device]:
+                    raise ConfigError(f"scenariusz/initial_state/{room_id}: pole '{key}', a pokój nie ma {name}")
     for key in scen.get("noise", {}):
         if key not in NOISE_KEYS:
             raise ConfigError(f"scenariusz/noise: nieznany parametr '{key}'")
