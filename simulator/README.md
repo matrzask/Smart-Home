@@ -253,9 +253,9 @@ Własny scenariusz: skopiuj istniejący plik, zmień zdarzenia i uruchom z `--sc
 
 ### Kolejność w każdym kroku
 
-1. Obsługa pauzy i zmiany tempa.
+1. Komendy z `or/sim/control`: pauza, tempo, awaria na żywo.
 2. Zastosowanie akcji agentów odebranych od poprzedniego kroku (z walidacją) i odpowiedź na każdą.
-3. Zdarzenia scenariusza (komendy, awarie, okna, pogoda).
+3. Zdarzenia scenariusza (komendy, awarie, okna, pogoda) i komendy głosowe na żywo.
 4. Ruch i działania mieszkańców.
 5. Fizyka: pogoda → rolety → ogrzewanie → temperatura → światło → energia i koszt.
 6. Zapis prawdziwego stanu do logu.
@@ -329,8 +329,8 @@ czy odrzuconą, symulator od razu odpowiada na `or/actuators/<actuator_id>/ack`:
 Odpowiedź nie mówi, czy urządzenie zadziałało. Zablokowany aktuator dostaje `accepted: true`,
 a agent może to wykryć tylko z czujników potwierdzeń, tak jak w prawdziwym domu.
 
-Dla światła i audio można wysłać część pól, np. samo `{"brightness": 20}`. Światło i audio działają od razu, rolety jadą 50% na minutę,
-termostat zmienia nastawę. Aktuator z awarią `actuator_stuck` przyjmuje rozkaz bez skutku (`effective: false`).
+Dla światła i audio można wysłać część pól, np. samo `{"brightness": 20}`. Światło i audio działają
+od razu, rolety jadą 50% na minutę, termostat zmienia nastawę. Aktuator z awarią `actuator_stuck` przyjmuje rozkaz bez skutku (`effective: false`).
 Opóźnienie akcji to `latency_ticks = krok zastosowania − tick z wiadomości agenta`.
 
 ### Komendy głosowe
@@ -372,7 +372,7 @@ Awarie mają trzy źródła:
 
 Jedno urządzenie ma naraz najwyżej jedną awarię. Awaria ze scenariusza zawsze się zaczyna, bo scenariusz
 ma być taki sam dla obu wariantów MAS. Jeśli urządzenie ma już inną awarię, tamta kończy się w tym kroku
-(w logu `end`). Losowa awaria i awaria na żywo pomijają urządzenie, które już ma awarię.
+(w logu `end`). Losowa awaria pomija takie urządzenie, a awaria na żywo jest odrzucana (`target_busy`).
 
 Rodzaje awarii:
 
