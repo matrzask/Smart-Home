@@ -223,6 +223,7 @@ Własny scenariusz: skopiuj istniejący plik, zmień zdarzenia i uruchom z `--sc
                     │  fizyka → czujniki       │
                     └──────────────────────────┘
                      │ or/sensors/*        │ or/viewer/state
+                     │ or/actuators/+/ack  │
                      │ or/user/command     ▼
                      │ or/clock        wizualizator (prawdziwy stan)
                      ▼
@@ -232,7 +233,7 @@ Własny scenariusz: skopiuj istniejący plik, zmień zdarzenia i uruchom z `--sc
 ### Kolejność w każdym kroku
 
 1. Obsługa pauzy i zmiany tempa.
-2. Zastosowanie akcji agentów odebranych od poprzedniego kroku (z walidacją).
+2. Zastosowanie akcji agentów odebranych od poprzedniego kroku (z walidacją) i odpowiedź na każdą.
 3. Zdarzenia scenariusza (komendy, awarie, okna, pogoda).
 4. Ruch i działania mieszkańców.
 5. Fizyka: pogoda → rolety → ogrzewanie → temperatura → światło → energia i koszt.
@@ -296,8 +297,18 @@ Każda jest sprawdzana w tej kolejności, a pierwszy błąd daje powód odrzucen
 | typ wartości, kolor `#RRGGBB`, znana scena audio | `invalid_value` |
 | zakres (jasność, rolety, głośność 0–100, nastawa 16–26) | `out_of_range` |
 
-Odrzucona akcja nic nie zmienia i trafia do logu z `accepted: false`. Dla światła i audio można wysłać
-część pól, np. samo `{"brightness": 20}`. Światło i audio działają od razu, rolety jadą 50% na minutę,
+Odrzucona akcja nic nie zmienia i trafia do logu z `accepted: false`. Na każdą akcję, przyjętą
+czy odrzuconą, symulator od razu odpowiada na `or/actuators/<actuator_id>/ack`:
+
+```json
+{"tick": 42, "sim_time": "2027-01-11T17:42:00", "agent_id": "agent_salon",
+ "request_tick": 41, "accepted": false, "reason": "out_of_range"}
+```
+
+Odpowiedź nie mówi, czy urządzenie zadziałało. Zablokowany aktuator dostaje `accepted: true`,
+a agent może to wykryć tylko z czujników potwierdzeń, tak jak w prawdziwym domu.
+
+Dla światła i audio można wysłać część pól, np. samo `{"brightness": 20}`. Światło i audio działają od razu, rolety jadą 50% na minutę,
 termostat zmienia nastawę. Aktuator z awarią `actuator_stuck` przyjmuje rozkaz bez skutku (`effective: false`).
 Opóźnienie akcji to `latency_ticks = krok zastosowania − tick z wiadomości agenta`.
 

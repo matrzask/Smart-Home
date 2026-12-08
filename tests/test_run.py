@@ -54,3 +54,33 @@ def test_different_seed_different_weather(tmp_path):
                 if e["type"] == "state"]
     assert t_out("a", "1") == t_out("b", "1")
     assert t_out("a", "1") != t_out("c", "2")
+
+
+def test_actions_get_ack_over_mqtt(tmp_path, monkeypatch):
+    """Z brokerem: każda akcja dostaje odpowiedź na or/actuators/<actuator_id>/ack (atrapa klienta MQTT)."""
+    import sim
+
+    published = []
+
+    class FakeMqtt:
+        def __init__(self, broker, port, run_id, inbox):
+            pass
+
+        def publish(self, topic, payload, qos=0):
+            published.append((topic, payload))
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(sim, "Mqtt", FakeMqtt)
+    monkeypatch.setattr(sim.time, "sleep", lambda s: None)
+    inbox = sim.Inbox()
+    good = {"value": 18, "agent_id": "a1", "tick": 0, "reason": "test"}
+    inbox.add("or/actuators/thermostat_salon/set", json.dumps(good).encode())
+    inbox.add("or/actuators/blinds_lazienka/set", json.dumps(good).encode())
+    sim.run(sim.parse_args(["--seed", "1", "--run-id", "ack", "--runs-dir", str(tmp_path)]), inbox)
+
+    acks = [(t, p) for t, p in published if t.endswith("/ack")]
+    assert [t for t, _ in acks] == ["or/actuators/thermostat_salon/ack", "or/actuators/blinds_lazienka/ack"]
+    assert [(p["accepted"], p["reason"], p["agent_id"], p["tick"]) for _, p in acks] == [
+        (True, "ok", "a1", 0), (False, "no_such_device", "a1", 0)]

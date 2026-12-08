@@ -34,6 +34,7 @@ TOPIC_CLOCK = "or/clock"
 TOPIC_CONTROL = "or/control"
 TOPIC_SENSOR = "or/sensors/{sensor_id}"
 TOPIC_ACTUATOR_SET = "or/actuators/+/set"
+TOPIC_ACTUATOR_ACK = "or/actuators/{actuator_id}/ack"
 TOPIC_SIM_CONTROL = "or/sim/control"
 TOPIC_USER_COMMAND = "or/user/command"
 TOPIC_VIEWER = "or/viewer/state"
@@ -208,8 +209,13 @@ def run(args, inbox=None):
             time.sleep(0.1)
 
         # 2. Akcje agentów odebrane od poprzedniego kroku, w kolejności odbioru.
+        #    Każda dostaje odpowiedź na or/actuators/<actuator_id>/ack (przyjęta albo odrzucona z powodem).
         for actuator_id, raw in inbox.take("actions"):
-            log.write("action", tick, now, **actuators.handle(world, faults, actuator_id, raw, tick))
+            result = actuators.handle(world, faults, actuator_id, raw, tick)
+            log.write("action", tick, now, **result)
+            if mqtt:
+                mqtt.publish(TOPIC_ACTUATOR_ACK.format(actuator_id=actuator_id),
+                             actuators.ack(result, tick, now), qos=1)
 
         # 3. Awarie (koniec tych, którym minął czas, ewentualnie losowa) i zdarzenia scenariusza.
         for event in faults.step(tick):

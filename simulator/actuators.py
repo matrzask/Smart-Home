@@ -129,3 +129,20 @@ def handle(world, faults, actuator_id, raw, tick):
         "latency_ticks": latency,
         "effective": effective,
     }
+
+
+def ack(result, tick, sim_time):
+    """Odpowiedź dla agenta na or/actuators/<actuator_id>/ack.
+
+    Bez pola effective: awarię aktuatora agent ma wykryć z czujników potwierdzeń, nie z odpowiedzi.
+    """
+    payload = result["payload"]
+    request_tick = payload.get("tick") if "_raw" not in payload else None
+    return {
+        "tick": tick,
+        "sim_time": sim_time,
+        "agent_id": result["agent_id"],
+        "request_tick": request_tick,
+        "accepted": result["accepted"],
+        "reason": result["reason"],
+    }

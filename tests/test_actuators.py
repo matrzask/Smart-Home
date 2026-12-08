@@ -118,3 +118,28 @@ def test_stuck_actuator_accepts_without_effect(env):
     result = send(env, "light_salon", cmd({"on": True}))
     assert (result["accepted"], result["reason"], result["effective"]) == (True, "ok", False)
     assert world.rooms["salon"]["lamp"]["on"] is False
+
+
+def test_ack_accepted(env):
+    result = send(env, "light_salon", cmd({"on": True}), tick=10)
+    assert actuators.ack(result, 10, "2027-01-11T17:10:00") == {
+        "tick": 10, "sim_time": "2027-01-11T17:10:00", "agent_id": "a1", "request_tick": 8,
+        "accepted": True, "reason": "ok"}
+
+
+def test_ack_rejected_with_reason(env):
+    result = send(env, "thermostat_salon", cmd(30), tick=10)
+    msg = actuators.ack(result, 10, "t")
+    assert (msg["accepted"], msg["reason"], msg["agent_id"]) == (False, "out_of_range", "a1")
+
+
+def test_ack_invalid_json(env):
+    msg = actuators.ack(send(env, "light_salon", b"{nie json"), 10, "t")
+    assert (msg["accepted"], msg["reason"], msg["agent_id"], msg["request_tick"]) == (False, "invalid_json", None, None)
+
+
+def test_ack_does_not_reveal_stuck_actuator(env):
+    world, faults = env
+    faults.start("actuator_stuck", "light_salon", 10, 0)
+    msg = actuators.ack(send(env, "light_salon", cmd({"on": True})), 10, "t")
+    assert msg["accepted"] is True and "effective" not in msg

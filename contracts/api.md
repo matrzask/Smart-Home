@@ -19,6 +19,7 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 | `or/sensors/<sensor_id>` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "value": number, "unit": str}` | 0 |
 | `or/user/command` | sym → agenci | symulator (skrypt scenariusza) lub wizualizator (na żywo) | `{"tick": int, "room": str, "text": str, "source": "script" \| "live"}` | 1 |
 | `or/actuators/<actuator_id>/set` | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int, "reason": str}` | 1 |
+| `or/actuators/<actuator_id>/ack` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "agent_id": str \| null, "request_tick": int \| null, "accepted": bool, "reason": str}` | 1 |
 | `or/agents/<agent_id>/msg` | agent → agent | agent | `{"performative": "inform" \| "request" \| "accept" \| "reject" \| "propose", "sender": str, "receiver": str, "conversation_id": UUID, "content": object, "tick": int, "reason": str}` | 1 |
 | `or/sim/control` | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed", "factor": number}` | 1 |
 | `or/viewer/state` | sym → wizualizator | symulator | pełny prawdziwy stan świata (ten sam format co zdarzenie `state` w `events.jsonl`) | 0 |
@@ -70,6 +71,11 @@ Rolety: `salon`, `kuchnia`, `sypialnia`, `pokoj_dziecka`. Głośniki: `salon`, `
 
 - Agent zna świat **tylko** z wiadomości MQTT (żadnego importowania stanu symulatora).
 - Akcja nieprawidłowa jest odrzucana i logowana (`"accepted": false`, powód odrzucenia): to dane do ewaluacji.
+- Na każdą akcję symulator odpowiada na `or/actuators/<actuator_id>/ack` w kroku, w którym ją sprawdził.
+  `tick` to ten krok, `request_tick` to `tick` z wiadomości agenta (null, gdy go nie było albo JSON był zły).
+  `reason` to `ok` albo powód odrzucenia: `invalid_json`, `unknown_actuator`, `unknown_room`,
+  `no_such_device`, `missing_field`, `invalid_value`, `out_of_range`. `accepted: true` znaczy, że rozkaz
+  przeszedł walidację, a nie że urządzenie zadziałało: awarię aktuatora agent wykrywa z czujników potwierdzeń.
 - Każdy komunikat agenta ma pole `reason` (krótkie uzasadnienie decyzji).
 - Akcja dotarła z opóźnieniem? Symulator loguje, ile kroków po zdarzeniu przyszła (metryka czasu reakcji).
 - Ten sam seed daje ten sam przebieg świata (pogoda, mieszkańcy, szum, awarie); osobne generatory
