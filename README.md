@@ -83,7 +83,7 @@ Zakłócenia zmienia się w `config/sim.json`, bez zmiany kodu:
 | `noise.pir_detect_prob`, `noise.pir_false_prob` | 0.95, 0.01 | czujnik ruchu: wykrycie osoby, fałszywy alarm |
 | `random_faults.prob_per_tick` | 0.0 | szansa na losową awarię w kroku (0 to wyłączone) |
 
-Można też zostawić `config/sim.json` w spokoju, skopiować go i uruchomić z `--config config/moj.json`.
+Można również skopiować `config/sim.json` i uruchomić z `--config config/moj.json`.
 
 Awarie czujników i urządzeń są w scenariuszach (np. `scenarios/awaria_czujnika.json`).
 Awarię da się też włączyć w trakcie przebiegu:
@@ -133,7 +133,7 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
 - **Symulator (Jakub Sikora):**
   - **Faza 1 (Claude Opus 5.5 w trybie medium, claude.ai):** pomoc przy przygotowaniu specyfikacji
     symulatora i części prezentacji.
-  - **Faza 2 (Claude Opus 5.5 w Claude Code):** pomoc przy pisaniu kodu symulatora i testów według tej
+  - **Faza 2 (Claude Opus 5.5, Claude Code):** pomoc przy pisaniu kodu symulatora i testów według tej
     specyfikacji, przy sprawdzaniu zgodności z `contracts/api.md` i przy redagowaniu `simulator/README.md`.
     Kod napisany w Claude Code dodatkowo sprawdzał Claude Opus 5.5 w trybie medium.
     Decyzje o modelu, parametrach i niejasnościach specyfikacji podejmował autor.
