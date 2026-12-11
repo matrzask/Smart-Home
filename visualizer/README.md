@@ -48,3 +48,19 @@ the page does not infer a running or paused status from broker connectivity.
 npm run lint
 npm run build
 ```
+
+## Dashboard
+
+The Polish dashboard renders live temperatures, occupants, lighting, blinds,
+heating, audio, weather, energy, cost, and active faults from the received state.
+Select a room to inspect its devices, or switch between light and temperature
+layers. The JSON payload is still available in an expandable diagnostic section.
+
+The event journal shows observed state changes during the current browser session
+(up to 60 entries), not agent decisions or inferred reasons. Room filtering works
+locally. A warning appears after 10 seconds without fresh state; this does not
+claim the simulator is paused or stopped.
+
+Pause, speed, reset, and command submission are intentionally disabled for now.
+Room selection, command drafting, and suggested command text work locally and do
+not publish MQTT messages. The feed does not identify the active MAS variant.
