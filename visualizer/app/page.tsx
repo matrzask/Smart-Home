@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon, type IconName } from "./components/ui-icon";
 import { useSimulator } from "@/lib/use-simulator";
+import { useMqttAction } from "@/lib/use-mqtt-action";
 import {
   faultNames,
   number,
@@ -29,7 +30,6 @@ const activities: Record<string, string> = {
   movie: "Ogląda film",
   away: "Poza domem",
 };
-const later = "Sterowanie zostanie podłączone w kolejnym etapie.";
 
 function DeviceValue({
   icon,
@@ -131,6 +131,34 @@ export default function Home() {
   const [filter, setFilter] = useState("all");
   const [commandRoom, setCommandRoom] = useState("salon");
   const [command, setCommand] = useState("");
+  const [speed, setSpeed] = useState("1");
+  const { send, pending, feedback } = useMqttAction();
+  const controlsDisabled = !broker.connected || pending;
+
+  async function changeSpeed(value: string) {
+    if (
+      await send(
+        "control",
+        { cmd: "speed", factor: Number(value) },
+        `Tempo ${value}×: polecenie przekazane do brokera.`,
+      )
+    ) {
+      setSpeed(value);
+    }
+  }
+
+  async function submitCommand() {
+    if (!message || !command.trim()) return;
+    if (
+      await send(
+        "command",
+        { room: commandRoom, text: command, tick: message.tick },
+        "Polecenie przekazane do brokera. Wykonanie zależy od działających agentów.",
+      )
+    ) {
+      setCommand("");
+    }
+  }
   const world = message?.state;
   const roomIds = world ? Object.keys(world.rooms) : Object.keys(roomNames);
   const selectedId = roomIds.includes(selected) ? selected : roomIds[0];
@@ -146,14 +174,6 @@ export default function Home() {
   const visibleEvents = events.filter(
     (event) => filter === "all" || event.room === filter,
   );
-  const statusText = !broker.connected
-    ? "Brak połączenia"
-    : !message
-      ? "Oczekiwanie na dane"
-      : stale
-        ? "Brak nowych danych"
-        : "Odbieranie danych";
-  const isLive = broker.connected && message && !stale;
   const date = message
     ? new Date(message.sim_time).toLocaleDateString("pl-PL", {
         weekday: "long",
@@ -176,6 +196,7 @@ export default function Home() {
   return (
     <div className="dashboard">
       <main id="main" className="main-shell">
+        <h1 className="sr-only">Smart Home — podgląd domu</h1>
         <section className="simulation-bar" aria-label="Sterowanie symulacją">
           <div className="simulation-source">
             <span className="source-icon">
@@ -189,34 +210,50 @@ export default function Home() {
             </div>
           </div>
           <div className="simulation-controls">
-            <button disabled title={later} className="control-button">
+            <button
+              disabled={controlsDisabled}
+              onClick={() =>
+                void send(
+                  "control",
+                  { cmd: "pause" },
+                  "Pauza: polecenie przekazane do brokera.",
+                )
+              }
+              className="control-button"
+            >
               <Icon name="pause" size={15} />
               Pauza
+            </button>
+            <button
+              disabled={controlsDisabled}
+              onClick={() =>
+                void send(
+                  "control",
+                  { cmd: "resume" },
+                  "Wznowienie: polecenie przekazane do brokera.",
+                )
+              }
+              className="control-button"
+            >
+              <Icon name="play" size={15} />
+              Wznów
             </button>
             <label className="speed-label">
               Tempo
               <select
-                disabled
-                title={later}
+                disabled={controlsDisabled}
+                title="Wybrane tempo; zmiana wysyła ustawienie do symulatora"
                 aria-label="Tempo symulacji"
-                defaultValue="unknown"
+                value={speed}
+                onChange={(event) => void changeSpeed(event.target.value)}
               >
-                <option value="unknown">— ×</option>
-                <option>0,5×</option>
-                <option>1×</option>
-                <option>2×</option>
-                <option>4×</option>
+                {[0.1, 0.5, 1, 2, 4, 10, 20].map((factor) => (
+                  <option key={factor} value={factor}>
+                    {number(factor, factor < 1 ? 1 : 0)}×
+                  </option>
+                ))}
               </select>
             </label>
-            <button
-              disabled
-              title={later}
-              className="icon-button"
-              aria-label="Zresetuj symulację"
-            >
-              <Icon name="reset" size={17} />
-            </button>
-            <span className="coming-soon">Sterowanie wkrótce</span>
           </div>
           <div
             className={`connection-badge ${broker.connected ? "connected" : ""}`}
@@ -239,6 +276,16 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {feedback && (
+          <p
+            className={`controls-feedback ${feedback.error ? "is-error" : ""}`}
+            role={feedback.error ? "alert" : "status"}
+          >
+            <Icon name={feedback.error ? "alert" : "check"} size={15} />
+            {feedback.message}
+          </p>
+        )}
 
         {warning && (
           <p className="notice warning-notice" role="alert">
@@ -636,16 +683,20 @@ export default function Home() {
 
         <section
           className="panel command-panel"
-          aria-labelledby="command-title"
+          aria-label="Polecenie dla agentów"
         >
           <form
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submitCommand();
+            }}
             className="command-form"
           >
             <label>
               Pokój
               <select
                 value={commandRoom}
+                disabled={pending}
                 onChange={(event) => setCommandRoom(event.target.value)}
               >
                 {roomIds.map((id) => (
@@ -659,11 +710,17 @@ export default function Home() {
               Polecenie
               <input
                 value={command}
+                disabled={pending}
+                maxLength={2000}
                 onChange={(event) => setCommand(event.target.value)}
                 placeholder="Na przykład: przygotuj salon na wieczór filmowy…"
               />
             </label>
-            <button className="send-button" disabled title={later}>
+            <button
+              className="send-button"
+              disabled={controlsDisabled || !message || !command.trim()}
+              title={!message ? "Oczekiwanie na stan symulatora" : undefined}
+            >
               Wyślij polecenie
               <Icon name="arrow" size={17} />
             </button>

@@ -1540,3 +1540,258 @@ h2 {
     flex-wrap: wrap;
   }
 }
+/* Compact spacing for the dashboard without the former header and hero. */
+.main-shell {
+  width: 100%;
+  padding: 16px 24px;
+}
+.simulation-bar {
+  padding: 12px 16px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.simulation-bar .connection-badge {
+  margin-left: auto;
+}
+.simulation-controls {
+  gap: 7px;
+}
+.control-button:not(:disabled) {
+  color: #536a3b;
+  background: #f2f6ec;
+  border-color: #dce5cf;
+}
+.control-button:not(:disabled):hover {
+  background: #e7eedc;
+  border-color: #acbd94;
+}
+.control-button:disabled,
+.icon-button:disabled {
+  opacity: 0.55;
+}
+.speed-label {
+  color: #707b66;
+}
+.speed-label select {
+  width: 65px;
+  color: #536a3b;
+}
+.speed-label select:disabled {
+  opacity: 0.55;
+}
+.stats-grid {
+  margin: 12px 0 16px;
+  gap: 12px;
+}
+.stat-card {
+  padding: 15px 18px;
+}
+.workspace-grid {
+  gap: 16px;
+}
+.panel-header {
+  padding: 13px 18px;
+}
+.floor-plan {
+  padding: 14px 18px 10px;
+}
+.room-tile {
+  padding-top: 12px;
+}
+.room-tile h3 {
+  margin-top: 8px;
+}
+.room-devices {
+  margin: 8px 0 10px;
+}
+.room-bottom {
+  padding: 8px 0;
+}
+.plan-legend {
+  padding: 8px 18px 12px;
+}
+.room-detail {
+  padding: 13px 18px 12px;
+}
+.detail-title {
+  margin-bottom: 12px;
+}
+.device-grid {
+  row-gap: 12px;
+}
+.detail-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.residents-strip {
+  margin: 12px 0;
+  padding: 12px 18px;
+}
+.command-panel {
+  padding: 14px 18px;
+}
+.command-form {
+  margin-top: 0;
+}
+.send-button:not(:disabled) {
+  background: var(--olive);
+  color: white;
+}
+.send-button:not(:disabled):hover {
+  background: var(--olive-dark);
+}
+.send-button:disabled {
+  opacity: 0.65;
+}
+.controls-feedback {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0;
+  color: #617646;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.controls-feedback.is-error {
+  color: #a74b37;
+}
+.raw-data {
+  margin-top: 10px;
+}
+.page-footer {
+  margin-top: 8px;
+  padding-top: 12px;
+}
+@media (max-width: 850px) {
+  .simulation-controls {
+    border-top: 0;
+    padding-top: 0;
+    width: auto;
+    order: initial;
+  }
+  .simulation-clock {
+    margin-left: 0;
+  }
+  .simulation-source {
+    margin-right: 0;
+  }
+}
+@media (max-width: 600px) {
+  .main-shell {
+    padding: 12px;
+  }
+  .simulation-bar {
+    padding: 12px;
+    gap: 12px;
+  }
+  .simulation-source {
+    width: auto;
+  }
+  .simulation-bar .connection-badge {
+    margin-left: auto;
+  }
+  .simulation-controls {
+    width: 100%;
+    order: 2;
+  }
+  .simulation-clock {
+    order: 3;
+    width: 100%;
+  }
+  .control-button,
+  .icon-button,
+  .speed-label select {
+    min-height: 40px;
+  }
+  .stats-grid {
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 12px;
+  }
+  .floor-plan {
+    padding: 14px;
+  }
+  .panel-header {
+    padding: 13px 14px;
+  }
+  .room-detail {
+    padding: 14px;
+  }
+  .plan-legend {
+    padding: 8px 14px 12px;
+  }
+  .command-panel {
+    padding: 14px;
+  }
+  .command-form {
+    margin-top: 0;
+  }
+  .page-footer {
+    gap: 10px;
+  }
+}
+@media (min-width: 851px) {
+  .simulation-bar {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .stat-card {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .stat-card p {
+    margin-bottom: 5px;
+  }
+  .stat-card div > span {
+    margin-top: 4px;
+  }
+  .panel-header {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .room-tile {
+    padding-top: 10px;
+  }
+  .room-tile h3 {
+    margin: 6px 0 2px;
+  }
+  .room-temperature {
+    font-size: 26px;
+  }
+  .room-devices {
+    margin: 6px 0;
+  }
+  .room-bottom {
+    padding: 6px 0;
+  }
+  .event-list {
+    min-height: 180px;
+    max-height: 310px;
+  }
+  .residents-strip {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .command-panel {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+@media (min-width: 1101px) {
+  .device-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .room-detail {
+    padding-top: 11px;
+    padding-bottom: 10px;
+  }
+  .detail-title {
+    margin-bottom: 10px;
+  }
+  .detail-foot {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+}

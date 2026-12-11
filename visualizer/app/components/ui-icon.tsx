@@ -16,6 +16,7 @@ const paths = {
   blinds: "M4 3h16v15H4zM4 7h16M4 11h16M4 15h16M20 18v4",
   volume: "m11 5-6 4H2v6h3l6 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14",
   pause: "M8 4v16M16 4v16",
+  play: "m8 4 12 8-12 8z",
   reset: "M3 10a9 9 0 1 1 1 8M3 3v7h7",
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2",
   arrow: "M5 12h14m-5-5 5 5-5 5",

@@ -61,6 +61,19 @@ The event journal shows observed state changes during the current browser sessio
 locally. A warning appears after 10 seconds without fresh state; this does not
 claim the simulator is paused or stopped.
 
-Pause, speed, reset, and command submission are intentionally disabled for now.
-Room selection, command drafting, and suggested command text work locally and do
-not publish MQTT messages. The feed does not identify the active MAS variant.
+Pause and resume send commands through `POST /api/control` to `or/sim/control`.
+The speed selector accepts 0.1–20× and initially selects 1× without sending a
+command; changing the selection sends the new speed. The simulator does not report
+its current speed or paused state. Separate
+pause and resume buttons allow recovery after reloading a paused simulation.
+Reset is omitted because the simulator has no MQTT reset command.
+
+The command form sends `POST /api/command` to `or/user/command`, with the displayed
+tick and `source: "live"`. The server validates rooms, nonempty text (up to 2000
+characters), and tick values. Agent processes must be running to execute commands.
+
+Both endpoints wait for the broker's QoS 1 acknowledgment and return errors for
+invalid requests or unavailable brokers. Success means broker delivery, not
+simulator execution. Messages are not retained, and failed requests are not
+automatically retried. Room selection and display layers remain local. The feed
+does not identify the active MAS variant.

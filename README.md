@@ -80,8 +80,10 @@ npm run dev
 
 Podgląd jest dostępny pod adresem http://localhost:3000. Pokazuje stan pomieszczeń,
 obecność domowników, pogodę, energię, koszt i awarie. Wybór pokoju, warstwy planu
-oraz filtrowanie dziennika działają lokalnie. Pauza, tempo, reset i wysyłanie poleceń
-są na razie nieaktywne. Dziennik przedstawia zaobserwowane zmiany stanu, nie decyzje agentów.
+oraz filtrowanie dziennika działają lokalnie. Pauza, wznowienie, tempo i wysyłanie poleceń
+działają przez MQTT.
+Potwierdzenie wysłania oznacza odbiór przez broker, nie wykonanie przez symulator lub agentów.
+Dziennik przedstawia zaobserwowane zmiany stanu, nie decyzje agentów.
 
 Połączenie z MQTT obsługuje serwer Next.js; domyślny broker to `mqtt://127.0.0.1:1883`.
 Konfiguracja i szczegóły: [visualizer/README.md](visualizer/README.md).
