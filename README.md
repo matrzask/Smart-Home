@@ -34,7 +34,8 @@ tests/                 testy symulatora (pytest)
 agents/rule_agent.py   przykładowy agent regułowy (wariant klasyczny)
 contracts/api.md       kontrakt API: tematy MQTT i formaty JSON
 CHANGELOG.md           zmiany w kontrakcie
-eval/summarize.py      metryki per przebieg + średnia i odchylenie z wielu przebiegów
+eval/summarize.py      ewaluacja: metryki z prawdziwego stanu (events.jsonl), średnia i odchylenie
+eval/results/          zapisane wyniki i spakowane logi przebiegów (np. eval/results/faza2/)
 runs/                  wyniki przebiegów (nie commitujemy)
 ```
 
@@ -106,11 +107,56 @@ python agents/rule_agent.py --room sala_102
 python simulator/sim.py --seed 1 --run-id seed1
 ```
 
-Powtórzcie dla kilku seedów (np. 1–5), a potem:
+Powtórzcie dla kilku seedów (np. 1–5).
+
+### Ewaluacja
+
+`eval/summarize.py` liczy metryki z fazy 1 (slajd 07) z logu `runs/<id>/events.jsonl`. Liczy je
+z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci.
+
+| Metryka | Jak liczona |
+|---|---|
+| `command_accuracy_pct` | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3) |
+| `reaction_ticks`, `reaction_s` | kroki (i sekundy) od komendy do pierwszej przyjętej akcji z poprawną wartością |
+| `cost_pln`, `energy_kwh`, `cost_pln_day` | koszt i energia z `run_end`, koszt przeliczony na dobę |
+| `discomfort_min`, `discomfort_pct` | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C |
+| `unwanted_actions` | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
+| `actions`, `rejected_pct`, `ineffective_actions` | liczba akcji, odsetek odrzuconych przez symulator, przyjęte bez skutku (awaria aktuatora) |
+| `latency_ticks_mean`, `faults` | średnie opóźnienie akcji, liczba awarii |
+
+Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, kiedy w logu będą wiadomości agent–agent i wywołania LLM.
 
 ```bash
-python eval/summarize.py runs/*
+# podsumowanie w terminalu (wzorce działają też w PowerShellu)
+python eval/summarize.py "runs/seed*"
+
+# zapis wyników do repozytorium (runs/ jest w .gitignore) i porównanie z przebiegami bez agentów
+python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*"   --out eval/results/faza2/agent --save-logs
 ```
+
+`--out` zapisuje `runs.csv`, `summary.json` i `summary.md`, a `--save-logs` dodatkowo spakowane logi
+(ok. 140 KB na przebieg) i konfigurację. `--baseline` porównuje koszt i dyskomfort parami z tym samym
+seedem i scenariuszem, więc różnica wynika tylko z działania agentów. Opcje `--tol` (tolerancja komfortu)
+i `--deadline` (termin komendy) zmieniają progi. Zapisane wyniki można przeliczyć ponownie:
+`python eval/summarize.py "eval/results/faza2/bez_agentow/runs/*"`.
+
+Przebiegi odniesienia bez agentów (wieczór filmowy, seedy 1–3):
+
+```bash
+for s in 1 2 3; do python simulator/sim.py --offline --seed $s --run-id bez_agentow_s$s; done
+# PowerShell: foreach ($s in 1..3) { python simulator/sim.py --offline --seed $s --run-id bez_agentow_s$s }
+python eval/summarize.py "runs/bez_agentow_s*" --out eval/results/faza2/bez_agentow --save-logs
+```
+
+| Metryka | Średnia ± odch. std. (n = 3) |
+|---|---|
+| koszt [PLN / 6 h] | 28,51 ± 0,71 |
+| energia [kWh] | 27,79 ± 0,72 |
+| dyskomfort [min-osoby] | 758 ± 175 (72 ± 16% czasu w domu) |
+| trafność komend | 0% (nikt nie wykonuje komendy o 20:00) |
+
+To punkt odniesienia dla agentów: wszystkie pokoje grzeją do 21 °C, także puste, a wieczorne preferencje
+mieszkańców to 22–23 °C, stąd duży dyskomfort. Wyniki są w `eval/results/faza2/bez_agentow/`.
 
 ## Zasady, których się trzymamy przez cały projekt
 
@@ -138,3 +184,7 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
     Kod napisany w Claude Code dodatkowo sprawdzał Claude Opus 5.5 w trybie medium.
     Decyzje o modelu, parametrach i niejasnościach specyfikacji podejmował autor.
     Kod został przejrzany i przetestowany.
+- **Ewaluacja (Adam Tokarz):**
+  - **Faza 2 (Claude Opus 5.5, Claude Code):** pomoc przy napisaniu `eval/summarize.py` według metryk
+    ze slajdu 07, testów `tests/test_eval.py` i sekcji „Ewaluacja” w README. Definicje metryk (tolerancja
+    komfortu, termin komendy, co jest niepożądaną akcją) ustalił autor. Kod został przejrzany i przetestowany.
