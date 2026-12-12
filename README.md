@@ -213,6 +213,27 @@ python eval/summarize.py "runs/bez_agentow_s*" --out eval/results/faza2/bez_agen
 To punkt odniesienia dla agentów: wszystkie pokoje grzeją do 21 °C, także puste, a wieczorne preferencje
 mieszkańców to 22–23 °C, stąd duży dyskomfort. Wyniki są w `eval/results/faza2/bez_agentow/`.
 
+Przebiegi z agentem regułowym (te same seedy i scenariusz, agenci z `--keep-running`, tempo 0,5 s na krok):
+
+```bash
+python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*" --out eval/results/faza2/agent --save-logs
+```
+
+| Metryka | Bez agentów | Agent regułowy | Zmiana (parami, ten sam seed) |
+|---|---|---|---|
+| koszt [PLN / 6 h] | 28,51 ± 0,71 | 24,74 ± 1,12 | −13,2% (−15,8 / −12,2 / −11,6) |
+| energia [kWh] | 27,79 ± 0,72 | 24,40 ± 0,93 | −12% |
+| dyskomfort [min-osoby] | 758 ± 175 (72%) | 533 ± 25 (51%) | −225 (−450 / −100 / −125) |
+| niepożądane akcje | 0 | 2,3 ± 0,6 | |
+| akcje (odrzucone) | 0 | 24 ± 2 (0%) | |
+| trafność komend | 0% | 0% | |
+
+Agent jest jednocześnie tańszy i wygodniejszy od odniesienia: grzeje do 22 °C pokoje, w których ktoś jest,
+i obniża nastawę w pustych. Wszystkie niepożądane akcje (7 w 3 przebiegach) pochodzą z reguły R2: nastawa
+18 °C w pokoju dziecka, które śpi (5), i w salonie podczas filmu (2), bo czujnik ruchu nie widzi osób bez
+ruchu. To znane ograniczenie agenta. Trafność komend wynosi 0%, bo agent nie obsługuje komend głosowych.
+Wyniki są w `eval/results/faza2/agent/`.
+
 ## Zasady, których się trzymamy przez cały projekt
 
 1. **Rozproszenie:** każdy agent to osobny proces; komunikacja tylko przez broker.
@@ -241,7 +262,8 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
     Kod został przejrzany i przetestowany.
 - **Ewaluacja (Adam Tokarz):**
   - **Faza 2 (Claude Opus 5.5, Claude Code):** pomoc przy napisaniu `eval/summarize.py` według metryk
-    ze slajdu 07, testów `tests/test_eval.py` i sekcji „Ewaluacja” w README. Definicje metryk (tolerancja
+    ze slajdu 07, testów `tests/test_eval.py`, sekcji „Ewaluacja” w README oraz przy uruchomieniu i opisie
+    przebiegów porównawczych (bez agentów, agent regułowy). Definicje metryk (tolerancja
     komfortu, termin komendy, co jest niepożądaną akcją) ustalił autor. Kod został przejrzany i przetestowany.
 - **MAS klasyczny (Patryk Skowron):**
   - **Faza 2 (Claude Code):** pomoc przy napisaniu agenta regułowego (`agents/rule_agent.py`,
