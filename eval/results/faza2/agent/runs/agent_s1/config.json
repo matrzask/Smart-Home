@@ -1,0 +1,586 @@
+{
+  "sim": {
+    "seed": 1,
+    "scenario": "scenarios/wieczor_filmowy.json",
+    "house": "config/house.json",
+    "minutes_per_tick": 1,
+    "tick_real_seconds": 0.5,
+    "publish_viewer_state": true,
+    "weather_update_ticks": 15,
+    "contact_heartbeat_ticks": 10,
+    "noise": {
+      "temp_sd_c": 0.3,
+      "lux_rel_sd": 0.05,
+      "dropout_prob": 0.02,
+      "delay_ticks": 0,
+      "pir_detect_prob": 0.95,
+      "pir_false_prob": 0.01,
+      "contact_flip_prob": 0.001,
+      "command_word_drop_prob": 0.0
+    },
+    "random_faults": {
+      "prob_per_tick": 0.0,
+      "duration_ticks": [
+        30,
+        120
+      ],
+      "types": [
+        "sensor_freeze",
+        "sensor_offline",
+        "actuator_stuck"
+      ]
+    },
+    "tariff": {
+      "type": "G12",
+      "cheap_hours": [
+        [
+          22,
+          6
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "price_cheap_pln_kwh": 0.65,
+      "price_peak_pln_kwh": 1.1
+    },
+    "physics": {
+      "heat_capacity_j_per_k_per_m2": 60000,
+      "ua_w_per_k_per_m2": 3.0,
+      "window_open_ua_w_per_k": 100.0,
+      "door_open_ua_w_per_k": 50.0,
+      "person_heat_w": 100.0,
+      "solar_gain_factor": 0.6,
+      "heater_band_c": 0.3,
+      "heater_inertia": 0.2,
+      "daylight_lux_per_w_m2": 120.0,
+      "daylight_transmission": 0.1,
+      "blinds_speed_pct_per_tick": 50,
+      "base_load_w": 50.0
+    }
+  },
+  "house": {
+    "hall": "korytarz",
+    "audio_w": 30.0,
+    "rooms": {
+      "salon": {
+        "area_m2": 25,
+        "window_m2": 3.0,
+        "blinds": true,
+        "speaker": true,
+        "thermostat": true,
+        "heater_kw": 2.0,
+        "lamp_max_lux": 300,
+        "lamp_max_w": 60
+      },
+      "kuchnia": {
+        "area_m2": 12,
+        "window_m2": 1.5,
+        "blinds": true,
+        "speaker": true,
+        "thermostat": true,
+        "heater_kw": 1.0,
+        "lamp_max_lux": 400,
+        "lamp_max_w": 40
+      },
+      "sypialnia": {
+        "area_m2": 14,
+        "window_m2": 1.5,
+        "blinds": true,
+        "speaker": false,
+        "thermostat": true,
+        "heater_kw": 1.2,
+        "lamp_max_lux": 200,
+        "lamp_max_w": 40
+      },
+      "pokoj_dziecka": {
+        "area_m2": 12,
+        "window_m2": 1.5,
+        "blinds": true,
+        "speaker": true,
+        "thermostat": true,
+        "heater_kw": 1.0,
+        "lamp_max_lux": 300,
+        "lamp_max_w": 40
+      },
+      "lazienka": {
+        "area_m2": 6,
+        "window_m2": 0,
+        "blinds": false,
+        "speaker": false,
+        "thermostat": true,
+        "heater_kw": 0.8,
+        "lamp_max_lux": 300,
+        "lamp_max_w": 20
+      },
+      "korytarz": {
+        "area_m2": 8,
+        "window_m2": 0,
+        "blinds": false,
+        "speaker": false,
+        "thermostat": false,
+        "heater_kw": 0,
+        "lamp_max_lux": 150,
+        "lamp_max_w": 15
+      }
+    },
+    "initial_state": {
+      "temp_c": 20.5,
+      "setpoint_c": 21.0,
+      "blinds_pos": 100,
+      "doors_closed": [
+        "lazienka",
+        "korytarz"
+      ]
+    },
+    "behavior": {
+      "day_shift_sd_min": 10,
+      "door_stay_open_prob": 0.1,
+      "pref_periods": {
+        "day": [
+          "06:00",
+          "17:00"
+        ],
+        "evening": [
+          "17:00",
+          "22:00"
+        ],
+        "night": [
+          "22:00",
+          "06:00"
+        ]
+      },
+      "thermostat_diff_c": 1.5,
+      "thermostat_patience_ticks": 30,
+      "thermostat_prob": 0.02,
+      "window_too_warm_c": 2.0,
+      "window_prob": 0.01,
+      "window_open_ticks": [
+        10,
+        20
+      ],
+      "light_on_below_lux": 80,
+      "light_on_prob": 0.7,
+      "light_on_brightness": 80,
+      "light_off_prob": 0.5
+    },
+    "activity_params": {
+      "sleep": {
+        "active_prob": 0.01,
+        "move_prob": 0.002
+      },
+      "morning": {
+        "active_prob": 0.8,
+        "move_prob": 0.1
+      },
+      "evening": {
+        "active_prob": 0.3,
+        "move_prob": 0.05
+      },
+      "home": {
+        "active_prob": 0.4,
+        "move_prob": 0.05
+      },
+      "movie": {
+        "active_prob": 0.05,
+        "move_prob": 0.01
+      },
+      "away": {
+        "active_prob": 0.0,
+        "move_prob": 0.0
+      }
+    },
+    "residents": [
+      {
+        "id": "rodzic_1",
+        "pref_temp_c": {
+          "day": 21.0,
+          "evening": 22.0,
+          "night": 19.0
+        },
+        "schedule": {
+          "weekday": [
+            {
+              "from": "00:00",
+              "to": "06:30",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            },
+            {
+              "from": "06:30",
+              "to": "07:30",
+              "activity": "morning",
+              "rooms": {
+                "lazienka": 0.3,
+                "kuchnia": 0.5,
+                "sypialnia": 0.2
+              }
+            },
+            {
+              "from": "07:30",
+              "to": "16:30",
+              "activity": "away",
+              "rooms": {}
+            },
+            {
+              "from": "16:30",
+              "to": "22:30",
+              "activity": "evening",
+              "rooms": {
+                "salon": 0.6,
+                "kuchnia": 0.3,
+                "lazienka": 0.1
+              }
+            },
+            {
+              "from": "22:30",
+              "to": "24:00",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            }
+          ],
+          "weekend": [
+            {
+              "from": "00:00",
+              "to": "08:00",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            },
+            {
+              "from": "08:00",
+              "to": "09:30",
+              "activity": "morning",
+              "rooms": {
+                "lazienka": 0.3,
+                "kuchnia": 0.5,
+                "sypialnia": 0.2
+              }
+            },
+            {
+              "from": "09:30",
+              "to": "10:00",
+              "activity": "home",
+              "rooms": {
+                "salon": 0.6,
+                "kuchnia": 0.4
+              }
+            },
+            {
+              "from": "10:00",
+              "to": "12:00",
+              "activity": "away",
+              "rooms": {}
+            },
+            {
+              "from": "12:00",
+              "to": "17:00",
+              "activity": "home",
+              "rooms": {
+                "salon": 0.5,
+                "kuchnia": 0.3,
+                "sypialnia": 0.1,
+                "lazienka": 0.1
+              }
+            },
+            {
+              "from": "17:00",
+              "to": "23:00",
+              "activity": "evening",
+              "rooms": {
+                "salon": 0.6,
+                "kuchnia": 0.3,
+                "lazienka": 0.1
+              }
+            },
+            {
+              "from": "23:00",
+              "to": "24:00",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "rodzic_2",
+        "pref_temp_c": {
+          "day": 22.0,
+          "evening": 23.0,
+          "night": 19.5
+        },
+        "schedule": {
+          "weekday": [
+            {
+              "from": "00:00",
+              "to": "06:45",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            },
+            {
+              "from": "06:45",
+              "to": "08:00",
+              "activity": "morning",
+              "rooms": {
+                "lazienka": 0.4,
+                "kuchnia": 0.4,
+                "sypialnia": 0.2
+              }
+            },
+            {
+              "from": "08:00",
+              "to": "17:30",
+              "activity": "away",
+              "rooms": {}
+            },
+            {
+              "from": "17:30",
+              "to": "23:00",
+              "activity": "evening",
+              "rooms": {
+                "salon": 0.6,
+                "kuchnia": 0.3,
+                "lazienka": 0.1
+              }
+            },
+            {
+              "from": "23:00",
+              "to": "24:00",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            }
+          ],
+          "weekend": [
+            {
+              "from": "00:00",
+              "to": "08:30",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            },
+            {
+              "from": "08:30",
+              "to": "10:00",
+              "activity": "morning",
+              "rooms": {
+                "lazienka": 0.4,
+                "kuchnia": 0.4,
+                "sypialnia": 0.2
+              }
+            },
+            {
+              "from": "10:00",
+              "to": "12:00",
+              "activity": "away",
+              "rooms": {}
+            },
+            {
+              "from": "12:00",
+              "to": "17:00",
+              "activity": "home",
+              "rooms": {
+                "salon": 0.5,
+                "kuchnia": 0.3,
+                "sypialnia": 0.1,
+                "lazienka": 0.1
+              }
+            },
+            {
+              "from": "17:00",
+              "to": "23:30",
+              "activity": "evening",
+              "rooms": {
+                "salon": 0.6,
+                "kuchnia": 0.3,
+                "lazienka": 0.1
+              }
+            },
+            {
+              "from": "23:30",
+              "to": "24:00",
+              "activity": "sleep",
+              "rooms": {
+                "sypialnia": 1.0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "dziecko",
+        "pref_temp_c": {
+          "day": 22.0,
+          "evening": 22.0,
+          "night": 20.0
+        },
+        "schedule": {
+          "weekday": [
+            {
+              "from": "00:00",
+              "to": "07:00",
+              "activity": "sleep",
+              "rooms": {
+                "pokoj_dziecka": 1.0
+              }
+            },
+            {
+              "from": "07:00",
+              "to": "07:45",
+              "activity": "morning",
+              "rooms": {
+                "lazienka": 0.3,
+                "kuchnia": 0.5,
+                "pokoj_dziecka": 0.2
+              }
+            },
+            {
+              "from": "07:45",
+              "to": "14:30",
+              "activity": "away",
+              "rooms": {}
+            },
+            {
+              "from": "14:30",
+              "to": "20:30",
+              "activity": "home",
+              "rooms": {
+                "pokoj_dziecka": 0.6,
+                "salon": 0.3,
+                "kuchnia": 0.1
+              }
+            },
+            {
+              "from": "20:30",
+              "to": "24:00",
+              "activity": "sleep",
+              "rooms": {
+                "pokoj_dziecka": 1.0
+              }
+            }
+          ],
+          "weekend": [
+            {
+              "from": "00:00",
+              "to": "08:30",
+              "activity": "sleep",
+              "rooms": {
+                "pokoj_dziecka": 1.0
+              }
+            },
+            {
+              "from": "08:30",
+              "to": "09:30",
+              "activity": "morning",
+              "rooms": {
+                "lazienka": 0.3,
+                "kuchnia": 0.5,
+                "pokoj_dziecka": 0.2
+              }
+            },
+            {
+              "from": "09:30",
+              "to": "20:30",
+              "activity": "home",
+              "rooms": {
+                "pokoj_dziecka": 0.5,
+                "salon": 0.4,
+                "kuchnia": 0.1
+              }
+            },
+            {
+              "from": "20:30",
+              "to": "24:00",
+              "activity": "sleep",
+              "rooms": {
+                "pokoj_dziecka": 1.0
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "scenario": {
+    "name": "wieczor_filmowy",
+    "start_time": "2027-01-11T17:00:00",
+    "ticks": 360,
+    "weather": {
+      "t_mean_c": 0.0,
+      "t_amp_c": 3.0,
+      "ar_sd_c": 0.05,
+      "cloud": [
+        {
+          "from": "00:00",
+          "value": 0.7
+        }
+      ],
+      "rain": [
+        {
+          "from": "00:00",
+          "value": 0
+        }
+      ],
+      "sunrise": "07:40",
+      "sunset": "15:55",
+      "irradiance_max_w_m2": 300
+    },
+    "events": [
+      {
+        "time": "20:00",
+        "type": "command",
+        "room": "salon",
+        "speaker": "rodzic_1",
+        "text": "Przygotuj dom na wieczór filmowy",
+        "expected": {
+          "deadline_ticks": 5,
+          "light_salon": {
+            "brightness": [
+              0,
+              30
+            ]
+          },
+          "blinds_salon": [
+            0,
+            10
+          ],
+          "audio_salon": {
+            "on": true,
+            "scene": "movie"
+          }
+        }
+      },
+      {
+        "time": "20:00",
+        "type": "set_activity",
+        "residents": [
+          "rodzic_1",
+          "rodzic_2"
+        ],
+        "activity": "movie",
+        "room": "salon",
+        "duration_ticks": 120
+      },
+      {
+        "time": "18:30",
+        "type": "fault",
+        "fault": "sensor_freeze",
+        "target": "temp_salon",
+        "duration_ticks": 60
+      }
+    ],
+    "initial_state": {}
+  }
+}

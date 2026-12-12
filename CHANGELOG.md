@@ -1,5 +1,10 @@
 # Zmiany w kontrakcie
 
+## 2026-12-12
+- Tabela tematów MQTT: każdy temat ma oznaczenie `[F2]` (działa w fazie 2) albo `[F3]`
+  (dojdzie w fazie 3: `or/agents/<agent_id>/msg`). Formaty bez zmian.
+  Powód: czytelniejsze oznaczenie zakresu fazy 2 w kontrakcie (wymaganie fazy 2).
+
 ## 2026-12-08
 - Nowy temat `or/actuators/<actuator_id>/ack`: symulator odpowiada na każdą akcję potwierdzeniem
   albo odrzuceniem (`accepted`, `reason`). Opisano też listę powodów odrzucenia.
@@ -13,6 +18,10 @@
   Powód: wymaganie fazy 2 (oznaczenie zakresu fazy 2 w kontrakcie).
 
 ## 2026-12-07
+- `blinds_<room>`: rolety przesuwają się o 50% na krok zamiast 10%. Format i dozwolone wartości bez zmian.
+  Powód: scenariusz „wieczór filmowy” oczekuje rolet w salonie na 0–10% najpóźniej 5 kroków po komendzie
+  (`deadline_ticks: 5`). Przy 10% na krok zjazd ze 100% trwał 10 kroków, więc żaden agent nie mógł
+  spełnić tego warunku.
 - `or/sensors/<sensor_id>`: doprecyzowano znaczenie pola `tick`. To krok pomiaru, a nie publikacji.
   Przy opóźnieniu (`delay_ticks`) odczyt z kroku t przychodzi w kroku t+k z `tick = t`.
   Format wiadomości bez zmian. Powód: agent musi wiedzieć, ile lat ma odczyt.
