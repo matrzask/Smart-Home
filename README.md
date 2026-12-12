@@ -11,7 +11,7 @@ w tym samym symulatorze środowiska.
 | Jakub Sikora     | symulator     |
 | Maciej Trzaskacz | wizualizator  |
 | Patryk Skowron   | MAS klasyczny |
-| Sergey Zeliuk    | MAS z LLM     |
+| Serhii Zeliuk    | MAS z LLM     |
 | Adam Tokarz      | ewaluacja     |
 
 ## Dokumenty
@@ -20,6 +20,7 @@ w tym samym symulatorze środowiska.
 - `CHANGELOG.md` – zmiany w kontrakcie od tagu `faza-1`
 - `simulator/README.md` – dokumentacja symulatora
 - `docs/OR-faza1.pptx` – prezentacja fazy 1
+- `docs/llm.md` - opis działania LLM w fazie 4
 
 ---
 

@@ -7,6 +7,7 @@
 - Tabela tematów MQTT: każdy temat ma oznaczenie `[F2]` (działa w fazie 2) albo `[F3]`
   (dojdzie w fazie 3: `or/agents/<agent_id>/msg`). Formaty bez zmian.
   Powód: czytelniejsze oznaczenie zakresu fazy 2 w kontrakcie (wymaganie fazy 2).
+- Dodano plik `docs/llm.md` opisujący zasadę działania MAS + LMM w fazie 4.
 
 ## 2026-12-08
 - Nowy temat `or/actuators/<actuator_id>/ack`: symulator odpowiada na każdą akcję potwierdzeniem
