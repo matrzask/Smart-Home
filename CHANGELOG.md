@@ -1,6 +1,9 @@
 # Zmiany w kontrakcie
 
 ## 2026-12-12
+- `or/actuators/<actuator_id>/set`: zmieniono zapis pola `tick` na `int | null`.
+  Powód: zgodność z istniejącą implementacją i testami — krok decyzji agenta nie jest
+  wymagany do wykonania akcji.
 - Tabela tematów MQTT: każdy temat ma oznaczenie `[F2]` (działa w fazie 2) albo `[F3]`
   (dojdzie w fazie 3: `or/agents/<agent_id>/msg`). Formaty bez zmian.
   Powód: czytelniejsze oznaczenie zakresu fazy 2 w kontrakcie (wymaganie fazy 2).

@@ -21,7 +21,7 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 | `or/control` [F2] | sym → agenci | symulator | `{"event": "start" \| "stop", "run_id": str}` | 1 |
 | `or/sensors/<sensor_id>` [F2] | sym → agenci | symulator | `{"tick": int, "sim_time": str, "value": number, "unit": str}` | 0 |
 | `or/user/command` [F2] | sym → agenci | symulator (skrypt scenariusza) lub wizualizator (na żywo) | `{"tick": int, "room": str, "text": str, "source": "script" \| "live"}` | 1 |
-| `or/actuators/<actuator_id>/set` [F2] | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int, "reason": str}` | 1 |
+| `or/actuators/<actuator_id>/set` [F2] | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int \| null, "reason": str}` | 1 |
 | `or/actuators/<actuator_id>/ack` [F2] | sym → agenci | symulator | `{"tick": int, "sim_time": str, "agent_id": str \| null, "request_tick": int \| null, "accepted": bool, "reason": str}` | 1 |
 | `or/agents/<agent_id>/msg` [F3] | agent → agent | agent | `{"performative": "inform" \| "request" \| "accept" \| "reject" \| "propose", "sender": str, "receiver": str, "conversation_id": UUID, "content": object, "tick": int, "reason": str}` | 1 |
 | `or/sim/control` [F2] | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed" \| "fault", "factor": number, "fault": str, "target": str, "duration_ticks": int}` | 1 |
@@ -75,7 +75,8 @@ Rolety: `salon`, `kuchnia`, `sypialnia`, `pokoj_dziecka`. Głośniki: `salon`, `
 - Agent zna świat **tylko** z wiadomości MQTT (żadnego importowania stanu symulatora).
 - Akcja nieprawidłowa jest odrzucana i logowana (`"accepted": false`, powód odrzucenia): to dane do ewaluacji.
 - Na każdą akcję symulator odpowiada na `or/actuators/<actuator_id>/ack` w kroku, w którym ją sprawdził.
-  `tick` to ten krok, `request_tick` to `tick` z wiadomości agenta (null, gdy go nie było albo JSON był zły).
+  `tick` to ten krok, `request_tick` to `tick` z wiadomości agenta (null, gdy go nie było,
+  miał typ inny niż liczba całkowita — w tym bool — albo JSON był zły).
   `reason` to `ok` albo powód odrzucenia: `invalid_json`, `unknown_actuator`, `unknown_room`,
   `no_such_device`, `missing_field`, `invalid_value`, `out_of_range`. `accepted: true` znaczy, że rozkaz
   przeszedł walidację, a nie że urządzenie zadziałało: awarię aktuatora agent wykrywa z czujników potwierdzeń.
