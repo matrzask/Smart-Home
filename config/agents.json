@@ -1,0 +1,10 @@
+{
+  "decision_period_ticks": 5,
+  "rule_agent": {
+    "comfort_c": 22.0,
+    "cold_below_c": 21.0,
+    "eco_c": 18.0,
+    "vacant_after_ticks": 30,
+    "sensor_stale_ticks": 5
+  }
+}
