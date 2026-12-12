@@ -6,20 +6,20 @@ w tym samym symulatorze środowiska.
 
 ## Zespół
 
-| Osoba | Rola |
-| --- | --- |
-| Jakub Sikora | symulator |
-| Maciej Trzaskacz | wizualizator |
-| Patryk Skowron | MAS klasyczny |
-| Sergey Zeliuk | MAS z LLM |
-| Adam Tokarz | ewaluacja |
+| Osoba            | Rola          |
+| ---------------- | ------------- |
+| Jakub Sikora     | symulator     |
+| Maciej Trzaskacz | wizualizator  |
+| Patryk Skowron   | MAS klasyczny |
+| Sergey Zeliuk    | MAS z LLM     |
+| Adam Tokarz      | ewaluacja     |
 
 ## Dokumenty
 
 - `contracts/api.md` – kontrakt API (tematy MQTT, czujniki, aktuatory)
+- `CHANGELOG.md` – zmiany w kontrakcie od tagu `faza-1`
 - `simulator/README.md` – dokumentacja symulatora
-- `docs/symulator.md` – specyfikacja implementacyjna symulatora
-- `docs/faza1.pptx` – prezentacja fazy 1
+- `docs/OR-faza1.pptx` – prezentacja fazy 1
 
 ---
 
@@ -27,15 +27,19 @@ w tym samym symulatorze środowiska.
 
 ```
 docker-compose.yml     broker MQTT (Mosquitto)
-simulator/sim.py       symulator: model środowiska, seed, szum, logi JSONL
-simulator/config.json  parametry przebiegu (seed, liczba kroków, szum, ...)
+simulator/             symulator: dom, mieszkańcy, czujniki, zakłócenia, log JSONL
+visualizer/            wizualizator Next.js: podgląd stanu domu przez MQTT
+config/                parametry przebiegu (sim.json) oraz dom i mieszkańcy (house.json)
+scenarios/             scenariusze testowe
+tests/                 testy symulatora (pytest)
 agents/rule_agent.py   przykładowy agent regułowy (wariant klasyczny)
-contracts/api.md       kontrakt API: tematy MQTT i formaty JSON (szablon do faz 1–5)
+contracts/api.md       kontrakt API: tematy MQTT i formaty JSON
+CHANGELOG.md           zmiany w kontrakcie
 eval/summarize.py      metryki per przebieg + średnia i odchylenie z wielu przebiegów
 runs/                  wyniki przebiegów (nie commitujemy)
 ```
 
-## Uruchomienie (ok. 5 minut)
+## Uruchomienie od zera
 
 Wymagania: Python 3.10+, Docker (albo dowolny broker MQTT na localhost:1883).
 
@@ -43,7 +47,78 @@ Wymagania: Python 3.10+, Docker (albo dowolny broker MQTT na localhost:1883).
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 docker compose up -d                                  # broker MQTT
+```
 
+### Sam symulator
+
+```bash
+python simulator/sim.py --seed 1 --run-id seed1
+```
+
+Domyślny scenariusz to wieczór filmowy (17:00–23:00, 360 kroków). Jeden krok to minuta w symulacji
+i 2 s na zegarku, więc cały przebieg trwa ok. 12 minut. Szybciej: `--tick-real-seconds 0.5`.
+Inny scenariusz: `--scenario scenarios/awaria_czujnika.json`. Log zapisuje się w `runs/seed1/events.jsonl`.
+
+Bez brokera i bez czekania (np. żeby sprawdzić, czy wszystko działa):
+
+```bash
+python simulator/sim.py --offline --seed 1 --run-id test
+python -m pytest tests/
+```
+
+Wszystkie opcje są opisane w [`simulator/README.md`](simulator/README.md).
+
+### Wizualizator
+
+Przy działającym brokerze i symulatorze (bez `--offline`) uruchom w osobnym terminalu:
+
+```bash
+cd visualizer
+npm install
+npm run dev
+```
+
+Podgląd jest dostępny pod adresem http://localhost:3000. Pokazuje stan pomieszczeń,
+obecność domowników, pogodę, energię, koszt i awarie. Wybór pokoju, warstwy planu
+oraz filtrowanie dziennika działają lokalnie. Pauza, wznowienie, tempo i wysyłanie poleceń
+działają przez MQTT.
+Potwierdzenie wysłania oznacza odbiór przez broker, nie wykonanie przez symulator lub agentów.
+Dziennik przedstawia zaobserwowane zmiany stanu, nie decyzje agentów.
+
+Połączenie z MQTT obsługuje serwer Next.js; domyślny broker to `mqtt://127.0.0.1:1883`.
+Konfiguracja i szczegóły: [visualizer/README.md](visualizer/README.md).
+
+### Seed i zakłócenia
+
+Seed ustawia się flagą `--seed` albo kluczem `seed` w `config/sim.json`. Ten sam seed i ta sama
+konfiguracja dają ten sam log prawdziwego stanu. Jak to sprawdzić, opisuje sekcja 8 w `simulator/README.md`.
+
+Zakłócenia zmienia się w `config/sim.json`, bez zmiany kodu:
+
+| Klucz                                           | Domyślnie  | Co robi                                          |
+| ----------------------------------------------- | ---------- | ------------------------------------------------ |
+| `noise.temp_sd_c`                               | 0.3        | szum czujnika temperatury [°C]                   |
+| `noise.lux_rel_sd`                              | 0.05       | szum czujnika światła (względny)                 |
+| `noise.dropout_prob`                            | 0.02       | szansa, że próbka zginie                         |
+| `noise.delay_ticks`                             | 0          | o ile kroków spóźniają się odczyty               |
+| `noise.pir_detect_prob`, `noise.pir_false_prob` | 0.95, 0.01 | czujnik ruchu: wykrycie osoby, fałszywy alarm    |
+| `random_faults.prob_per_tick`                   | 0.0        | szansa na losową awarię w kroku (0 to wyłączone) |
+
+Można również skopiować `config/sim.json` i uruchomić z `--config config/moj.json`.
+
+Awarie czujników i urządzeń są w scenariuszach (np. `scenarios/awaria_czujnika.json`).
+Awarię da się też włączyć w trakcie przebiegu:
+
+```bash
+docker compose exec broker mosquitto_pub -t or/sim/control \
+  -m '{"cmd": "fault", "fault": "sensor_offline", "target": "motion_salon", "duration_ticks": 20}'
+```
+
+Rodzaje awarii to `sensor_freeze`, `sensor_offline` i `actuator_stuck`. Każda trafia do logu.
+
+### Agenci i ewaluacja
+
+```bash
 # terminale 1 i 2: agenci
 python agents/rule_agent.py --room sala_101
 python agents/rule_agent.py --room sala_102
@@ -74,5 +149,17 @@ python eval/summarize.py runs/*
 
 ## Deklaracja użycia narzędzi AI
 
-Na końcu README każdego projektu: jakich narzędzi AI użyliście (np. do pisania kodu
-lub tekstu) i do czego. Każda osoba musi umieć wyjaśnić kod ze swojej części.
+Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, oraz umie wyjaśnić jej kod.
+
+- **Symulator (Jakub Sikora):**
+  - **Faza 1 (Claude Opus 5.5 w trybie medium, claude.ai):** pomoc przy przygotowaniu specyfikacji
+    symulatora i części prezentacji.
+  - **Faza 2 (Claude Opus 5.5, Claude Code):** pomoc przy pisaniu kodu symulatora i testów według tej
+    specyfikacji, przy sprawdzaniu zgodności z `contracts/api.md` i przy redagowaniu `simulator/README.md`.
+    Kod napisany w Claude Code dodatkowo sprawdzał Claude Opus 5.5 w trybie medium.
+    Decyzje o modelu, parametrach i niejasnościach specyfikacji podejmował autor.
+    Kod został przejrzany i przetestowany.
+
+- **Wizualizator (Maciej Trzaskacz):**
+  - **Codex (GPT 6.1 Sol):** pomoc przy podłączeniu MQTT do serwera Next.js, implementacji interfejsu
+    opartego na stanie symulatora oraz sprawdzeniu kompilacji, logiki zdarzeń i widoków responsywnych.

@@ -1,0 +1,13 @@
+{
+  "name": "mrozny_sloneczny_dzien",
+  "start_time": "2027-01-16T09:00:00",
+  "ticks": 420,
+  "weather": {
+    "t_mean_c": -10.0, "t_amp_c": 3.0, "ar_sd_c": 0.05,
+    "cloud": [{"from": "00:00", "value": 0.0}],
+    "rain":  [{"from": "00:00", "value": 0}],
+    "sunrise": "07:35", "sunset": "16:05", "irradiance_max_w_m2": 400
+  },
+  "events": [],
+  "initial_state": {}
+}

@@ -4,6 +4,9 @@ To jest umowa między symulatorem a agentami. Oba warianty MAS (klasyczny i z LL
 korzystają z **tego samego** kontraktu: tych samych czujników i tych samych akcji.
 Zmiana kontraktu po fazie 1 wymaga krótkiego uzasadnienia w CHANGELOG.md.
 
+**Zakres fazy 2:** działają wszystkie tematy symulatora. `or/agents/<agent_id>/msg` (komunikacja
+agent–agent) dojdzie w fazie 3 razem z agentami MAS.
+
 ## Dom
 
 Pomieszczenia (`<room>`): `salon`, `kuchnia`, `sypialnia`, `pokoj_dziecka`, `lazienka`, `korytarz`.
@@ -19,8 +22,9 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 | `or/sensors/<sensor_id>` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "value": number, "unit": str}` | 0 |
 | `or/user/command` | sym → agenci | symulator (skrypt scenariusza) lub wizualizator (na żywo) | `{"tick": int, "room": str, "text": str, "source": "script" \| "live"}` | 1 |
 | `or/actuators/<actuator_id>/set` | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int, "reason": str}` | 1 |
+| `or/actuators/<actuator_id>/ack` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "agent_id": str \| null, "request_tick": int \| null, "accepted": bool, "reason": str}` | 1 |
 | `or/agents/<agent_id>/msg` | agent → agent | agent | `{"performative": "inform" \| "request" \| "accept" \| "reject" \| "propose", "sender": str, "receiver": str, "conversation_id": UUID, "content": object, "tick": int, "reason": str}` | 1 |
-| `or/sim/control` | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed", "factor": number}` | 1 |
+| `or/sim/control` | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed" \| "fault", "factor": number, "fault": str, "target": str, "duration_ticks": int}` | 1 |
 | `or/viewer/state` | sym → wizualizator | symulator | pełny prawdziwy stan świata (ten sam format co zdarzenie `state` w `events.jsonl`) | 0 |
 
 **Agenci nie subskrybują `or/viewer/state` ani nie publikują na `or/sim/control`.**
@@ -47,8 +51,10 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 
 Zakłócenia (parametry w `config/sim.json`, zależne od seeda): szum Gaussa, gubienie próbek
 (`dropout_prob`), opóźnienie publikacji o k kroków, awarie wstrzykiwane ze scenariusza
-(czujnik zamarza na N kroków albo milknie; aktuator ignoruje rozkaz). Każda awaria trafia
+albo na żywo przez `or/sim/control` (czujnik zamarza na N kroków albo milknie; aktuator ignoruje rozkaz). Każda awaria trafia
 do logu jako zdarzenie `fault`. Zgubiona próbka nie jest publikowana.
+Pole `tick` w wiadomości czujnika to krok pomiaru. Przy opóźnieniu jest mniejsze niż bieżący krok
+z `or/clock`, więc agent może policzyć wiek odczytu.
 
 Taryfa G12: strefa tańsza i droższa; godziny stref i ceny są w `config/sim.json`
 i są jawne dla agentów (mogą je znać z góry).
@@ -58,7 +64,7 @@ i są jawne dla agentów (mogą je znać z góry).
 | actuator_id | Dozwolone wartości | Efekt w modelu | Odrzucenie, gdy |
 | --- | --- | --- | --- |
 | `light_<room>` | `{"on": bool, "brightness": 0–100, "color": "#RRGGBB"}` | natychmiast: lux w pokoju + zużycie energii | nieznany pokój, brightness poza 0–100, zły format koloru |
-| `blinds_<room>` | number 0–100 (100 = odsłonięte) | przesuw 10% na krok; wpływa na światło dzienne i zysk ciepła od słońca | pokój bez okna, wartość poza 0–100 |
+| `blinds_<room>` | number 0–100 (100 = odsłonięte) | przesuw 50% na krok; wpływa na światło dzienne i zysk ciepła od słońca | pokój bez okna, wartość poza 0–100 |
 | `thermostat_<room>` | number 16–26 (°C) | grzejnik dąży do nastawy z bezwładnością; zużycie energii | `korytarz`, wartość poza 16–26 |
 | `audio_<room>` | `{"on": bool, "volume": 0–100, "scene": "music" \| "movie" \| "news" \| "off"}` | natychmiast; zużycie energii | pokój bez głośnika, nieznana scena, volume poza 0–100 |
 
@@ -68,6 +74,11 @@ Rolety: `salon`, `kuchnia`, `sypialnia`, `pokoj_dziecka`. Głośniki: `salon`, `
 
 - Agent zna świat **tylko** z wiadomości MQTT (żadnego importowania stanu symulatora).
 - Akcja nieprawidłowa jest odrzucana i logowana (`"accepted": false`, powód odrzucenia): to dane do ewaluacji.
+- Na każdą akcję symulator odpowiada na `or/actuators/<actuator_id>/ack` w kroku, w którym ją sprawdził.
+  `tick` to ten krok, `request_tick` to `tick` z wiadomości agenta (null, gdy go nie było albo JSON był zły).
+  `reason` to `ok` albo powód odrzucenia: `invalid_json`, `unknown_actuator`, `unknown_room`,
+  `no_such_device`, `missing_field`, `invalid_value`, `out_of_range`. `accepted: true` znaczy, że rozkaz
+  przeszedł walidację, a nie że urządzenie zadziałało: awarię aktuatora agent wykrywa z czujników potwierdzeń.
 - Każdy komunikat agenta ma pole `reason` (krótkie uzasadnienie decyzji).
 - Akcja dotarła z opóźnieniem? Symulator loguje, ile kroków po zdarzeniu przyszła (metryka czasu reakcji).
 - Ten sam seed daje ten sam przebieg świata (pogoda, mieszkańcy, szum, awarie); osobne generatory

@@ -1,0 +1,13 @@
+{
+  "name": "poranek_wyjscie",
+  "start_time": "2027-01-11T06:00:00",
+  "ticks": 210,
+  "weather": {
+    "t_mean_c": -2.0, "t_amp_c": 3.0, "ar_sd_c": 0.05,
+    "cloud": [{"from": "00:00", "value": 0.3}],
+    "rain":  [{"from": "00:00", "value": 0}],
+    "sunrise": "07:40", "sunset": "15:55", "irradiance_max_w_m2": 300
+  },
+  "events": [],
+  "initial_state": {"blinds_pos": 0}
+}
