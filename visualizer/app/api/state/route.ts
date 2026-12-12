@@ -1,0 +1,104 @@
+import mqtt, { type MqttClient } from "mqtt";
+
+const topic = "or/viewer/state";
+
+export async function GET(request: Request) {
+  // Reading the request signal keeps this streaming route request-time only.
+  const signal = request.signal;
+  const encoder = new TextEncoder();
+  let cleanup = () => {};
+
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      let closed = false;
+      let client: MqttClient | undefined;
+      const heartbeat = setInterval(() => {
+        if (!closed) controller.enqueue(encoder.encode(": heartbeat\n\n"));
+      }, 15_000);
+
+      function onAbort() {
+        if (closed) return;
+        cleanup();
+        controller.close();
+      }
+
+      cleanup = () => {
+        if (closed) return;
+        closed = true;
+        clearInterval(heartbeat);
+        signal.removeEventListener("abort", onAbort);
+        client?.end(true);
+      };
+
+      function send(event: string, data: unknown) {
+        if (!closed) {
+          controller.enqueue(
+            encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`),
+          );
+        }
+      }
+
+      function status(connected: boolean, message: string) {
+        send("broker", { connected, message });
+      }
+
+      signal.addEventListener("abort", onAbort, { once: true });
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+
+      status(false, "Łączenie z brokerem…");
+
+      try {
+        client = mqtt.connect(process.env.MQTT_URL || "mqtt://127.0.0.1:1883", {
+          reconnectPeriod: 2_000,
+          connectTimeout: 5_000,
+          resubscribe: false,
+        });
+      } catch {
+        status(false, "Nieprawidłowa konfiguracja połączenia MQTT.");
+        return;
+      }
+
+      client.on("connect", () => {
+        client?.subscribe(topic, { qos: 0 }, (error, granted) => {
+          if (error || !granted?.length || granted.some((item) => item.qos === 128)) {
+            status(false, "Nie udało się zasubskrybować stanu symulatora.");
+            return;
+          }
+          status(true, "Subskrypcja stanu symulatora aktywna.");
+        });
+      });
+      client.on("message", (receivedTopic, payload) => {
+        if (receivedTopic !== topic) return;
+        try {
+          const state: unknown = JSON.parse(payload.toString());
+          send("state", state);
+        } catch {
+          send("warning", { message: "Pominięto wiadomość z nieprawidłowym JSON." });
+        }
+      });
+      client.on("error", () => {
+        status(false, "Błąd połączenia MQTT. Ponawianie…");
+      });
+      client.on("close", () => {
+        status(false, "Broker MQTT niedostępny. Ponawianie…");
+      });
+      client.on("reconnect", () => {
+        status(false, "Ponawianie połączenia z brokerem…");
+      });
+    },
+    cancel() {
+      cleanup();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

@@ -6,13 +6,13 @@ w tym samym symulatorze środowiska.
 
 ## Zespół
 
-| Osoba | Rola |
-| --- | --- |
-| Jakub Sikora | symulator |
-| Maciej Trzaskacz | wizualizator |
-| Patryk Skowron | MAS klasyczny |
-| Sergey Zeliuk | MAS z LLM |
-| Adam Tokarz | ewaluacja |
+| Osoba            | Rola          |
+| ---------------- | ------------- |
+| Jakub Sikora     | symulator     |
+| Maciej Trzaskacz | wizualizator  |
+| Patryk Skowron   | MAS klasyczny |
+| Sergey Zeliuk    | MAS z LLM     |
+| Adam Tokarz      | ewaluacja     |
 
 ## Dokumenty
 
@@ -28,6 +28,7 @@ w tym samym symulatorze środowiska.
 ```
 docker-compose.yml     broker MQTT (Mosquitto)
 simulator/             symulator: dom, mieszkańcy, czujniki, zakłócenia, log JSONL
+visualizer/            wizualizator Next.js: podgląd stanu domu przez MQTT
 config/                parametry przebiegu (sim.json) oraz dom i mieszkańcy (house.json)
 scenarios/             scenariusze testowe
 tests/                 testy symulatora i agenta regułowego (pytest)
@@ -68,6 +69,26 @@ python -m pytest tests/
 
 Wszystkie opcje są opisane w [`simulator/README.md`](simulator/README.md).
 
+### Wizualizator
+
+Przy działającym brokerze i symulatorze (bez `--offline`) uruchom w osobnym terminalu:
+
+```bash
+cd visualizer
+npm install
+npm run dev
+```
+
+Podgląd jest dostępny pod adresem http://localhost:3000. Pokazuje stan pomieszczeń,
+obecność domowników, pogodę, energię, koszt i awarie. Wybór pokoju, warstwy planu
+oraz filtrowanie dziennika działają lokalnie. Pauza, wznowienie, tempo i wysyłanie poleceń
+działają przez MQTT.
+Potwierdzenie wysłania oznacza odbiór przez broker, nie wykonanie przez symulator lub agentów.
+Dziennik przedstawia zaobserwowane zmiany stanu, nie decyzje agentów.
+
+Połączenie z MQTT obsługuje serwer Next.js; domyślny broker to `mqtt://127.0.0.1:1883`.
+Konfiguracja i szczegóły: [visualizer/README.md](visualizer/README.md).
+
 ### Seed i zakłócenia
 
 Seed ustawia się flagą `--seed` albo kluczem `seed` w `config/sim.json`. Ten sam seed i ta sama
@@ -75,14 +96,14 @@ konfiguracja dają ten sam log prawdziwego stanu. Jak to sprawdzić, opisuje sek
 
 Zakłócenia zmienia się w `config/sim.json`, bez zmiany kodu:
 
-| Klucz | Domyślnie | Co robi |
-|---|---|---|
-| `noise.temp_sd_c` | 0.3 | szum czujnika temperatury [°C] |
-| `noise.lux_rel_sd` | 0.05 | szum czujnika światła (względny) |
-| `noise.dropout_prob` | 0.02 | szansa, że próbka zginie |
-| `noise.delay_ticks` | 0 | o ile kroków spóźniają się odczyty |
-| `noise.pir_detect_prob`, `noise.pir_false_prob` | 0.95, 0.01 | czujnik ruchu: wykrycie osoby, fałszywy alarm |
-| `random_faults.prob_per_tick` | 0.0 | szansa na losową awarię w kroku (0 to wyłączone) |
+| Klucz                                           | Domyślnie  | Co robi                                          |
+| ----------------------------------------------- | ---------- | ------------------------------------------------ |
+| `noise.temp_sd_c`                               | 0.3        | szum czujnika temperatury [°C]                   |
+| `noise.lux_rel_sd`                              | 0.05       | szum czujnika światła (względny)                 |
+| `noise.dropout_prob`                            | 0.02       | szansa, że próbka zginie                         |
+| `noise.delay_ticks`                             | 0          | o ile kroków spóźniają się odczyty               |
+| `noise.pir_detect_prob`, `noise.pir_false_prob` | 0.95, 0.01 | czujnik ruchu: wykrycie osoby, fałszywy alarm    |
+| `random_faults.prob_per_tick`                   | 0.0        | szansa na losową awarię w kroku (0 to wyłączone) |
 
 Można również skopiować `config/sim.json` i uruchomić z `--config config/moj.json`.
 
@@ -227,3 +248,6 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
     `agents/run_rule_agents.py`, `config/agents.json`), testów `tests/test_rule_agent.py` i opisu agenta
     w sekcji „Agenci i ewaluacja” oraz przy porównaniu kilku zestawów progów reguł w przebiegach
     z seedami 1–3. Wybór reguł i progów zatwierdził autor.
+- **Wizualizator (Maciej Trzaskacz):**
+  - **Codex (GPT 6.1 Sol):** pomoc przy podłączeniu MQTT do serwera Next.js, implementacji interfejsu
+    opartego na stanie symulatora oraz sprawdzeniu kompilacji, logiki zdarzeń i widoków responsywnych.
