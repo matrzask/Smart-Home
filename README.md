@@ -284,3 +284,5 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
 - **Wizualizator (Maciej Trzaskacz):**
   - **Codex (GPT 6.1 Sol):** pomoc przy podłączeniu MQTT do serwera Next.js, implementacji interfejsu
     opartego na stanie symulatora oraz sprawdzeniu kompilacji, logiki zdarzeń i widoków responsywnych.
+- **MAS + LLM (Serhii Zeliuk):**
+  - **Codex (GPT 6.2 Astra):** przeanalizowanie systemu i ustalenie reguł integracji LLM z resztą systemu.
