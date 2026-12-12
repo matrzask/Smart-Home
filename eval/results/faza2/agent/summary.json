@@ -1,0 +1,285 @@
+{
+  "settings": {
+    "tol_c": 1.0,
+    "deadline_ticks": 3,
+    "command_window": 5
+  },
+  "runs": [
+    {
+      "run_id": "agent_s1",
+      "scenario": "wieczor_filmowy",
+      "seed": 1,
+      "ticks": 360,
+      "agents": [
+        "rule_agent_kuchnia",
+        "rule_agent_lazienka",
+        "rule_agent_pokoj_dziecka",
+        "rule_agent_salon",
+        "rule_agent_sypialnia"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 0.0,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 23.473,
+      "cost_pln": 23.691,
+      "cost_pln_day": 94.764,
+      "discomfort_min": 510,
+      "discomfort_pct": 48.433048433048434,
+      "unwanted_actions": 2,
+      "actions": 23,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "ok": false,
+            "ok_tick": null,
+            "reaction_ticks": null
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 241,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 256,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "agent_s2",
+      "scenario": "wieczor_filmowy",
+      "seed": 2,
+      "ticks": 360,
+      "agents": [
+        "rule_agent_kuchnia",
+        "rule_agent_lazienka",
+        "rule_agent_pokoj_dziecka",
+        "rule_agent_salon",
+        "rule_agent_sypialnia"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 0.0,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 24.392,
+      "cost_pln": 24.62,
+      "cost_pln_day": 98.48,
+      "discomfort_min": 560,
+      "discomfort_pct": 53.08056872037915,
+      "unwanted_actions": 3,
+      "actions": 23,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "ok": false,
+            "ok_tick": null,
+            "reaction_ticks": null
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 246,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 266,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 356,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "agent_s3",
+      "scenario": "wieczor_filmowy",
+      "seed": 3,
+      "ticks": 360,
+      "agents": [
+        "rule_agent_kuchnia",
+        "rule_agent_lazienka",
+        "rule_agent_pokoj_dziecka",
+        "rule_agent_salon",
+        "rule_agent_sypialnia"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 0.0,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 25.328,
+      "cost_pln": 25.915,
+      "cost_pln_day": 103.66,
+      "discomfort_min": 530,
+      "discomfort_pct": 50.717703349282296,
+      "unwanted_actions": 2,
+      "actions": 26,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "ok": false,
+            "ok_tick": null,
+            "reaction_ticks": null
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 236,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 271,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          }
+        ]
+      }
+    }
+  ],
+  "aggregate": {
+    "command_accuracy_pct": {
+      "n": 3,
+      "mean": 0.0,
+      "sd": 0.0
+    },
+    "reaction_ticks": {
+      "n": 0,
+      "mean": null,
+      "sd": null
+    },
+    "reaction_s": {
+      "n": 0,
+      "mean": null,
+      "sd": null
+    },
+    "energy_kwh": {
+      "n": 3,
+      "mean": 24.397666666666666,
+      "sd": 0.9275129828381561
+    },
+    "cost_pln": {
+      "n": 3,
+      "mean": 24.742,
+      "sd": 1.1170080572672696
+    },
+    "cost_pln_day": {
+      "n": 3,
+      "mean": 98.968,
+      "sd": 4.468032229069078
+    },
+    "discomfort_min": {
+      "n": 3,
+      "mean": 533.3333333333334,
+      "sd": 25.166114784235834
+    },
+    "discomfort_pct": {
+      "n": 3,
+      "mean": 50.743773500903295,
+      "sd": 2.323869820986493
+    },
+    "unwanted_actions": {
+      "n": 3,
+      "mean": 2.3333333333333335,
+      "sd": 0.5773502691896257
+    },
+    "actions": {
+      "n": 3,
+      "mean": 24,
+      "sd": 1.7320508075688772
+    },
+    "rejected": {
+      "n": 3,
+      "mean": 0,
+      "sd": 0.0
+    },
+    "rejected_pct": {
+      "n": 3,
+      "mean": 0.0,
+      "sd": 0.0
+    },
+    "ineffective_actions": {
+      "n": 3,
+      "mean": 0,
+      "sd": 0.0
+    },
+    "latency_ticks_mean": {
+      "n": 3,
+      "mean": 1,
+      "sd": 0.0
+    },
+    "faults": {
+      "n": 3,
+      "mean": 1,
+      "sd": 0.0
+    }
+  },
+  "vs_baseline": [
+    {
+      "run_id": "agent_s1",
+      "baseline": "bez_agentow_s1",
+      "seed": 1,
+      "cost_change_pct": -15.807242617008425,
+      "discomfort_change_min": -450
+    },
+    {
+      "run_id": "agent_s2",
+      "baseline": "bez_agentow_s2",
+      "seed": 2,
+      "cost_change_pct": -12.240678691095736,
+      "discomfort_change_min": -100
+    },
+    {
+      "run_id": "agent_s3",
+      "baseline": "bez_agentow_s3",
+      "seed": 3,
+      "cost_change_pct": -11.63131692013913,
+      "discomfort_change_min": -125
+    }
+  ]
+}

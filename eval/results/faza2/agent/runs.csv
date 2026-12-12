@@ -1,0 +1,4 @@
+run_id,scenario,seed,ticks,commands,command_accuracy_pct,reaction_ticks,reaction_s,energy_kwh,cost_pln,cost_pln_day,discomfort_min,discomfort_pct,unwanted_actions,actions,rejected,rejected_pct,ineffective_actions,latency_ticks_mean,faults,agents,rejected_by_reason,faults_by_source
+agent_s1,wieczor_filmowy,1,360,1,0.0,,,23.473,23.691,94.764,510,48.433048433048434,2,23,0,0.0,0,1,1,rule_agent_kuchnia;rule_agent_lazienka;rule_agent_pokoj_dziecka;rule_agent_salon;rule_agent_sypialnia,{},"{""scenario"": 1}"
+agent_s2,wieczor_filmowy,2,360,1,0.0,,,24.392,24.62,98.48,560,53.08056872037915,3,23,0,0.0,0,1,1,rule_agent_kuchnia;rule_agent_lazienka;rule_agent_pokoj_dziecka;rule_agent_salon;rule_agent_sypialnia,{},"{""scenario"": 1}"
+agent_s3,wieczor_filmowy,3,360,1,0.0,,,25.328,25.915,103.66,530,50.717703349282296,2,26,0,0.0,0,1,1,rule_agent_kuchnia;rule_agent_lazienka;rule_agent_pokoj_dziecka;rule_agent_salon;rule_agent_sypialnia,{},"{""scenario"": 1}"

@@ -1,0 +1,4 @@
+run_id,scenario,seed,ticks,commands,command_accuracy_pct,reaction_ticks,reaction_s,energy_kwh,cost_pln,cost_pln_day,discomfort_min,discomfort_pct,unwanted_actions,actions,rejected,rejected_pct,ineffective_actions,latency_ticks_mean,faults,agents,rejected_by_reason,faults_by_source
+bez_agentow_s1,wieczor_filmowy,1,360,1,0.0,,,27.577,28.139,112.55599999999998,960,91.16809116809117,0,0,0,,0,,1,,{},"{""scenario"": 1}"
+bez_agentow_s2,wieczor_filmowy,2,360,1,0.0,,,27.191,28.054,112.21599999999998,660,62.55924170616114,0,0,0,,0,,1,,{},"{""scenario"": 1}"
+bez_agentow_s3,wieczor_filmowy,3,360,1,0.0,,,28.591,29.326,117.304,655,62.67942583732057,0,0,0,,0,,1,,{},"{""scenario"": 1}"

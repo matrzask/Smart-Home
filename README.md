@@ -6,13 +6,13 @@ w tym samym symulatorze środowiska.
 
 ## Zespół
 
-| Osoba | Rola |
-| --- | --- |
-| Jakub Sikora | symulator |
-| Maciej Trzaskacz | wizualizator |
-| Patryk Skowron | MAS klasyczny |
-| Sergey Zeliuk | MAS z LLM |
-| Adam Tokarz | ewaluacja |
+| Osoba            | Rola          |
+| ---------------- | ------------- |
+| Jakub Sikora     | symulator     |
+| Maciej Trzaskacz | wizualizator  |
+| Patryk Skowron   | MAS klasyczny |
+| Sergey Zeliuk    | MAS z LLM     |
+| Adam Tokarz      | ewaluacja     |
 
 ## Dokumenty
 
@@ -28,13 +28,15 @@ w tym samym symulatorze środowiska.
 ```
 docker-compose.yml     broker MQTT (Mosquitto)
 simulator/             symulator: dom, mieszkańcy, czujniki, zakłócenia, log JSONL
+visualizer/            wizualizator Next.js: podgląd stanu domu przez MQTT
 config/                parametry przebiegu (sim.json) oraz dom i mieszkańcy (house.json)
 scenarios/             scenariusze testowe
 tests/                 testy symulatora i agenta regułowego (pytest)
 agents/                agent regułowy (wariant klasyczny); parametry i kadencja w config/agents.json
 contracts/api.md       kontrakt API: tematy MQTT i formaty JSON
 CHANGELOG.md           zmiany w kontrakcie
-eval/summarize.py      metryki per przebieg + średnia i odchylenie z wielu przebiegów
+eval/summarize.py      ewaluacja: metryki z prawdziwego stanu (events.jsonl), średnia i odchylenie
+eval/results/          zapisane wyniki i spakowane logi przebiegów (np. eval/results/faza2/)
 runs/                  wyniki przebiegów (nie commitujemy)
 ```
 
@@ -67,6 +69,26 @@ python -m pytest tests/
 
 Wszystkie opcje są opisane w [`simulator/README.md`](simulator/README.md).
 
+### Wizualizator
+
+Przy działającym brokerze i symulatorze (bez `--offline`) uruchom w osobnym terminalu:
+
+```bash
+cd visualizer
+npm install
+npm run dev
+```
+
+Podgląd jest dostępny pod adresem http://localhost:3000. Pokazuje stan pomieszczeń,
+obecność domowników, pogodę, energię, koszt i awarie. Wybór pokoju, warstwy planu
+oraz filtrowanie dziennika działają lokalnie. Pauza, wznowienie, tempo i wysyłanie poleceń
+działają przez MQTT.
+Potwierdzenie wysłania oznacza odbiór przez broker, nie wykonanie przez symulator lub agentów.
+Dziennik przedstawia zaobserwowane zmiany stanu, nie decyzje agentów.
+
+Połączenie z MQTT obsługuje serwer Next.js; domyślny broker to `mqtt://127.0.0.1:1883`.
+Konfiguracja i szczegóły: [visualizer/README.md](visualizer/README.md).
+
 ### Seed i zakłócenia
 
 Seed ustawia się flagą `--seed` albo kluczem `seed` w `config/sim.json`. Ten sam seed i ta sama
@@ -74,14 +96,14 @@ konfiguracja dają ten sam log prawdziwego stanu. Jak to sprawdzić, opisuje sek
 
 Zakłócenia zmienia się w `config/sim.json`, bez zmiany kodu:
 
-| Klucz | Domyślnie | Co robi |
-|---|---|---|
-| `noise.temp_sd_c` | 0.3 | szum czujnika temperatury [°C] |
-| `noise.lux_rel_sd` | 0.05 | szum czujnika światła (względny) |
-| `noise.dropout_prob` | 0.02 | szansa, że próbka zginie |
-| `noise.delay_ticks` | 0 | o ile kroków spóźniają się odczyty |
-| `noise.pir_detect_prob`, `noise.pir_false_prob` | 0.95, 0.01 | czujnik ruchu: wykrycie osoby, fałszywy alarm |
-| `random_faults.prob_per_tick` | 0.0 | szansa na losową awarię w kroku (0 to wyłączone) |
+| Klucz                                           | Domyślnie  | Co robi                                          |
+| ----------------------------------------------- | ---------- | ------------------------------------------------ |
+| `noise.temp_sd_c`                               | 0.3        | szum czujnika temperatury [°C]                   |
+| `noise.lux_rel_sd`                              | 0.05       | szum czujnika światła (względny)                 |
+| `noise.dropout_prob`                            | 0.02       | szansa, że próbka zginie                         |
+| `noise.delay_ticks`                             | 0          | o ile kroków spóźniają się odczyty               |
+| `noise.pir_detect_prob`, `noise.pir_false_prob` | 0.95, 0.01 | czujnik ruchu: wykrycie osoby, fałszywy alarm    |
+| `random_faults.prob_per_tick`                   | 0.0        | szansa na losową awarię w kroku (0 to wyłączone) |
 
 Można również skopiować `config/sim.json` i uruchomić z `--config config/moj.json`.
 
@@ -140,11 +162,77 @@ for s in 1 2 3; do python simulator/sim.py --seed $s --run-id agent_s$s --tick-r
 # PowerShell: foreach ($s in 1..3) { python simulator/sim.py --seed $s --run-id agent_s$s --tick-real-seconds 0.5 }
 ```
 
-Powtórzcie dla kilku seedów (np. 1–5), a potem:
+Powtórzcie dla kilku seedów (np. 1–5).
+
+### Ewaluacja
+
+`eval/summarize.py` liczy metryki z fazy 1 (slajd 07) z logu `runs/<id>/events.jsonl`. Liczy je
+z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci.
+
+| Metryka | Jak liczona |
+|---|---|
+| `command_accuracy_pct` | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3) |
+| `reaction_ticks`, `reaction_s` | kroki (i sekundy) od komendy do pierwszej przyjętej akcji z poprawną wartością |
+| `cost_pln`, `energy_kwh`, `cost_pln_day` | koszt i energia z `run_end`, koszt przeliczony na dobę |
+| `discomfort_min`, `discomfort_pct` | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C |
+| `unwanted_actions` | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
+| `actions`, `rejected_pct`, `ineffective_actions` | liczba akcji, odsetek odrzuconych przez symulator, przyjęte bez skutku (awaria aktuatora) |
+| `latency_ticks_mean`, `faults` | średnie opóźnienie akcji, liczba awarii |
+
+Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, kiedy w logu będą wiadomości agent–agent i wywołania LLM.
 
 ```bash
-python eval/summarize.py runs/*
+# podsumowanie w terminalu (wzorce działają też w PowerShellu)
+python eval/summarize.py "runs/seed*"
+
+# zapis wyników do repozytorium (runs/ jest w .gitignore) i porównanie z przebiegami bez agentów
+python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*"   --out eval/results/faza2/agent --save-logs
 ```
+
+`--out` zapisuje `runs.csv`, `summary.json` i `summary.md`, a `--save-logs` dodatkowo spakowane logi
+(ok. 140 KB na przebieg) i konfigurację. `--baseline` porównuje koszt i dyskomfort parami z tym samym
+seedem i scenariuszem, więc różnica wynika tylko z działania agentów. Opcje `--tol` (tolerancja komfortu)
+i `--deadline` (termin komendy) zmieniają progi. Zapisane wyniki można przeliczyć ponownie:
+`python eval/summarize.py "eval/results/faza2/bez_agentow/runs/*"`.
+
+Przebiegi odniesienia bez agentów (wieczór filmowy, seedy 1–3):
+
+```bash
+for s in 1 2 3; do python simulator/sim.py --offline --seed $s --run-id bez_agentow_s$s; done
+# PowerShell: foreach ($s in 1..3) { python simulator/sim.py --offline --seed $s --run-id bez_agentow_s$s }
+python eval/summarize.py "runs/bez_agentow_s*" --out eval/results/faza2/bez_agentow --save-logs
+```
+
+| Metryka | Średnia ± odch. std. (n = 3) |
+|---|---|
+| koszt [PLN / 6 h] | 28,51 ± 0,71 |
+| energia [kWh] | 27,79 ± 0,72 |
+| dyskomfort [min-osoby] | 758 ± 175 (72 ± 16% czasu w domu) |
+| trafność komend | 0% (nikt nie wykonuje komendy o 20:00) |
+
+To punkt odniesienia dla agentów: wszystkie pokoje grzeją do 21 °C, także puste, a wieczorne preferencje
+mieszkańców to 22–23 °C, stąd duży dyskomfort. Wyniki są w `eval/results/faza2/bez_agentow/`.
+
+Przebiegi z agentem regułowym (te same seedy i scenariusz, agenci z `--keep-running`, tempo 0,5 s na krok):
+
+```bash
+python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*" --out eval/results/faza2/agent --save-logs
+```
+
+| Metryka | Bez agentów | Agent regułowy | Zmiana (parami, ten sam seed) |
+|---|---|---|---|
+| koszt [PLN / 6 h] | 28,51 ± 0,71 | 24,74 ± 1,12 | −13,2% (−15,8 / −12,2 / −11,6) |
+| energia [kWh] | 27,79 ± 0,72 | 24,40 ± 0,93 | −12% |
+| dyskomfort [min-osoby] | 758 ± 175 (72%) | 533 ± 25 (51%) | −225 (−450 / −100 / −125) |
+| niepożądane akcje | 0 | 2,3 ± 0,6 | |
+| akcje (odrzucone) | 0 | 24 ± 2 (0%) | |
+| trafność komend | 0% | 0% | |
+
+Agent jest jednocześnie tańszy i wygodniejszy od odniesienia: grzeje do 22 °C pokoje, w których ktoś jest,
+i obniża nastawę w pustych. Wszystkie niepożądane akcje (7 w 3 przebiegach) pochodzą z reguły R2: nastawa
+18 °C w pokoju dziecka, które śpi (5), i w salonie podczas filmu (2), bo czujnik ruchu nie widzi osób bez
+ruchu. To znane ograniczenie agenta. Trafność komend wynosi 0%, bo agent nie obsługuje komend głosowych.
+Wyniki są w `eval/results/faza2/agent/`.
 
 ## Zasady, których się trzymamy przez cały projekt
 
@@ -172,8 +260,16 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
     Kod napisany w Claude Code dodatkowo sprawdzał Claude Opus 5.5 w trybie medium.
     Decyzje o modelu, parametrach i niejasnościach specyfikacji podejmował autor.
     Kod został przejrzany i przetestowany.
+- **Ewaluacja (Adam Tokarz):**
+  - **Faza 2 (Claude Opus 5.5, Claude Code):** pomoc przy napisaniu `eval/summarize.py` według metryk
+    ze slajdu 07, testów `tests/test_eval.py`, sekcji „Ewaluacja” w README oraz przy uruchomieniu i opisie
+    przebiegów porównawczych (bez agentów, agent regułowy). Definicje metryk (tolerancja
+    komfortu, termin komendy, co jest niepożądaną akcją) ustalił autor. Kod został przejrzany i przetestowany.
 - **MAS klasyczny (Patryk Skowron):**
   - **Faza 2 (Claude Code):** pomoc przy napisaniu agenta regułowego (`agents/rule_agent.py`,
     `agents/run_rule_agents.py`, `config/agents.json`), testów `tests/test_rule_agent.py` i opisu agenta
     w sekcji „Agenci i ewaluacja” oraz przy porównaniu kilku zestawów progów reguł w przebiegach
     z seedami 1–3. Wybór reguł i progów zatwierdził autor.
+- **Wizualizator (Maciej Trzaskacz):**
+  - **Codex (GPT 6.1 Sol):** pomoc przy podłączeniu MQTT do serwera Next.js, implementacji interfejsu
+    opartego na stanie symulatora oraz sprawdzeniu kompilacji, logiki zdarzeń i widoków responsywnych.

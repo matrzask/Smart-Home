@@ -1,0 +1,207 @@
+{
+  "settings": {
+    "tol_c": 1.0,
+    "deadline_ticks": 3,
+    "command_window": 5
+  },
+  "runs": [
+    {
+      "run_id": "bez_agentow_s1",
+      "scenario": "wieczor_filmowy",
+      "seed": 1,
+      "ticks": 360,
+      "agents": [],
+      "commands": 1,
+      "command_accuracy_pct": 0.0,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 27.577,
+      "cost_pln": 28.139,
+      "cost_pln_day": 112.55599999999998,
+      "discomfort_min": 960,
+      "discomfort_pct": 91.16809116809117,
+      "unwanted_actions": 0,
+      "actions": 0,
+      "rejected": 0,
+      "rejected_pct": null,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": null,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "ok": false,
+            "ok_tick": null,
+            "reaction_ticks": null
+          }
+        ],
+        "unwanted": []
+      }
+    },
+    {
+      "run_id": "bez_agentow_s2",
+      "scenario": "wieczor_filmowy",
+      "seed": 2,
+      "ticks": 360,
+      "agents": [],
+      "commands": 1,
+      "command_accuracy_pct": 0.0,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 27.191,
+      "cost_pln": 28.054,
+      "cost_pln_day": 112.21599999999998,
+      "discomfort_min": 660,
+      "discomfort_pct": 62.55924170616114,
+      "unwanted_actions": 0,
+      "actions": 0,
+      "rejected": 0,
+      "rejected_pct": null,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": null,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "ok": false,
+            "ok_tick": null,
+            "reaction_ticks": null
+          }
+        ],
+        "unwanted": []
+      }
+    },
+    {
+      "run_id": "bez_agentow_s3",
+      "scenario": "wieczor_filmowy",
+      "seed": 3,
+      "ticks": 360,
+      "agents": [],
+      "commands": 1,
+      "command_accuracy_pct": 0.0,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 28.591,
+      "cost_pln": 29.326,
+      "cost_pln_day": 117.304,
+      "discomfort_min": 655,
+      "discomfort_pct": 62.67942583732057,
+      "unwanted_actions": 0,
+      "actions": 0,
+      "rejected": 0,
+      "rejected_pct": null,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": null,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "ok": false,
+            "ok_tick": null,
+            "reaction_ticks": null
+          }
+        ],
+        "unwanted": []
+      }
+    }
+  ],
+  "aggregate": {
+    "command_accuracy_pct": {
+      "n": 3,
+      "mean": 0.0,
+      "sd": 0.0
+    },
+    "reaction_ticks": {
+      "n": 0,
+      "mean": null,
+      "sd": null
+    },
+    "reaction_s": {
+      "n": 0,
+      "mean": null,
+      "sd": null
+    },
+    "energy_kwh": {
+      "n": 3,
+      "mean": 27.786333333333335,
+      "sd": 0.7230942769330528
+    },
+    "cost_pln": {
+      "n": 3,
+      "mean": 28.506333333333334,
+      "sd": 0.7111232898262683
+    },
+    "cost_pln_day": {
+      "n": 3,
+      "mean": 114.02533333333332,
+      "sd": 2.844493159305081
+    },
+    "discomfort_min": {
+      "n": 3,
+      "mean": 758.3333333333334,
+      "sd": 174.6663486002193
+    },
+    "discomfort_pct": {
+      "n": 3,
+      "mean": 72.13558623719096,
+      "sd": 16.48274230869673
+    },
+    "unwanted_actions": {
+      "n": 3,
+      "mean": 0,
+      "sd": 0.0
+    },
+    "actions": {
+      "n": 3,
+      "mean": 0,
+      "sd": 0.0
+    },
+    "rejected": {
+      "n": 3,
+      "mean": 0,
+      "sd": 0.0
+    },
+    "rejected_pct": {
+      "n": 0,
+      "mean": null,
+      "sd": null
+    },
+    "ineffective_actions": {
+      "n": 3,
+      "mean": 0,
+      "sd": 0.0
+    },
+    "latency_ticks_mean": {
+      "n": 0,
+      "mean": null,
+      "sd": null
+    },
+    "faults": {
+      "n": 3,
+      "mean": 1,
+      "sd": 0.0
+    }
+  },
+  "vs_baseline": []
+}
