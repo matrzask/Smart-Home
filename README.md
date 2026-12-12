@@ -30,8 +30,8 @@ docker-compose.yml     broker MQTT (Mosquitto)
 simulator/             symulator: dom, mieszkańcy, czujniki, zakłócenia, log JSONL
 config/                parametry przebiegu (sim.json) oraz dom i mieszkańcy (house.json)
 scenarios/             scenariusze testowe
-tests/                 testy symulatora (pytest)
-agents/rule_agent.py   przykładowy agent regułowy (wariant klasyczny)
+tests/                 testy symulatora i agenta regułowego (pytest)
+agents/                agent regułowy (wariant klasyczny); parametry i kadencja w config/agents.json
 contracts/api.md       kontrakt API: tematy MQTT i formaty JSON
 CHANGELOG.md           zmiany w kontrakcie
 eval/summarize.py      ewaluacja: metryki z prawdziwego stanu (events.jsonl), średnia i odchylenie
@@ -98,13 +98,47 @@ Rodzaje awarii to `sensor_freeze`, `sensor_offline` i `actuator_stuck`. Każda t
 
 ### Agenci i ewaluacja
 
-```bash
-# terminale 1 i 2: agenci
-python agents/rule_agent.py --room sala_101
-python agents/rule_agent.py --room sala_102
+Wariant klasyczny MAS to agent regułowy `agents/rule_agent.py`. Jeden proces to jeden agent, który steruje
+termostatem jednego pokoju: salonu, kuchni, sypialni, pokoju dziecka albo łazienki (w korytarzu nie ma
+termostatu). Agent zna świat tylko z MQTT. Czyta `temp_<pokój>`, `motion_<pokój>` i `setpoint_<pokój>`,
+wysyła nastawę na `or/actuators/thermostat_<pokój>/set` i sprawdza odpowiedź na `.../ack`.
+Pole `reason` w każdej akcji podaje regułę i odczyty, które o niej zdecydowały.
 
-# terminal 3: symulator (agenci kończą pracę razem z nim)
-python simulator/sim.py --seed 1 --run-id seed1
+| Reguła | Warunek | Akcja |
+|---|---|---|
+| R1 komfort | ruch w ostatnich 30 min i temperatura < 21 °C | nastawa 22 °C, jeśli jest niższa |
+| R2 oszczędność | brak ruchu od 30 min | nastawa 18 °C, jeśli jest wyższa |
+
+Progi są w `config/agents.json` (sekcja `rule_agent`). Komfort to 22 °C, bo termostat trzyma pokój
+ok. 0,2–0,3 °C poniżej nastawy, a wieczorne preferencje mieszkańców to 22–23 °C. Agent nie uznaje pokoju
+za pusty, gdy czujnik ruchu milczy (np. awaria `sensor_offline`), i nie podnosi nastawy bez świeżego
+odczytu temperatury (najwyżej sprzed 5 kroków). Jeśli po dwóch okresach nastawa się nie zmieniła
+(np. `actuator_stuck`), powtarza rozkaz.
+
+**Kadencja decyzji** jest wspólna dla obu wariantów MAS: `decision_period_ticks` w `config/agents.json`,
+obecnie 5 kroków (5 min symulacji, 10 s przy domyślnym tempie). Agent decyduje w krokach z `or/clock`
+podzielnych przez 5. Zegar kroku t przychodzi przed czujnikami z tego kroku, więc decyzja opiera się na
+odczytach do kroku t−1, a symulator stosuje rozkaz na początku kroku t+1 (`latency_ticks` = 1).
+
+Znane ograniczenia (do poprawy w fazie 3): czujnik ruchu nie widzi osób śpiących ani siedzących bez ruchu
+(film), więc po 30 min ciszy agent potrafi obniżyć nastawę w zajętym pokoju. Fałszywy alarm czujnika ruchu
+może włączyć grzanie w pustym pokoju. Agent nie wykrywa zamrożonego czujnika temperatury, nie ma nastawy
+nocnej i nie obsługuje komend głosowych.
+
+Agentów uruchamiamy przed symulatorem, bo symulator na nich nie czeka. Przy porównaniu z wariantem
+z LLM oba warianty muszą działać w tym samym tempie (`--tick-real-seconds`).
+
+```bash
+# terminal 1: agenci we wszystkich pokojach z termostatem (5 procesów)
+python agents/run_rule_agents.py                  # kończą pracę razem z symulatorem
+python agents/run_rule_agents.py --keep-running   # albo czekają na kolejne przebiegi (Ctrl+C kończy)
+# pojedynczy agent: python agents/rule_agent.py --room salon
+
+# terminal 2: symulator
+python simulator/sim.py --seed 1 --run-id agent_s1
+# seria seedów, gdy agenci działają z --keep-running (ok. 3 min na przebieg)
+for s in 1 2 3; do python simulator/sim.py --seed $s --run-id agent_s$s --tick-real-seconds 0.5; done
+# PowerShell: foreach ($s in 1..3) { python simulator/sim.py --seed $s --run-id agent_s$s --tick-real-seconds 0.5 }
 ```
 
 Powtórzcie dla kilku seedów (np. 1–5).
@@ -188,3 +222,8 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
   - **Faza 2 (Claude Opus 5.5, Claude Code):** pomoc przy napisaniu `eval/summarize.py` według metryk
     ze slajdu 07, testów `tests/test_eval.py` i sekcji „Ewaluacja” w README. Definicje metryk (tolerancja
     komfortu, termin komendy, co jest niepożądaną akcją) ustalił autor. Kod został przejrzany i przetestowany.
+- **MAS klasyczny (Patryk Skowron):**
+  - **Faza 2 (Claude Code):** pomoc przy napisaniu agenta regułowego (`agents/rule_agent.py`,
+    `agents/run_rule_agents.py`, `config/agents.json`), testów `tests/test_rule_agent.py` i opisu agenta
+    w sekcji „Agenci i ewaluacja” oraz przy porównaniu kilku zestawów progów reguł w przebiegach
+    z seedami 1–3. Wybór reguł i progów zatwierdził autor.
