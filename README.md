@@ -42,7 +42,8 @@ runs/                  wyniki przebiegów (nie commitujemy)
 
 ## Uruchomienie od zera
 
-Wymagania: Python 3.10+, Docker (albo dowolny broker MQTT na localhost:1883).
+Wymagania: Python 3.10+, Docker (albo dowolny broker MQTT na localhost:1883), Node.js 20.9+ (tylko do
+wizualizatora).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -185,7 +186,7 @@ Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, kiedy w logu będą
 # podsumowanie w terminalu (wzorce działają też w PowerShellu)
 python eval/summarize.py "runs/seed*"
 
-# zapis wyników do repozytorium (runs/ jest w .gitignore) i porównanie z przebiegami bez agentów
+# zapis wyników do eval/results/ (trafiają do repozytorium) i porównanie z przebiegami bez agentów
 python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*"   --out eval/results/faza2/agent --save-logs
 ```
 
@@ -233,6 +234,15 @@ i obniża nastawę w pustych. Wszystkie niepożądane akcje (7 w 3 przebiegach) 
 18 °C w pokoju dziecka, które śpi (5), i w salonie podczas filmu (2), bo czujnik ruchu nie widzi osób bez
 ruchu. To znane ograniczenie agenta. Trafność komend wynosi 0%, bo agent nie obsługuje komend głosowych.
 Wyniki są w `eval/results/faza2/agent/`.
+
+## Źródła
+
+Rozwiązania porównane w fazie 1 (`docs/OR-faza1.pptx`, slajd 02 „Istniejące rozwiązania”):
+
+- D. Rivkin, F. Hogan, A. Feriani, A. Konar, A. Sigal, X. Liu, G. Dudek, *SAGE: Smart home Agent with
+  Grounded Execution*, arXiv:2311.00772, 2023. https://arxiv.org/abs/2311.00772
+- Home Assistant: platforma automatyki domowej z regułami „if-this-then-that”. https://www.home-assistant.io/
+- Google Home: https://home.google.com/ , Amazon Alexa: https://developer.amazon.com/alexa
 
 ## Zasady, których się trzymamy przez cały projekt
 

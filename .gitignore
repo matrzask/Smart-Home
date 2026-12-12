@@ -1,4 +1,5 @@
 runs/
+!eval/results/**/runs/
 __pycache__/
 .venv/
 .env

@@ -4,8 +4,8 @@ To jest umowa między symulatorem a agentami. Oba warianty MAS (klasyczny i z LL
 korzystają z **tego samego** kontraktu: tych samych czujników i tych samych akcji.
 Zmiana kontraktu po fazie 1 wymaga krótkiego uzasadnienia w CHANGELOG.md.
 
-**Zakres fazy 2:** działają wszystkie tematy symulatora. `or/agents/<agent_id>/msg` (komunikacja
-agent–agent) dojdzie w fazie 3 razem z agentami MAS.
+**Zakres fazy 2:** działają wszystkie tematy symulatora, oznaczone w tabeli tematów jako `[F2]`.
+`or/agents/<agent_id>/msg` (komunikacja agent–agent), oznaczony `[F3]`, dojdzie w fazie 3 razem z agentami MAS.
 
 ## Dom
 
@@ -17,15 +17,15 @@ Krok symulacji: 1 min czasu symulacji, domyślnie ok. 2 s czasu rzeczywistego (`
 
 | Temat | Kierunek | Kto publikuje | Treść (JSON) | QoS |
 | --- | --- | --- | --- | --- |
-| `or/clock` | sym → agenci | symulator | `{"tick": int, "sim_time": ISO-8601}` | 0 |
-| `or/control` | sym → agenci | symulator | `{"event": "start" \| "stop", "run_id": str}` | 1 |
-| `or/sensors/<sensor_id>` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "value": number, "unit": str}` | 0 |
-| `or/user/command` | sym → agenci | symulator (skrypt scenariusza) lub wizualizator (na żywo) | `{"tick": int, "room": str, "text": str, "source": "script" \| "live"}` | 1 |
-| `or/actuators/<actuator_id>/set` | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int, "reason": str}` | 1 |
-| `or/actuators/<actuator_id>/ack` | sym → agenci | symulator | `{"tick": int, "sim_time": str, "agent_id": str \| null, "request_tick": int \| null, "accepted": bool, "reason": str}` | 1 |
-| `or/agents/<agent_id>/msg` | agent → agent | agent | `{"performative": "inform" \| "request" \| "accept" \| "reject" \| "propose", "sender": str, "receiver": str, "conversation_id": UUID, "content": object, "tick": int, "reason": str}` | 1 |
-| `or/sim/control` | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed" \| "fault", "factor": number, "fault": str, "target": str, "duration_ticks": int}` | 1 |
-| `or/viewer/state` | sym → wizualizator | symulator | pełny prawdziwy stan świata (ten sam format co zdarzenie `state` w `events.jsonl`) | 0 |
+| `or/clock` [F2] | sym → agenci | symulator | `{"tick": int, "sim_time": ISO-8601}` | 0 |
+| `or/control` [F2] | sym → agenci | symulator | `{"event": "start" \| "stop", "run_id": str}` | 1 |
+| `or/sensors/<sensor_id>` [F2] | sym → agenci | symulator | `{"tick": int, "sim_time": str, "value": number, "unit": str}` | 0 |
+| `or/user/command` [F2] | sym → agenci | symulator (skrypt scenariusza) lub wizualizator (na żywo) | `{"tick": int, "room": str, "text": str, "source": "script" \| "live"}` | 1 |
+| `or/actuators/<actuator_id>/set` [F2] | agenci → sym | agent | `{"value": bool \| number \| object, "agent_id": str, "tick": int, "reason": str}` | 1 |
+| `or/actuators/<actuator_id>/ack` [F2] | sym → agenci | symulator | `{"tick": int, "sim_time": str, "agent_id": str \| null, "request_tick": int \| null, "accepted": bool, "reason": str}` | 1 |
+| `or/agents/<agent_id>/msg` [F3] | agent → agent | agent | `{"performative": "inform" \| "request" \| "accept" \| "reject" \| "propose", "sender": str, "receiver": str, "conversation_id": UUID, "content": object, "tick": int, "reason": str}` | 1 |
+| `or/sim/control` [F2] | wizualizator → sym | wizualizator / operator | `{"cmd": "pause" \| "resume" \| "speed" \| "fault", "factor": number, "fault": str, "target": str, "duration_ticks": int}` | 1 |
+| `or/viewer/state` [F2] | sym → wizualizator | symulator | pełny prawdziwy stan świata (ten sam format co zdarzenie `state` w `events.jsonl`) | 0 |
 
 **Agenci nie subskrybują `or/viewer/state` ani nie publikują na `or/sim/control`.**
 `or/viewer/state` zawiera prawdę (np. faktyczną liczbę osób), której agenci nie mogą znać.
