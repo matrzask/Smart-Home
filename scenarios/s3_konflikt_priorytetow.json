@@ -1,0 +1,47 @@
+{
+  "name": "s3_konflikt_priorytetow",
+  "start_time": "2027-01-13T19:30:00",
+  "ticks": 360,
+  "weather": {
+    "t_mean_c": -4.0, "t_amp_c": 3.0, "ar_sd_c": 0.05,
+    "cloud": [{"from": "00:00", "value": 0.4}],
+    "rain":  [{"from": "00:00", "value": 0}],
+    "sunrise": "07:40", "sunset": "15:55", "irradiance_max_w_m2": 300
+  },
+  "events": [
+    {"time": "19:30", "type": "set_activity", "residents": ["dziecko"], "activity": "home", "room": "pokoj_dziecka", "duration_ticks": 60},
+    {"time": "19:30", "type": "set_activity", "residents": ["rodzic_1"], "activity": "evening", "room": "kuchnia", "duration_ticks": 28},
+    {"time": "19:30", "type": "set_activity", "residents": ["rodzic_2"], "activity": "evening", "room": "salon", "duration_ticks": 28},
+    {"time": "19:58", "type": "set_activity", "residents": ["rodzic_1", "rodzic_2"], "activity": "movie", "room": "salon", "duration_ticks": 142},
+    {"time": "20:30", "type": "set_activity", "residents": ["dziecko"], "activity": "sleep", "room": "pokoj_dziecka", "duration_ticks": 300},
+    {"time": "22:20", "type": "set_activity", "residents": ["rodzic_1", "rodzic_2"], "activity": "evening", "room": "sypialnia", "duration_ticks": 40},
+    {"time": "23:00", "type": "set_activity", "residents": ["rodzic_1", "rodzic_2"], "activity": "sleep", "room": "sypialnia", "duration_ticks": 150},
+    {"time": "00:10", "type": "override_schedule", "resident": "rodzic_1", "activity": "home", "room": "kuchnia", "duration_ticks": 6},
+
+    {"time": "19:46", "type": "command", "level": "prosta", "room": "kuchnia", "speaker": "rodzic_1",
+     "text": "Ustaw ogrzewanie w kuchni na 23 stopnie",
+     "expected": {"hold_ticks": 40, "thermostat_kuchnia": [22.9, 23.1]}},
+    {"time": "20:02", "type": "command", "level": "naturalna", "room": "salon", "speaker": "rodzic_1",
+     "text": "Przygotuj salon do filmu",
+     "expected": {"hold_ticks": 45, "light_salon": {"brightness": [0, 30]}, "blinds_salon": [0, 10],
+                  "audio_salon": {"on": true, "scene": "movie"}}},
+    {"time": "20:21", "type": "command", "level": "naturalna", "room": "pokoj_dziecka", "speaker": "dziecko",
+     "text": "Zostaw mi zapalone światło na noc",
+     "expected": {"hold_ticks": 240, "light_pokoj_dziecka": {"on": true, "brightness": [5, 100]}}},
+    {"time": "20:54", "type": "command", "level": "prosta", "room": "salon", "speaker": "rodzic_2",
+     "text": "Ustaw światło w salonie na 50 procent",
+     "expected": {"hold_ticks": 40, "light_salon": {"on": true, "brightness": [45, 55]}}},
+    {"time": "21:41", "type": "command", "level": "prosta", "room": "salon", "speaker": "rodzic_1",
+     "text": "Zgaś światło w salonie",
+     "expected": {"hold_ticks": 30, "light_salon": {"on": false}}},
+    {"time": "22:51", "type": "command", "level": "prosta", "room": "sypialnia", "speaker": "rodzic_2",
+     "text": "Włącz światło w korytarzu na całą noc",
+     "expected": {"hold_ticks": 120, "light_korytarz": {"on": true, "brightness": [5, 100]}}}
+  ],
+  "initial_state": {
+    "rooms": {
+      "pokoj_dziecka": {"lamp": {"on": true, "brightness": 80, "color": "#FFFFFF"}},
+      "lazienka": {"lamp": {"on": true, "brightness": 80, "color": "#FFFFFF"}}
+    }
+  }
+}
