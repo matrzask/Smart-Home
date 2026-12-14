@@ -7,6 +7,7 @@
   "publish_viewer_state": true,
   "weather_update_ticks": 15,
   "contact_heartbeat_ticks": 10,
+  "max_action_age_ticks": 5,
   "noise": {
     "temp_sd_c": 0.3,
     "lux_rel_sd": 0.05,

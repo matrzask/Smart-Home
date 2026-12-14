@@ -83,4 +83,4 @@ def test_actions_get_ack_over_mqtt(tmp_path, monkeypatch):
     acks = [(t, p) for t, p in published if t.endswith("/ack")]
     assert [t for t, _ in acks] == ["or/actuators/thermostat_salon/ack", "or/actuators/blinds_lazienka/ack"]
     assert [(p["accepted"], p["reason"], p["agent_id"], p["tick"]) for _, p in acks] == [
-        (True, "ok", "a1", 0), (False, "no_such_device", "a1", 0)]
+        (True, "ok", "a1", 0), (False, "no_such_device:blinds_lazienka", "a1", 0)]

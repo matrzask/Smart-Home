@@ -16,9 +16,10 @@ def event_tick(event_time, start_time, minutes_per_tick):
 
 
 class Scenario:
-    def __init__(self, scen, minutes_per_tick, rng, word_drop_prob):
+    def __init__(self, scen, minutes_per_tick, rng, noise):
+        """noise: ten sam słownik, z którego korzystają czujniki. Operator może go zmienić w trakcie przebiegu."""
         self.rng = rng
-        self.word_drop_prob = word_drop_prob
+        self.noise = noise
         self.by_tick = {}
         for event in scen["events"]:  # w obrębie kroku zachowujemy kolejność z pliku
             tick = event_tick(event["time"], scen["start_time"], minutes_per_tick)
@@ -30,7 +31,7 @@ class Scenario:
     def noisy_text(self, text):
         """Błędy rozpoznawania mowy: każde słowo może zniknąć. Losujemy zawsze raz na słowo."""
         words = text.split()
-        kept = [w for w in words if self.rng.random() >= self.word_drop_prob]
+        kept = [w for w in words if self.rng.random() >= self.noise["command_word_drop_prob"]]
         return " ".join(kept)
 
 

@@ -1,7 +1,7 @@
 """Stan świata (prawdziwy stan, sekcja 4 specyfikacji) i jego stan początkowy.
 
 Agenci nigdy nie widzą tego obiektu. Trafia tylko do logu (zdarzenie state)
-i do wizualizatora (or/viewer/state).
+i do wizualizatora (sim/truth/state).
 """
 
 

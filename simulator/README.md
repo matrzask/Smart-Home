@@ -93,6 +93,7 @@ Katalog `runs/` nie jest commitowany.
 | `{"cmd": "resume"}` | wznowienie |
 | `{"cmd": "speed", "factor": 4}` | 4× szybciej (zakres 0.1–20) |
 | `{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 30}` | awaria na 30 kroków (rodzaje awarii w sekcji 7) |
+| `{"cmd": "noise", "params": {"temp_sd_c": 0.6, "dropout_prob": 0.1, "delay_ticks": 3}}` | zmiana szumu od tego miejsca do końca przebiegu |
 
 Przykład z linii poleceń (mosquitto_pub jest w kontenerze brokera):
 
@@ -107,18 +108,34 @@ docker compose exec broker mosquitto_pub -t or/sim/control \
   -m '{"cmd": "fault", "fault": "sensor_offline", "target": "motion_salon", "duration_ticks": 20}'
 ```
 
-Komenda działa od następnego kroku. Błędna komenda nic nie zmienia i trafia do logu jako `sim_control`
-z `accepted: false` i powodem:
+W `noise` podaje się tylko zmieniane parametry, pod nazwami z `noise.*` w sekcji 4. Reszta zostaje bez zmian.
+Przykład: gorsze warunki na demo.
+
+```bash
+docker compose exec broker mosquitto_pub -t or/sim/control \
+  -m '{"cmd": "noise", "params": {"temp_sd_c": 0.6, "dropout_prob": 0.1, "delay_ticks": 3}}'
+```
+
+Po zmianie opóźnienia żaden odczyt nie ginie. Te, które już czekają na wysłanie, wychodzą w swoim pierwotnym
+terminie, więc po skróceniu opóźnienia starszy odczyt może przyjść po nowszym (agent poznaje to po `tick`).
+Opóźnienia wybranych czujników ze scenariusza (`sensor_delay`) zostają.
+
+Komenda działa od następnego kroku. Błędna komenda nic nie zmienia (w `noise` jeden zły parametr odrzuca
+całość) i trafia do logu jako `sim_control` z `accepted: false` i powodem `<kod>:<czego dotyczy>`:
 
 | `reason` | Kiedy |
 |---|---|
 | `invalid_json` | zły JSON albo nie obiekt |
-| `unknown_cmd` | nieznana komenda |
-| `invalid_value` | tempo nie jest liczbą, czas awarii nie jest liczbą całkowitą ≥ 1 |
-| `out_of_range` | tempo spoza 0.1–20 |
-| `unknown_fault` | nieznany rodzaj awarii |
-| `unknown_target` | nie ma takiego czujnika (dla `sensor_*`) albo aktuatora (dla `actuator_stuck`) |
-| `target_busy` | to urządzenie ma już awarię |
+| `unknown_cmd:<nazwa>` | nieznana komenda (`unknown_cmd:null`, gdy nie ma pola `cmd`) |
+| `invalid_value:factor` | tempo nie jest liczbą |
+| `out_of_range:factor` | tempo spoza 0.1–20 |
+| `unknown_fault:<nazwa>` | nieznany rodzaj awarii |
+| `unknown_target:<nazwa>` | nie ma takiego czujnika (dla `sensor_*`) albo aktuatora (dla `actuator_stuck`) |
+| `invalid_value:duration_ticks` | czas awarii nie jest liczbą całkowitą ≥ 1 |
+| `target_busy:<nazwa>` | to urządzenie ma już awarię |
+| `invalid_value:params` | `params` nie jest obiektem albo jest pusty |
+| `invalid_value:<parametr>` | nieznany parametr szumu, nie-liczba albo ułamkowe `delay_ticks` |
+| `out_of_range:<parametr>` | wartość ujemna albo prawdopodobieństwo powyżej 1 |
 
 Zmiana tempa wpływa tylko na czas rzeczywisty. Fizyka i losowania pozostają takie same.
 
@@ -140,6 +157,7 @@ w `runs/<run_id>/config.json`.
 | `publish_viewer_state` | true | publikacja pełnego stanu dla wizualizatora |
 | `weather_update_ticks` | 15 | co ile kroków publikowana jest pogoda |
 | `contact_heartbeat_ticks` | 10 | co ile kroków drzwi i okna publikują stan bez zmiany |
+| `max_action_age_ticks` | 5 | ile kroków rozkaz agenta jest ważny; starszy jest odrzucany (`stale_command:tick`) |
 | `noise.temp_sd_c` | 0.3 | szum czujnika temperatury [°C] |
 | `noise.lux_rel_sd` | 0.05 | względny szum czujnika światła |
 | `noise.dropout_prob` | 0.02 | prawdopodobieństwo zgubienia próbki |
@@ -210,7 +228,8 @@ Zdarzenie poza czasem trwania scenariusza jest błędem konfiguracji.
 | `weather` | `params` | zmienia parametry pogody od tej chwili, np. `{"t_mean_c": -15}` |
 
 Scenariusz może też zmienić szum na czas przebiegu (`"noise": {"delay_ticks": 2}`)
-i opóźnić wybrane czujniki (`"sensor_delay": {"temp_salon": 3}`), a `initial_state` nadpisuje
+i opóźnić wybrane czujniki (`"sensor_delay": {"temp_salon": 3}`). Nadpisać da się każdy parametr `noise.*`
+i `random_faults.*` (`"random_faults": {"prob_per_tick": 0.01}`), reszta zostaje z `config/sim.json`. `initial_state` nadpisuje
 stan początkowy całego domu albo pojedynczych pokoi (`"rooms": {"salon": {"window_open": true}}`).
 W pokoju można ustawić tylko urządzenie, które w nim jest. Okno w łazience albo termostat w korytarzu
 to błąd konfiguracji.
@@ -243,7 +262,7 @@ Własny scenariusz: skopiuj istniejący plik, zmień zdarzenia i uruchom z `--sc
                     │  akcje → mieszkańcy →    │──► runs/<id>/events.jsonl
                     │  fizyka → czujniki       │
                     └──────────────────────────┘
-                     │ or/sensors/*        │ or/viewer/state
+                     │ or/sensors/*        │ sim/truth/state
                      │ or/actuators/+/ack  │
                      │ or/user/command     ▼
                      │ or/clock        wizualizator (prawdziwy stan)
@@ -251,16 +270,26 @@ Własny scenariusz: skopiuj istniejący plik, zmień zdarzenia i uruchom z `--sc
                   agenci (tylko pomiary z zakłóceniami)
 ```
 
+Prawdziwy stan domu idzie na `sim/truth/state`, poza drzewem `or/`. Agent, który zasubskrybuje `or/#`,
+nie dostanie więc przez pomyłkę prawdy, której nie może znać.
+
+Zamiast brokera można podać własny transport: `sim.run(args, transport=f)`, gdzie `f(inbox, run_id)` zwraca
+obiekt z metodami `publish(topic, payload, qos=0)` i `close()`. Wiadomości od agentów wkłada się przez
+`inbox.add(temat, bajty)`. Taki przebieg nie czeka w czasie rzeczywistym. Korzysta z tego `agents/mas/local_bus.py`
+(testy i ewaluacja), a log ma ten sam format co z MQTT.
+
 ### Kolejność w każdym kroku
 
-1. Komendy z `or/sim/control`: pauza, tempo, awaria na żywo.
-2. Zastosowanie akcji agentów odebranych od poprzedniego kroku (z walidacją) i odpowiedź na każdą.
-3. Zdarzenia scenariusza (komendy, awarie, okna, pogoda) i komendy głosowe na żywo.
-4. Ruch i działania mieszkańców.
-5. Fizyka: pogoda → rolety → ogrzewanie → temperatura → światło → energia i koszt.
-6. Zapis prawdziwego stanu do logu.
-7. Publikacja zegara, czujników (z zakłóceniami), komend i stanu dla wizualizatora.
-8. Czekanie `tick_real_seconds / tempo` (w trybie offline bez czekania).
+1. Komendy z `or/sim/control`: pauza, tempo, awaria i szum na żywo.
+2. Zapis rozmów agentów odebranych od poprzedniego kroku (`or/agents/+/msg`, `or/agents/+/status`).
+   Symulator tylko je zapisuje, na nic nie wpływają.
+3. Zastosowanie akcji agentów odebranych od poprzedniego kroku (z walidacją) i odpowiedź na każdą.
+4. Zdarzenia scenariusza (komendy, awarie, okna, pogoda) i komendy głosowe na żywo.
+5. Ruch i działania mieszkańców.
+6. Fizyka: pogoda → rolety → ogrzewanie → temperatura → światło → energia i koszt.
+7. Zapis prawdziwego stanu do logu.
+8. Publikacja zegara, czujników (z zakłóceniami), komend i stanu dla wizualizatora.
+9. Czekanie `tick_real_seconds / tempo` (w trybie offline i z własnym transportem bez czekania).
 
 Na starcie każdy mieszkaniec stoi od razu tam, gdzie wskazuje jego plan dnia, bez przechodzenia przez drzwi.
 
@@ -307,23 +336,30 @@ Koszt = kWh × cena bieżącej strefy taryfy G12.
 ### Akcje agentów
 
 Akcje odebrane między krokami są stosowane na początku następnego kroku, w kolejności odbioru.
-Każda jest sprawdzana w tej kolejności, a pierwszy błąd daje powód odrzucenia:
+Każda jest sprawdzana w tej kolejności, a pierwszy błąd daje powód odrzucenia `<kod>:<czego dotyczy>`:
 
 | Sprawdzenie | `reason` |
 |---|---|
-| poprawny JSON i obiekt | `invalid_json` |
-| znany typ aktuatora i pokój | `unknown_actuator`, `unknown_room` |
-| urządzenie jest w pokoju (np. brak rolet w łazience) | `no_such_device` |
-| są pola `agent_id` i `reason` | `missing_field` |
-| typ wartości, kolor `#RRGGBB`, znana scena audio | `invalid_value` |
-| zakres (jasność, rolety, głośność 0–100, nastawa 16–26) | `out_of_range` |
+| 1. poprawny JSON i obiekt | `invalid_json` |
+| 2. rodzaj aktuatora, pokój, urządzenie w pokoju (np. brak rolet w łazience) | `unknown_actuator:<rodzaj>`, `unknown_room:<pokój>`, `no_such_device:<actuator_id>` |
+| 3. wymagane pola; brak, `null` i pusty tekst to to samo | `missing_field:agent_id`, `missing_field:reason`, `missing_field:value`, `missing_field:tick` |
+| 4. typ wartości, kolor `#RRGGBB`, znana scena audio, całkowity `tick` | `invalid_value:<pole>`, `invalid_value:value`, `invalid_value:tick` |
+| 5. zakres (jasność, rolety, głośność 0–100, nastawa 16–26) | `out_of_range:<pole>` |
+| 6. wiek rozkazu | `invalid_value:tick` (krok z przyszłości), `stale_command:tick` (starszy niż `max_action_age_ticks`) |
+
+`<pole>` to `setpoint` (termostat), `position` (rolety), `on`, `brightness`, `color` (światło), `on`, `volume`,
+`scene` (audio) albo nazwa nieznanego pola. `invalid_value:value` znaczy, że światło lub audio dostało coś innego
+niż obiekt albo pusty obiekt.
+
+Wiek jest sprawdzany na końcu, bo stary rozkaz z wartością poza zakresem po odświeżeniu dalej byłby zły.
+Dopiero po tych sprawdzeniach liczy się stan urządzenia, a zablokowane urządzenie nie jest powodem odrzucenia.
 
 Odrzucona akcja nic nie zmienia i trafia do logu z `accepted: false`. Na każdą akcję, przyjętą
 czy odrzuconą, symulator od razu odpowiada na `or/actuators/<actuator_id>/ack`:
 
 ```json
 {"tick": 42, "sim_time": "2027-01-11T17:42:00", "agent_id": "agent_salon",
- "request_tick": 41, "accepted": false, "reason": "out_of_range"}
+ "request_tick": 41, "accepted": false, "reason": "out_of_range:setpoint"}
 ```
 
 Odpowiedź nie mówi, czy urządzenie zadziałało. Zablokowany aktuator dostaje `accepted: true`,
@@ -396,7 +432,7 @@ pogoda, mieszkańcy, czujniki, awarie, komendy. W efekcie:
 
 Czas odpowiedzi agentów przez sieć może się różnić między przebiegami, dlatego wyniki podajemy
 jako średnią i rozrzut z kilku seedów. Awarie włączone na żywo też nie wynikają z seeda, więc przebieg
-z nimi nie powtórzy się sam. Są jednak w logu, a do porównań używamy awarii ze scenariusza.
+z nimi (i ze zmianą szumu na żywo) nie powtórzy się sam. Są jednak w logu, a do porównań używamy awarii ze scenariusza.
 
 Sprawdzenie powtarzalności (bez agentów logi muszą być identyczne):
 
@@ -421,19 +457,26 @@ jeśli nikt nie wysyła akcji ani komend.
 | `run_start` | seed, scenariusz, pełna konfiguracja |
 | `state` | prawdziwy stan świata w danym kroku |
 | `sensor` | `sensor`, `true`, `measured` (null gdy nie opublikowano), `dropped`, `delayed_from_tick` (krok pomiaru, także bez opóźnienia), `fault` |
+| `agent_msg` | rozmowa agentów: `topic_agent` (odbiorca z tematu albo `all`), `msg` (cała wiadomość, przy złym JSON `{"_raw": ...}`) |
+| `agent_status` | `agent_id`, `status` (`online`/`offline`); tylko zmiany, bez powtórek tego samego stanu |
 | `action` | `actuator`, `payload`, `agent_id`, `accepted`, `reason`, `latency_ticks`, `effective` |
 | `resident_action` | `resident`, `target`, `value`, `cause` (`thermostat_override`, `window`, `light_on`, `light_off`) |
 | `user_command` | `room`, `text` (po szumie), `text_original`, `source`, `speaker`, `expected`, `accepted`, `reason` |
 | `fault` | `fault`, `target`, `phase` (`start`/`end`), `source` (`scenario`/`random`/`live`) |
 | `scenario_event` | pozostałe zdarzenia scenariusza (aktywności, okna, pogoda), cała treść w `event` |
-| `sim_control` | `cmd`, `factor`, `accepted`, `reason`; dla `fault` także `fault`, `target`, `duration_ticks` |
+| `sim_control` | `cmd`, `factor`, `accepted`, `reason`; dla `fault` także `fault`, `target`, `duration_ticks`, dla `noise` także `params` |
 | `run_end` | łączna energia [kWh] i koszt [PLN] |
 
 Przy opóźnieniu `delay_ticks = k` odczyty z ostatnich k kroków nie zostają opublikowane ani zapisane,
 bo przebieg kończy się wcześniej. Prawdziwy stan (`state`) jest w logu z każdego kroku.
 
+`tick` przy `agent_msg` i `agent_status` to krok zapisu. Wiadomość wysłana w kroku `t` (jej własny `tick` jest
+w `msg`) trafia do logu w kroku `t+1`, przed rozkazami z tej samej paczki. Wiadomości z ostatniego kroku
+są zapisane z jego numerem, tuż przed `run_end`. Rozkazów z ostatniego kroku nikt już nie wykona,
+więc nie ma ich w logu.
+
 Metryki liczone są z tego logu w `eval/`. Wizualizator może też odtwarzać z niego zapisane przebiegi
-(format zdarzenia `state` jest taki sam jak wiadomości na `or/viewer/state`).
+(format zdarzenia `state` jest taki sam jak wiadomości na `sim/truth/state`).
 
 ---
 
@@ -441,7 +484,7 @@ Metryki liczone są z tego logu w `eval/`. Wizualizator może też odtwarzać z 
 
 ```
 simulator/
-  sim.py            pętla główna, CLI, MQTT, tryb offline
+  sim.py            pętla główna, CLI, MQTT albo własny transport, tryb offline
   config.py         wczytanie i scalenie konfiguracji
   clock.py          czas symulacji, pauza, tempo
   rng.py            osobne generatory losowe
@@ -465,7 +508,7 @@ python -m pytest tests/
 
 Testy sprawdzają m.in. determinizm (ten sam seed → identyczny log), niezależność mieszkańców
 od poziomu szumu, sensowność fizyki, wszystkie przypadki odrzucenia akcji, gubienie i opóźnianie
-odczytów oraz poprawność planów dnia.
+odczytów, zmianę szumu na żywo, zapis rozmów agentów, własny transport oraz poprawność planów dnia.
 
 ---
 
