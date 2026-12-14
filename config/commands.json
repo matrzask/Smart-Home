@@ -1,0 +1,113 @@
+{
+  "keep_ttl_ticks": 600,
+
+  "devices": {
+    "light": {
+      "names": ["swiatl", "swiatel", "lamp", "zarowk", "oswietlen", "kinkiet"],
+      "words": {
+        "on": ["zapal", "zaswiec", "oswietl"],
+        "off": ["zgas", "pogas", "gas$", "gasic"],
+        "more": ["jasniej", "rozjasn", "rozswietl"],
+        "less": ["ciemniej", "przyciemn", "sciemn", "przygas"]
+      },
+      "verbs": {"on": "on", "off": "off", "raise": "more", "lower": "less", "more": "more", "less": "less"},
+      "on_value": {"on": true, "brightness": 80},
+      "off_value": {"on": false},
+      "step": 20,
+      "default": 50,
+      "range": [5, 100]
+    },
+    "blinds": {
+      "names": ["rolet", "zaluzj", "zaslony$", "zaslone$", "zaslonami$", "okiennic"],
+      "words": {
+        "on": ["odslon", "odslan"],
+        "off": ["zaslon", "zaslan", "zaciemn"]
+      },
+      "verbs": {"raise": "on", "lower": "off", "open": "on", "close": "off", "more": "more", "less": "less"},
+      "on_value": 100,
+      "off_value": 0,
+      "step": 25,
+      "default": 50,
+      "range": [0, 100]
+    },
+    "thermostat": {
+      "names": ["ogrzewan", "grzejnik", "kaloryfer", "termostat", "temperatur", "stopni", "stopien"],
+      "words": {
+        "more": ["cieplej", "ogrzej", "podgrzej", "dogrzej", "nagrzej"],
+        "less": ["chlodniej", "zimniej", "ochlodz", "schlodz"]
+      },
+      "verbs": {"on": "on", "off": "off", "raise": "more", "lower": "less", "more": "more", "less": "less"},
+      "on_value": 22,
+      "off_value": 17,
+      "step": 1,
+      "default": 21,
+      "range": [16, 26]
+    },
+    "audio": {
+      "names": ["muzyk", "muzyczk", "glosnik", "radio", "radia", "audio", "dzwiek", "piosenk", "wiadomosc"],
+      "words": {
+        "on": ["zagraj"],
+        "more": ["glosniej", "poglosn", "podglosn", "podglasn", "poglasn"],
+        "less": ["ciszej", "scisz", "przycisz"]
+      },
+      "verbs": {"on": "on", "off": "off", "raise": "more", "lower": "less", "more": "more", "less": "less"},
+      "on_value": {"on": true, "scene": "music"},
+      "off_value": {"on": false},
+      "step": 15,
+      "default": 40,
+      "range": [5, 100]
+    }
+  },
+  "audio_scenes": {"news": ["wiadomosc"], "movie": ["film"]},
+
+  "verbs": {
+    "on": ["wlacz", "uruchom", "odpal", "pusc", "puszcz"],
+    "off": ["wylacz", "zgas", "pogas", "zatrzym"],
+    "raise": ["podnies", "podnos", "podciagn"],
+    "lower": ["opusc", "opuszcz", "spusc", "obniz"],
+    "open": ["otworz", "otwier", "rozsun"],
+    "close": ["zamkn", "zamyk", "zasun", "zaciagn"],
+    "more": ["wiecej", "mocniej", "zwieksz", "podkrec", "podwyz"],
+    "less": ["mniej", "slabiej", "zmniejsz", "skrec", "przykrec"]
+  },
+  "keep": ["zostaw", "zostan", "nie rusz", "nie zmien"],
+
+  "scenes": {
+    "MOVIE": ["film", "seans", "kino"],
+    "NIGHT": ["dobranoc", "spac$", "do snu", "do spania", "tryb noc", "scena noc", "na noc$"],
+    "MORNING": ["dzien dobry", "pobudka", "wstajemy", "wstaje$", "poran", "na dzien$"],
+    "AWAY": ["wychodz", "wyjezdz", "opuszczamy dom", "nikogo nie bedzie", "nie bedzie nas", "nie bedzie nikogo"]
+  },
+  "release": ["koniec scen", "koniec tryb", "koniec film", "koniec seans", "koniec ogladan", "film sie skonczyl",
+              "skonczylismy ogladac", "zakoncz", "anuluj", "odwolaj", "automat", "wroc do normaln", "przywroc"],
+
+  "everywhere": ["wszedzie", "wszystk", "cale mieszkan", "calym mieszkan", "calego mieszkan", "caly dom$",
+                 "calym dom", "calego dom", "kazdym pokoj", "kazdy pokoj"],
+  "everything": {"words": ["wszystko$"], "devices": ["light", "audio"]},
+  "rooms": {
+    "salon": ["salon", "duzy pokoj", "duzym pokoj", "duzego pokoj", "pokoju dzienn", "pokoj dzienn"],
+    "kuchnia": ["kuchn"],
+    "sypialnia": ["sypialn"],
+    "pokoj_dziecka": ["pokoj dziec", "pokoik dziec", "pokoiku dziec", "u$ dziec", "dzieciec"],
+    "lazienka": ["lazien"],
+    "korytarz": ["korytarz", "przedpok", "hol$", "holu$"]
+  },
+
+  "little": ["troch", "troszk", "odrobin", "lekko", "nieco", "ciut"],
+  "much": ["duzo", "znacznie", "mocno", "bardzo", "wyraznie"],
+  "full": ["maksymaln", "maksimum", "max$", "calkowicie", "pelna moc"],
+  "percent": ["procent", "proc$"],
+  "degrees": ["stopni", "stopien"],
+  "number_words": {
+    "pol": 0.5, "polow": 0.5, "zero": 0, "jeden": 1, "dwa": 2, "trzy": 3, "cztery": 4, "piec": 5, "szesc": 6, "siedem": 7,
+    "osiem": 8, "dziewiec": 9, "dziesiec": 10, "pietnascie": 15, "szesnascie": 16, "siedemnascie": 17,
+    "osiemnascie": 18, "dziewietnascie": 19, "dwadziescia": 20, "dwudziestu": 20, "trzydziesci": 30,
+    "czterdziesci": 40, "piecdziesiat": 50, "szescdziesiat": 60, "siedemdziesiat": 70, "osiemdziesiat": 80,
+    "dziewiecdziesiat": 90, "sto": 100
+  },
+
+  "unsupported": ["gdy$", "gdyby", "kiedy", "jesli", "jezeli", "chyba ze", "dopoki", "oprocz", "poza$", "wyjatk", "zamiast",
+                  "minut", "godzin", "sekund", "jutro", "pozniej", "po film",
+                  "czy jest", "czy sa$", "czy swiat", "czy rolet", "czy ogrzew", "czy muzyk", "ile$",
+                  "telewizor", "tv$", "telefon", "czajnik", "piekarnik", "zmywark", "pralk", "odkurzacz", "klimatyzac"]
+}
