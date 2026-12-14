@@ -1,5 +1,24 @@
 # Zmiany w kontrakcie
 
+## 2026-12-14 (faza 3)
+- `or/agents/<agent_id>/msg`: temat zaczyna działać. `<agent_id>` to odbiorca, a do wszystkich pisze się na
+  `or/agents/all/msg`. Dodano tabelę rodzajów treści (`content.type`) i listę priorytetów konfliktów.
+  Powód: w fazie 2 format koperty był ustalony, ale nie było wiadomo, czyja jest skrzynka i co jest w `content`.
+- Nowy temat `or/agents/<agent_id>/status` (zachowywany, z testamentem MQTT).
+  Powód: pozostali agenci muszą wiedzieć, że któryś proces padł, i przejść na działanie zastępcze.
+- Powody odrzucenia mają postać `<kod>:<czego dotyczy>`, np. `missing_field:reason`, `out_of_range:setpoint`.
+  Powód: uwaga prowadzącego po fazie 2. Sam kod nie mówi agentowi (ani LLM), co poprawić.
+- Nowy powód `stale_command:tick` i parametr `max_action_age_ticks` w `config/sim.json`.
+  Powód: uwaga prowadzącego po fazie 2. Rozkaz oparty na starym stanie świata nie może zostać wykonany.
+- `or/actuators/<actuator_id>/set`: pole `tick` znów jest wymagane (`int`, było `int | null`).
+  Powód: bez kroku decyzji nie da się sprawdzić, czy rozkaz jest przeterminowany. Wszyscy nasi agenci je wysyłają.
+- Ustalono kolejność walidacji: format i urządzenie, pola, typ, zakres, wiek rozkazu, a stan urządzenia na końcu.
+  Powód: uwaga prowadzącego po fazie 2. Błędna komenda nie może dostać mylącego powodu.
+- `or/viewer/state` → `sim/truth/state`.
+  Powód: uwaga prowadzącego po fazie 2. Prawdziwy stan świata jest pod osobnym prefiksem, niedostępnym dla agentów.
+- `or/sim/control`: nowa komenda `noise` z polem `params`.
+  Powód: zakłócenia ze scenariusza S4 (szum, gubienie próbek, opóźnienie) muszą dać się włączyć na żywo.
+
 ## 2026-12-12
 - `or/actuators/<actuator_id>/set`: zmieniono zapis pola `tick` na `int | null`.
   Powód: zgodność z istniejącą implementacją i testami — krok decyzji agenta nie jest
