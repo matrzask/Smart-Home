@@ -6,10 +6,12 @@ przez JSON, więc agent nie może dostać niczego, czego nie dałoby się wysła
 """
 import json
 from collections import deque
+from functools import lru_cache
 
 from mas import messages as m
 
 
+@lru_cache(maxsize=None)  # te same tematy wracają co krok
 def topic_matches(pattern, topic):
     """Dopasowanie tematu z '+' (jeden poziom), jak w MQTT."""
     a, b = pattern.split("/"), topic.split("/")
