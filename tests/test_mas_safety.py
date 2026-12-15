@@ -179,3 +179,15 @@ def test_codes_match_simulator():
             actuators.check_types(kind, value)
             actuators.check_range(kind, value)
         assert check(action(f"{kind}_salon", value)) == (False, str(e.value))
+
+
+def test_safety_light_claim_allows_brighter_command():
+    """Nocne światło w korytarzu (bezpieczeństwo) to minimum jasności: komenda o jaśniejsze go nie łamie."""
+    from mas.safety import respects
+    claim = {"value": {"on": True, "brightness": 20}, "priority": "safety", "until_tick": 50}
+    assert respects(claim, {"on": True, "brightness": 80})
+    assert respects(claim, {"on": True})
+    assert not respects(claim, {"on": True, "brightness": 10})
+    assert not respects(claim, {"on": False})
+    command = {**claim, "priority": "command"}  # scena filmowa: przyciemnienie jest celem, nie minimum
+    assert not respects(command, {"on": True, "brightness": 80})

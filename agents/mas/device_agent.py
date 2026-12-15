@@ -12,7 +12,7 @@ from mas import messages as m
 from mas.base import Agent
 from mas.house import CONFIRM_SENSOR, DEVICE_AGENT, DEVICES, split_actuator
 from mas.policies import make_policy
-from mas.safety import SafetyValidator, compatible, turns_off
+from mas.safety import SafetyValidator, respects, turns_off
 
 COORDINATOR = "coordinator"
 LEVEL = {"light": "brightness", "audio": "volume"}  # pole, które pokazuje czujnik potwierdzenia
@@ -139,7 +139,7 @@ class DeviceAgent(Agent):
         """Koordynator nie działa: wykonujemy własną propozycję, o ile nie łamie zapamiętanej komendy."""
         claim = self.claims.get(action["actuator_id"])
         if claim and m.stronger(claim["priority"], action["priority"]) \
-                and not compatible(claim["value"], action["value"]):
+                and not respects(claim, action["value"]):
             return
         code = self.execute({**action, "reason": action["reason"] + " (bez koordynatora)"}, self.claims)
         if code:
@@ -192,7 +192,7 @@ class DeviceAgent(Agent):
         if msg["performative"] == "accept":
             # Koordynator zna wszystkie ustalenia i wie, które już odwołano, więc nasza pamięć go nie blokuje.
             action, claim = conv["action"], self.claims.get(conv["action"]["actuator_id"])
-            if claim and not compatible(claim["value"], action["value"]):
+            if claim and not respects(claim, action["value"]):
                 del self.claims[action["actuator_id"]]
             if self.execute(action, {}):
                 self._refuse(action)

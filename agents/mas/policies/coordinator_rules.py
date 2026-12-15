@@ -9,7 +9,7 @@ from pathlib import Path
 
 from mas import messages as m
 from mas.house import DEVICE_AGENT, DEVICES, ROOMS, split_actuator
-from mas.safety import compatible
+from mas.safety import respects
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -216,7 +216,7 @@ class CoordinatorRules:
         actions, rejections = [], []
         for actuator_id, p in best.items():
             claim = beliefs["claims"].get(actuator_id)
-            if claim and m.stronger(claim["priority"], p["priority"]) and not compatible(claim["value"], p["value"]):
+            if claim and m.stronger(claim["priority"], p["priority"]) and not respects(claim, p["value"]):
                 rejections.append({"actuator_id": actuator_id, "reason": why_rejected(claim, p["priority"])})
             else:
                 actions.append({"actuator_id": actuator_id, "value": p["value"], "reason": p["reason"]})

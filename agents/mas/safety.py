@@ -53,6 +53,16 @@ def compatible(a, b):
     return all(a[key] == b[key] for key in a.keys() & b.keys())
 
 
+def respects(claim, value):
+    """Czy wartość nie łamie ustalenia. Ustalenie bezpieczeństwa dla światła (np. nocne 20% w korytarzu)
+    to najmniejsza jasność: jaśniej wolno, więc domownik może poprosić o mocniejsze światło."""
+    rule = claim["value"]
+    if claim["priority"] == "safety" and isinstance(rule, dict) and rule.get("on") \
+            and isinstance(value, dict) and value.get("on") is not False and value.get("brightness") != 0:
+        return value.get("brightness", rule.get("brightness", 0)) >= rule.get("brightness", 0)
+    return compatible(rule, value)
+
+
 def turns_off(value):
     return _effect(value) == {"on": False}
 
@@ -180,7 +190,7 @@ class SafetyValidator:
     def _check_priority(action, ctx):
         claim = ctx["claims"].get(action["actuator_id"])
         if (claim and claim["until_tick"] >= ctx["now"] and m.stronger(claim["priority"], action["priority"])
-                and not compatible(claim["value"], action["value"])):
+                and not respects(claim, action["value"])):
             raise _Rejected(f"priority_conflict:{claim['priority']}")
 
     def _check_home(self, kind, action, room):

@@ -12,7 +12,7 @@ from mas.house import CONFIRM_SENSOR, DEVICES, ROOMS, split_actuator
 from mas.policies import make_policy
 from mas.policies.coordinator_rules import (common_scene, intent_rooms, load_file, settings_by_agent,
                                             valid_intent)
-from mas.safety import SafetyValidator, compatible
+from mas.safety import SafetyValidator, respects
 
 LEVEL = {"light": "brightness", "audio": "volume"}
 KIND_OF_SENSOR = {sensor: kind for kind, sensor in CONFIRM_SENSOR.items()}
@@ -221,7 +221,7 @@ class Coordinator(Agent):
         answers = []
         for p in batch:  # konflikty liczymy dla całej paczki, zanim przyjęte propozycje zmienią ustalenia
             actuator_id, claim, conflict = p["actuator_id"], self.claims.get(p["actuator_id"]), None
-            if claim and not compatible(claim["value"], p["value"]):
+            if claim and not respects(claim, p["value"]):
                 conflict = {k: claim[k] for k in ("priority", "source", "reason")}
             accepted = actuator_id in wins and wins[actuator_id] == p["value"]
             if accepted:
