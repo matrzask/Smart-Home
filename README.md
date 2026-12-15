@@ -185,7 +185,9 @@ python eval/run_faza3.py
 Uruchamia 6 scenariuszy × seedy 1–5 × 3 warianty na identycznych światach: `bez_agentow`, `agent_f2`
 (agent z fazy 2) i `mas` (wariant A). Agenci działają tu na szynie w pamięci zamiast brokera: ten sam kod
 i te same wiadomości, ale bez czekania, więc 90 przebiegów trwa ok. minuty i zawsze daje ten sam wynik.
-`--transport mqtt` uruchamia zamiast tego prawdziwe procesy przez broker. Wyniki, konfiguracja i lista seedów:
+`--transport mqtt` uruchamia zamiast tego prawdziwe procesy przez broker. Sprawdziliśmy to na 10 przebiegach
+(`wieczor_filmowy` i `s3_konflikt_priorytetow`, seedy 1–5, Mosquitto, 0,15 s na krok): wszystkie metryki wyszły
+identyczne jak na szynie w pamięci. Wyniki, konfiguracja i lista seedów:
 [`eval/results/faza3/`](eval/results/faza3/summary.md). Seria z koordynatorem zabitym w 120. kroku:
 `python eval/run_faza3.py --variants mas --kill coordinator@120 --out eval/results/faza3/padniecie_koordynatora`.
 
