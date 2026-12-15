@@ -1,0 +1,31 @@
+{
+  "scenarios": [
+    "s1_dzien_roboczy",
+    "s2_komendy_potoczne",
+    "s3_konflikt_priorytetow",
+    "s4_zaklocenia",
+    "wieczor_filmowy",
+    "awaria_czujnika"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "variants": [
+    "bez_agentow",
+    "agent_f2",
+    "mas"
+  ],
+  "baseline": "bez_agentow",
+  "kills": {},
+  "transport": "local",
+  "git": {
+    "commit": "da53274c733ef0bf1a7b4138a65a097cb740942e",
+    "branch": "faza-3-mas-klasyczny",
+    "dirty": false
+  },
+  "command": "python eval/run_faza3.py --out eval/results/faza3 --runs-dir C:/Users/Patryk/AppData/Local/Temp/claude/9d4fbfed474ac5ea/852ab28b-af33-48e0-adfe-d0a6ab0be88b/scratchpad/eval_runs --jobs 6"
+}

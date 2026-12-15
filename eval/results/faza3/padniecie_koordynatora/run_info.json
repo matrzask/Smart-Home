@@ -1,0 +1,31 @@
+{
+  "scenarios": [
+    "s1_dzien_roboczy",
+    "s2_komendy_potoczne",
+    "s3_konflikt_priorytetow",
+    "s4_zaklocenia",
+    "wieczor_filmowy",
+    "awaria_czujnika"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "variants": [
+    "mas"
+  ],
+  "baseline": "mas",
+  "kills": {
+    "coordinator": 120
+  },
+  "transport": "local",
+  "git": {
+    "commit": "da53274c733ef0bf1a7b4138a65a097cb740942e",
+    "branch": "faza-3-mas-klasyczny",
+    "dirty": false
+  },
+  "command": "python eval/run_faza3.py --variants mas --kill coordinator@120 --out eval/results/faza3/padniecie_koordynatora --runs-dir C:/Users/Patryk/AppData/Local/Temp/claude/9d4fbfed474ac5ea/852ab28b-af33-48e0-adfe-d0a6ab0be88b/scratchpad/eval_kill --jobs 6"
+}
