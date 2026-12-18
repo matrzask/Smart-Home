@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { storeDecision, type Decision } from "./agent-decisions";
 import {
   isSimulatorMessage,
   stateChanges,
@@ -23,6 +24,7 @@ export function useSimulator() {
   const previous = useRef<SimulatorMessage | null>(null);
   const [readings, setReadings] = useState<Readings>({});
   const [clock, setClock] = useState<Clock | null>(null);
+  const [decisions, setDecisions] = useState<Decision[]>([]);
 
   useEffect(() => {
     const stream = new EventSource("/api/state");
@@ -37,12 +39,14 @@ export function useSimulator() {
       lastClock = null;
       setClock(null);
       setReadings({});
+      setDecisions([]);
     });
     stream.addEventListener("clock", (event: MessageEvent<string>) => {
       const next: unknown = JSON.parse(event.data);
       if (!isClock(next)) return;
       if (lastClock && (next.tick < lastClock.tick || Date.parse(next.sim_time) < Date.parse(lastClock.sim_time))) {
         setReadings({});
+        setDecisions([]);
       }
       lastClock = next;
       setClock(next);
@@ -51,6 +55,10 @@ export function useSimulator() {
       const { id, sample } = JSON.parse(event.data);
       if (typeof id !== "string" || !/^[a-z][a-z0-9_]*$/.test(id) || !isSample(sample)) return;
       setReadings((current) => storeSample(current, id, sample));
+    });
+    stream.addEventListener("decision", (event: MessageEvent<string>) => {
+      const next: unknown = JSON.parse(event.data);
+      setDecisions((current) => storeDecision(current, next));
     });
     stream.addEventListener("broker", (event: MessageEvent<string>) => {
       setBroker(JSON.parse(event.data));
@@ -95,5 +103,5 @@ export function useSimulator() {
     };
   }, []);
 
-  return { broker, message, receivedAt, stale, warning, events, readings, clock };
+  return { broker, message, receivedAt, stale, warning, events, readings, clock, decisions };
 }

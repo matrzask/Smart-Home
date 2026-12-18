@@ -73,7 +73,9 @@ Nieaktualny odczyt nie jest potwierdzeniem awarii. Pauza nie zwiększa wieku pr�
 
 Dziennik zdarzeń pokazuje zaobserwowane zmiany stanu w bieżącej sesji przeglądarki
 (do 60 wpisów), a nie decyzje agentów ani przypuszczalne przyczyny zmian.
-Filtrowanie według pokoju działa lokalnie. Po 10 sekundach bez aktualizacji
+Zakładka **Decyzje agentów** pokazuje ostatnie 60 akcji odebranych na żywo z MQTT: urządzenie, wartość, uzasadnienie agenta i wynik walidacji symulatora. Wynik zmienia się z „Oczekuje” na „Przyjęta” lub „Odrzucona” po nadejściu potwierdzenia. Przyjęcie nie potwierdza fizycznego wykonania akcji. Historia nie jest odtwarzana po odświeżeniu i zeruje się przy starcie nowego przebiegu.
+
+Filtrowanie według pokoju działa lokalnie w obu zakładkach. Po 10 sekundach bez aktualizacji
 pojawia się ostrzeżenie, ale nie oznacza ono, że symulator został wstrzymany
 lub zatrzymany.
 

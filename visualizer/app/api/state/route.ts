@@ -67,6 +67,8 @@ export async function GET(request: Request) {
           "or/sensors/+": { qos: 0 },
           "or/clock": { qos: 0 },
           "or/control": { qos: 1 },
+          "or/actuators/+/set": { qos: 1 },
+          "or/actuators/+/ack": { qos: 1 },
         }, (error, granted) => {
           if (error || !granted?.length || granted.some((item) => item.qos === 128)) {
             status(false, "Nie udało się zasubskrybować stanu symulatora.");
@@ -81,7 +83,10 @@ export async function GET(request: Request) {
           if (receivedTopic === topic) send("state", data);
           else if (receivedTopic === "or/clock") send("clock", data);
           else if (receivedTopic === "or/control") send("run", data);
-          else if (receivedTopic.startsWith("or/sensors/")) {
+          else if (receivedTopic.startsWith("or/actuators/")) {
+            const [, , actuator, kind] = receivedTopic.split("/");
+            send("decision", { actuator, kind, data });
+          } else if (receivedTopic.startsWith("or/sensors/")) {
             send("sensor", { id: receivedTopic.slice("or/sensors/".length), sample: data });
           }
         } catch {

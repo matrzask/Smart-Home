@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { AgentDecisions } from "./components/agent-decisions";
 import { SensorRoomDetails, SensorRoomTile } from "./components/sensor-display";
 import { Icon, type IconName } from "./components/ui-icon";
 import { useSimulator } from "@/lib/use-simulator";
@@ -128,8 +129,9 @@ function RoomTile({
 }
 
 export default function Home() {
-  const { broker, message, receivedAt, stale, warning, events, readings, clock } =
+  const { broker, message, receivedAt, stale, warning, events, readings, clock, decisions } =
     useSimulator();
+  const [journalView, setJournalView] = useState<"events" | "decisions">("events");
   const [sensorMode, setSensorMode] = useState(false);
   const [selected, setSelected] = useState("salon");
   const [layer, setLayer] = useState("light");
@@ -574,12 +576,15 @@ export default function Home() {
                 <Icon name="list" size={19} />
                 Dziennik zdarzeń
               </h2>
-              <span className="small-badge">STAN DOMU</span>
+              <div className="segmented" role="group" aria-label="Widok dziennika">
+                <button type="button" aria-pressed={journalView === "events"} onClick={() => setJournalView("events")}>Zdarzenia</button>
+                <button type="button" aria-pressed={journalView === "decisions"} onClick={() => setJournalView("decisions")}>Decyzje agentów</button>
+              </div>
             </div>
             <div className="journal-controls">
-              <p>Zmiany zaobserwowane od otwarcia podglądu.</p>
+              <p>{journalView === "events" ? "Zmiany zaobserwowane od otwarcia podglądu." : "Akcje agentów odebrane na żywo z MQTT."}</p>
               <label className="sr-only" htmlFor="event-room">
-                Filtruj zdarzenia według pokoju
+                Filtruj wpisy według pokoju
               </label>
               <select
                 id="event-room"
@@ -594,6 +599,7 @@ export default function Home() {
                 ))}
               </select>
             </div>
+            <div hidden={journalView !== "events"}>
             <div className="event-list" aria-label="Ostatnie zmiany stanu">
               {visibleEvents.length ? (
                 visibleEvents.map((event) => (
@@ -657,10 +663,8 @@ export default function Home() {
               <span>{visibleEvents.length} zdarzeń · maks. 60</span>
               <span>Najnowsze na górze</span>
             </div>
-            <p className="journal-note">
-              Decyzje i uzasadnienia agentów pojawią się po podłączeniu ich
-              komunikatów.
-            </p>
+            </div>
+            {journalView === "decisions" && <AgentDecisions decisions={decisions} room={filter} />}
           </section>
         </div>
 
