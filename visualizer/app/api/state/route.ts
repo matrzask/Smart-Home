@@ -62,7 +62,12 @@ export async function GET(request: Request) {
       }
 
       client.on("connect", () => {
-        client?.subscribe(topic, { qos: 0 }, (error, granted) => {
+        client?.subscribe({
+          [topic]: { qos: 0 },
+          "or/sensors/+": { qos: 0 },
+          "or/clock": { qos: 0 },
+          "or/control": { qos: 1 },
+        }, (error, granted) => {
           if (error || !granted?.length || granted.some((item) => item.qos === 128)) {
             status(false, "Nie udało się zasubskrybować stanu symulatora.");
             return;
@@ -71,10 +76,14 @@ export async function GET(request: Request) {
         });
       });
       client.on("message", (receivedTopic, payload) => {
-        if (receivedTopic !== topic) return;
         try {
-          const state: unknown = JSON.parse(payload.toString());
-          send("state", state);
+          const data: unknown = JSON.parse(payload.toString());
+          if (receivedTopic === topic) send("state", data);
+          else if (receivedTopic === "or/clock") send("clock", data);
+          else if (receivedTopic === "or/control") send("run", data);
+          else if (receivedTopic.startsWith("or/sensors/")) {
+            send("sensor", { id: receivedTopic.slice("or/sensors/".length), sample: data });
+          }
         } catch {
           send("warning", { message: "Pominięto wiadomość z nieprawidłowym JSON." });
         }

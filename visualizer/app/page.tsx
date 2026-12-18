@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { SensorRoomDetails, SensorRoomTile } from "./components/sensor-display";
 import { Icon, type IconName } from "./components/ui-icon";
 import { useSimulator } from "@/lib/use-simulator";
 import { useMqttAction } from "@/lib/use-mqtt-action";
@@ -127,8 +128,9 @@ function RoomTile({
 }
 
 export default function Home() {
-  const { broker, message, receivedAt, stale, warning, events } =
+  const { broker, message, receivedAt, stale, warning, events, readings, clock } =
     useSimulator();
+  const [sensorMode, setSensorMode] = useState(false);
   const [selected, setSelected] = useState("salon");
   const [layer, setLayer] = useState("light");
   const [filter, setFilter] = useState("all");
@@ -401,25 +403,37 @@ export default function Home() {
                 Plan mieszkania{" "}
                 <span className="count-badge">{roomIds.length}</span>
               </h2>
-              <div className="segmented" aria-label="Warstwa planu">
-                <button
-                  onClick={() => setLayer("light")}
-                  aria-pressed={layer === "light"}
-                >
-                  <Icon name="bulb" size={15} />
-                  Światło
-                </button>
-                <button
-                  onClick={() => setLayer("temperature")}
-                  aria-pressed={layer === "temperature"}
-                >
-                  <Icon name="temperature" size={15} />
-                  Temperatura
-                </button>
+              <div className="map-controls">
+                <div className="segmented" role="group" aria-label="Warstwa planu">
+                  <button
+                    onClick={() => setLayer("light")}
+                    aria-pressed={layer === "light"}
+                  >
+                    <Icon name="bulb" size={15} />
+                    Światło
+                  </button>
+                  <button
+                    onClick={() => setLayer("temperature")}
+                    aria-pressed={layer === "temperature"}
+                  >
+                    <Icon name="temperature" size={15} />
+                    Temperatura
+                  </button>
+                </div>
+                <div className="segmented" role="group" aria-label="Źródło danych mapy">
+                  <button onClick={() => setSensorMode(false)} aria-pressed={!sensorMode}>Stan symulacji</button>
+                  <button onClick={() => setSensorMode(true)} aria-pressed={sensorMode}>Odczyty MQTT</button>
+                </div>
               </div>
             </div>
             <div className="floor-plan">
-              {roomIds.map((id) => (
+              {roomIds.map((id) => sensorMode ? (
+                <SensorRoomTile key={id} id={id} room={world?.rooms[id]} readings={readings}
+                  clock={clock} layer={layer} selected={selectedId === id}
+                  icon={roomIcons[id] ?? "home"}
+                  faulty={faults.some((fault) => fault.target.endsWith(`_${id}`))}
+                  onSelect={() => setSelected(id)} />
+              ) : (
                 <RoomTile
                   key={id}
                   id={id}
@@ -438,7 +452,7 @@ export default function Home() {
                 <>
                   <span>
                     <i className="legend-square lit" />
-                    Światło włączone
+                    {sensorMode ? "Odczyt jasności lampy > 0%" : "Światło włączone"}
                   </span>
                   <span>
                     <i className="legend-square" />
@@ -456,6 +470,7 @@ export default function Home() {
                 Wybierz pokój, aby zobaczyć szczegóły
               </span>
             </div>
+            {sensorMode ? <SensorRoomDetails id={selectedId} room={room} readings={readings} clock={clock} /> : (
             <div className="room-detail">
               <div className="detail-title">
                 <span>
@@ -546,6 +561,7 @@ export default function Home() {
                 </div>
               )}
             </div>
+            )}
           </section>
 
           <section

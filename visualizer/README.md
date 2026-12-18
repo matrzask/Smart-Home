@@ -2,7 +2,9 @@
 
 Wizualizator w Next.js pokazuje stan symulowanego domu na żywo. Serwer łączy się
 z brokerem MQTT i subskrybuje temat `or/viewer/state`. Przeglądarka otrzymuje
-aktualizacje przez Server-Sent Events (SSE) pod `/api/state` i udostępnia pełną
+aktualizacje przez Server-Sent Events (SSE) pod `/api/state`. Serwer subskrybuje
+też `or/sensors/+`, `or/clock` i `or/control` na potrzeby widoku odczytów.
+Wizualizator udostępnia pełną
 wiadomość w postaci sformatowanego JSON-u.
 
 ## Uruchomienie
@@ -60,6 +62,14 @@ Panel pokazuje na żywo temperaturę, obecność domowników, oświetlenie, role
 ogrzewanie, audio, pogodę, zużycie energii, koszt i aktywne awarie. Wybierz pokój,
 aby zobaczyć jego urządzenia, lub przełącz widok między warstwą oświetlenia
 a warstwą temperatury. Pełny JSON znajdziesz w rozwijanej sekcji diagnostycznej.
+
+Przełącznik **Stan symulacji / Odczyty MQTT** zmienia źródło danych tylko na
+mapie i w szczegółach pokoju. W trybie odczytów ikona PIR zastępuje licznik
+osób. Brak próbki nie oznacza wartości zero. Ikona zegara oznacza nieaktualny
+pomiar; po najechaniu, ustawieniu fokusu lub dotknięciu pokazuje czas pomiaru
+i wiek w krokach symulacji. Ostrzeżenie pojawia się po przekroczeniu 3 kroków,
+a dla drzwi i okien po przekroczeniu 12 kroków (domyślny odstęp to 10).
+Nieaktualny odczyt nie jest potwierdzeniem awarii. Pauza nie zwiększa wieku próbki.
 
 Dziennik zdarzeń pokazuje zaobserwowane zmiany stanu w bieżącej sesji przeglądarki
 (do 60 wpisów), a nie decyzje agentów ani przypuszczalne przyczyny zmian.

@@ -8,6 +8,8 @@ import {
   type SimulatorMessage,
 } from "./simulator";
 
+import { isClock, isSample, storeSample, type Clock, type Readings } from "./sensor-readings";
+
 export function useSimulator() {
   const [broker, setBroker] = useState({
     connected: false,
@@ -19,10 +21,37 @@ export function useSimulator() {
   const [warning, setWarning] = useState<string | null>(null);
   const [events, setEvents] = useState<ObservedEvent[]>([]);
   const previous = useRef<SimulatorMessage | null>(null);
+  const [readings, setReadings] = useState<Readings>({});
+  const [clock, setClock] = useState<Clock | null>(null);
 
   useEffect(() => {
     const stream = new EventSource("/api/state");
     let lastReceived = 0;
+    let lastClock: Clock | null = null;
+    let runId: string | undefined;
+    stream.addEventListener("run", (event: MessageEvent<string>) => {
+      const run = JSON.parse(event.data);
+      if (run?.event !== "start" || typeof run.run_id !== "string") return;
+      if (runId === run.run_id && lastClock === null) return;
+      runId = run.run_id;
+      lastClock = null;
+      setClock(null);
+      setReadings({});
+    });
+    stream.addEventListener("clock", (event: MessageEvent<string>) => {
+      const next: unknown = JSON.parse(event.data);
+      if (!isClock(next)) return;
+      if (lastClock && (next.tick < lastClock.tick || Date.parse(next.sim_time) < Date.parse(lastClock.sim_time))) {
+        setReadings({});
+      }
+      lastClock = next;
+      setClock(next);
+    });
+    stream.addEventListener("sensor", (event: MessageEvent<string>) => {
+      const { id, sample } = JSON.parse(event.data);
+      if (typeof id !== "string" || !/^[a-z][a-z0-9_]*$/.test(id) || !isSample(sample)) return;
+      setReadings((current) => storeSample(current, id, sample));
+    });
     stream.addEventListener("broker", (event: MessageEvent<string>) => {
       setBroker(JSON.parse(event.data));
     });
@@ -66,5 +95,5 @@ export function useSimulator() {
     };
   }, []);
 
-  return { broker, message, receivedAt, stale, warning, events };
+  return { broker, message, receivedAt, stale, warning, events, readings, clock };
 }
