@@ -1,79 +1,95 @@
-﻿# Smart Home visualizer
+﻿# Wizualizator Smart Home
 
-Minimal live viewer built with Next.js. The server connects to MQTT and subscribes
-to `or/viewer/state`; the browser receives updates through Server-Sent Events at
-`/api/state` and displays the full message as formatted JSON.
+Wizualizator w Next.js pokazuje stan symulowanego domu na żywo. Serwer łączy się
+z brokerem MQTT i subskrybuje temat `or/viewer/state`. Przeglądarka otrzymuje
+aktualizacje przez Server-Sent Events (SSE) pod `/api/state` i udostępnia pełną
+wiadomość w postaci sformatowanego JSON-u.
 
-## Run
+## Uruchomienie
 
-From this directory:
+W katalogu wizualizatora uruchom:
 
 ```sh
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The MQTT broker defaults to `mqtt://127.0.0.1:1883`.
-To change it, set `MQTT_URL` in an ignored `.env.local` file in this directory:
+Otwórz http://localhost:3000. Domyślny adres brokera MQTT to
+`mqtt://127.0.0.1:1883`. Aby go zmienić, ustaw `MQTT_URL` w pliku `.env.local`
+w tym katalogu. Git ignoruje ten plik:
 
 ```dotenv
 MQTT_URL=mqtt://127.0.0.1:1883
 ```
 
-Restart the Next.js server after changing the environment variable. The browser
-does not connect to MQTT directly, so no broker WebSocket listener is required.
-Each open viewer establishes one MQTT subscription; closing it disconnects that
-client. Broker and browser connections automatically retry after disconnection.
+Po zmianie zmiennej środowiskowej uruchom ponownie serwer Next.js. Przeglądarka
+nie łączy się bezpośrednio z MQTT, więc broker nie musi nasłuchiwać po WebSocket.
+Każda otwarta strona wizualizatora ma własną subskrypcję MQTT. Zamknięcie strony
+rozłącza odpowiadającego jej klienta MQTT. Po zerwaniu połączenia z brokerem lub
+przeglądarką połączenie jest automatycznie wznawiane.
 
-Run the simulator from the repository root in another terminal, with the broker
-already running:
+Gdy broker już działa, uruchom symulator w drugim terminalu z głównego katalogu
+repozytorium:
 
-```sh
-.venv/Scripts/python.exe simulator/sim.py --seed 1 --run-id viewer-demo
+```powershell
+.\.venv\Scripts\python.exe .\simulator\sim.py --seed 1 --run-id viewer-demo
 ```
 
-On Linux/macOS, use `.venv/bin/python` instead. Do not pass `--offline`, which
-disables MQTT publication. The simulator's `publish_viewer_state` setting must be
-`true` (the default).
+W systemach Linux i macOS użyj polecenia `.venv/bin/python simulator/sim.py --seed 1 --run-id viewer-demo`.
+Nie używaj opcji `--offline`, ponieważ wyłącza publikowanie wiadomości MQTT.
+Ustawienie `publish_viewer_state` w konfiguracji symulatora musi mieć wartość
+`true` (domyślną).
 
-The page distinguishes broker connectivity from receiving simulation state. A
-connected broker may have no running simulator. State messages are not retained
-by the simulator, so a newly opened page waits for the next published tick. The
-latest received JSON and its receipt time remain visible when simulation stops;
-the page does not infer a running or paused status from broker connectivity.
+Strona rozróżnia połączenie z brokerem od odbierania stanu symulacji: broker może
+działać, nawet gdy symulator jest wyłączony. Wiadomości ze stanem nie są
+zachowywane przez brokera, dlatego nowo otwarta strona czeka na kolejny
+opublikowany krok. Gdy symulacja przestanie nadawać, ostatni odebrany JSON i czas
+jego odbioru pozostają widoczne. Samo połączenie z brokerem nie pozwala ustalić,
+czy symulator działa, czy jest wstrzymany.
 
-## Checks
+## Sprawdzanie kodu
 
 ```sh
 npm run lint
 npm run build
 ```
 
-## Dashboard
+## Panel wizualizatora
 
-The Polish dashboard renders live temperatures, occupants, lighting, blinds,
-heating, audio, weather, energy, cost, and active faults from the received state.
-Select a room to inspect its devices, or switch between light and temperature
-layers. The JSON payload is still available in an expandable diagnostic section.
+Panel pokazuje na żywo temperaturę, obecność domowników, oświetlenie, rolety,
+ogrzewanie, audio, pogodę, zużycie energii, koszt i aktywne awarie. Wybierz pokój,
+aby zobaczyć jego urządzenia, lub przełącz widok między warstwą oświetlenia
+a warstwą temperatury. Pełny JSON znajdziesz w rozwijanej sekcji diagnostycznej.
 
-The event journal shows observed state changes during the current browser session
-(up to 60 entries), not agent decisions or inferred reasons. Room filtering works
-locally. A warning appears after 10 seconds without fresh state; this does not
-claim the simulator is paused or stopped.
+Dziennik zdarzeń pokazuje zaobserwowane zmiany stanu w bieżącej sesji przeglądarki
+(do 60 wpisów), a nie decyzje agentów ani przypuszczalne przyczyny zmian.
+Filtrowanie według pokoju działa lokalnie. Po 10 sekundach bez aktualizacji
+pojawia się ostrzeżenie, ale nie oznacza ono, że symulator został wstrzymany
+lub zatrzymany.
 
-Pause and resume send commands through `POST /api/control` to `or/sim/control`.
-The speed selector accepts 0.1–20× and initially selects 1× without sending a
-command; changing the selection sends the new speed. The simulator does not report
-its current speed or paused state. Separate
-pause and resume buttons allow recovery after reloading a paused simulation.
-Reset is omitted because the simulator has no MQTT reset command.
+Przyciski wstrzymania i wznowienia wysyłają polecenia przez `POST /api/control`
+na temat MQTT `or/sim/control`. Panel **Symuluj awarię**, umieszczony pod
+formularzem polecenia dla agentów, korzysta z tego samego endpointu. Wybierz
+pokój, typ awarii, pasujące urządzenie i czas trwania w minutach symulacji
+(jedna minuta to jeden krok). Potwierdzenie wysłania oznacza tylko, że broker
+odebrał polecenie. Żeby sprawdzić, czy awaria zaczęła działać, zajrzyj do sekcji
+aktywnych awarii.
 
-The command form sends `POST /api/command` to `or/user/command`, with the displayed
-tick and `source: "live"`. The server validates rooms, nonempty text (up to 2000
-characters), and tick values. Agent processes must be running to execute commands.
+Przełącznik tempa obsługuje wartości od 0,1× do 20×. Początkowo pokazuje 1× bez
+wysyłania polecenia; dopiero zmiana wyboru wysyła nowe tempo. Symulator nie
+raportuje bieżącego tempa ani stanu wstrzymania. Osobne przyciski wstrzymania
+i wznowienia pozwalają wznowić symulację nawet po odświeżeniu strony. Panel nie
+ma przycisku resetowania, ponieważ symulator nie obsługuje takiej komendy MQTT.
 
-Both endpoints wait for the broker's QoS 1 acknowledgment and return errors for
-invalid requests or unavailable brokers. Success means broker delivery, not
-simulator execution. Messages are not retained, and failed requests are not
-automatically retried. Room selection and display layers remain local. The feed
-does not identify the active MAS variant.
+Formularz polecenia dla agentów wysyła żądanie `POST /api/command`. Serwer
+publikuje wiadomość na `or/user/command` z numerem wyświetlanego kroku i polem
+`source: "live"`. Sprawdza poprawność pokoju, numeru kroku i treści polecenia
+(tekst nie może być pusty ani przekraczać 2000 znaków). Aby wykonać polecenie,
+agenci muszą być uruchomieni.
+
+Oba endpointy czekają na potwierdzenie QoS 1 od brokera i zwracają błąd, gdy
+żądanie jest niepoprawne lub broker jest niedostępny. Sukces oznacza dostarczenie
+do brokera, a nie wykonanie polecenia przez symulator lub agentów. Broker nie
+zachowuje tych wiadomości, a nieudane żądania nie są automatycznie ponawiane.
+Wybór pokoju i warstwy widoku pozostaje lokalny. Strumień stanu nie wskazuje,
+który wariant MAS jest aktywny.

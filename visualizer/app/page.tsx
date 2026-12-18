@@ -6,6 +6,9 @@ import { useSimulator } from "@/lib/use-simulator";
 import { useMqttAction } from "@/lib/use-mqtt-action";
 import {
   faultNames,
+  faultTypes,
+  roomFaultTargets,
+  type FaultType,
   number,
   residentNames,
   roomName,
@@ -132,7 +135,13 @@ export default function Home() {
   const [commandRoom, setCommandRoom] = useState("salon");
   const [command, setCommand] = useState("");
   const [speed, setSpeed] = useState("1");
-  const { send, pending, feedback } = useMqttAction();
+  const [faultRoom, setFaultRoom] = useState("salon");
+  const [faultType, setFaultType] = useState<FaultType>("sensor_freeze");
+  const [faultTarget, setFaultTarget] = useState("");
+  const [faultMinutes, setFaultMinutes] = useState("20");
+  const { send, pending: actionPending, feedback } = useMqttAction();
+  const { send: sendFault, pending: faultPending, feedback: faultFeedback } = useMqttAction();
+  const pending = actionPending || faultPending;
   const controlsDisabled = !broker.connected || pending;
 
   async function changeSpeed(value: string) {
@@ -161,6 +170,14 @@ export default function Home() {
   }
   const world = message?.state;
   const roomIds = world ? Object.keys(world.rooms) : Object.keys(roomNames);
+  const faultRoomId = roomIds.includes(faultRoom) ? faultRoom : roomIds[0];
+  const faultRoomState = world?.rooms[faultRoomId];
+  const faultTargets = faultRoomState ? roomFaultTargets(faultRoomId, faultRoomState, faultType) : [];
+  const target = faultTargets.some(({ id }) => id === faultTarget) ? faultTarget : "";
+  const durationTicks = Number(faultMinutes);
+  const canSendFault = !controlsDisabled && !!target &&
+    Number.isSafeInteger(durationTicks) && durationTicks > 0;
+
   const selectedId = roomIds.includes(selected) ? selected : roomIds[0];
   const room = world?.rooms[selectedId];
   const people = world ? Object.values(world.residents) : [];
@@ -725,6 +742,67 @@ export default function Home() {
               <Icon name="arrow" size={17} />
             </button>
           </form>
+        </section>
+
+        <section className="panel command-panel fault-panel" aria-labelledby="fault-heading">
+          <h2 id="fault-heading">Symuluj awarię</h2>
+          <form
+            className="command-form fault-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!canSendFault) return;
+              void sendFault(
+                "control",
+                { cmd: "fault", fault: faultType, target, duration_ticks: durationTicks },
+                "Polecenie awarii przekazane do brokera. Sprawdź sekcję aktywnych awarii.",
+              );
+            }}
+          >
+            <label>
+              Pokój
+              <select value={faultRoomId} disabled={pending} onChange={(event) => {
+                setFaultRoom(event.target.value);
+                setFaultTarget("");
+              }}>
+                {roomIds.map((id) => <option key={id} value={id}>{roomName(id)}</option>)}
+              </select>
+            </label>
+            <label>
+              Typ awarii
+              <select value={faultType} disabled={pending} onChange={(event) => {
+                const type = faultTypes.find((item) => item === event.target.value);
+                if (!type) return;
+                setFaultType(type);
+                setFaultTarget("");
+              }}>
+                {faultTypes.map((type) => <option key={type} value={type}>{faultNames[type]}</option>)}
+              </select>
+            </label>
+            <label>
+              Urządzenie
+              <select value={target} disabled={pending || !faultTargets.length} required
+                onChange={(event) => setFaultTarget(event.target.value)}>
+                <option value="" disabled>{faultRoomState ? "Wybierz urządzenie" : "Oczekiwanie na dane"}</option>
+                {faultTargets.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label className="fault-duration">
+              Czas [min sym.]
+              <input type="number" min={1} step={1} required value={faultMinutes} disabled={pending}
+                onChange={(event) => setFaultMinutes(event.target.value)} />
+            </label>
+            <button className="send-button" disabled={!canSendFault}>
+              Włącz awarię
+              <Icon name="alert" size={17} />
+            </button>
+          </form>
+          {faultFeedback && (
+            <p className={`controls-feedback ${faultFeedback.error ? "is-error" : ""}`}
+              role={faultFeedback.error ? "alert" : "status"}>
+              <Icon name={faultFeedback.error ? "alert" : "check"} size={15} />
+              {faultFeedback.message}
+            </p>
+          )}
         </section>
 
         <details className="raw-data">

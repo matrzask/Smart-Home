@@ -56,11 +56,37 @@ export const residentNames: Record<string, string> = {
   rodzic_2: "Rodzic 2",
   dziecko: "Dziecko",
 };
+export const faultTypes = ["sensor_freeze", "sensor_offline", "actuator_stuck"] as const;
+export type FaultType = (typeof faultTypes)[number];
 export const faultNames: Record<string, string> = {
   sensor_freeze: "Zamrożony odczyt",
   sensor_offline: "Czujnik offline",
   actuator_stuck: "Zablokowany aktuator",
 };
+
+export function roomFaultTargets(roomId: string, room: Room, fault: FaultType) {
+  const devices: [string, string, boolean?][] = fault === "actuator_stuck"
+    ? [
+        ["light", "Lampa"],
+        ["blinds", "Rolety", room.blinds_pos != null],
+        ["thermostat", "Termostat", room.setpoint_c != null],
+        ["audio", "Głośnik", room.audio != null],
+      ]
+    : [
+        ["temp", "Temperatura"],
+        ["motion", "Ruch"],
+        ["lux", "Natężenie światła"],
+        ["door", "Drzwi"],
+        ["light_level", "Poziom lampy"],
+        ["window", "Okno", room.window_open != null],
+        ["blinds", "Pozycja rolet", room.blinds_pos != null],
+        ["setpoint", "Nastawa termostatu", room.setpoint_c != null],
+        ["audio_volume", "Głośność", room.audio != null],
+      ];
+  return devices
+    .filter(([, , available = true]) => available)
+    .map(([kind, label]) => ({ id: `${kind}_${roomId}`, label }));
+}
 export const roomName = (id: string) =>
   roomNames[id] ?? id.replaceAll("_", " ");
 export const number = (value: number | null | undefined, digits = 1) =>
