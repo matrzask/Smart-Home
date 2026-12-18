@@ -92,9 +92,11 @@ obecność domowników, pogodę, energię, koszt i awarie. Wybór pokoju, warstw
 oraz filtrowanie dziennika działają lokalnie. Pauza, wznowienie, tempo i wysyłanie poleceń
 działają przez MQTT.
 Potwierdzenie wysłania oznacza odbiór przez broker, nie wykonanie przez symulator lub agentów.
-Zakładka „Decyzje agentów” pokazuje rozkazy z uzasadnieniem i wynikiem walidacji (przyjęty albo odrzucony
-z powodem), rozmowy agentów zwinięte po `conversation_id` i pasek 12 agentów z informacją, kto działa.
-Panel „Zakłócenia na żywo” włącza trudne warunki i awarie. Zakładka „Stan domu” to zmiany prawdziwego stanu.
+Dziennik ma trzy zakładki: „Zdarzenia” (zmiany prawdziwego stanu z `sim/truth/state`), „Decyzje agentów”
+(rozkazy z uzasadnieniem i wynikiem walidacji: przyjęty albo odrzucony z powodem) i „Rozmowy agentów”
+(wiadomości zwinięte po `conversation_id`, z konfliktem przy odrzuconej propozycji). Pasek „Agenci” pokazuje
+12 agentów i to, kto działa. Panel „Symuluj awarię” włącza awarie urządzeń oraz trudne albo normalne warunki
+(szum czujników).
 
 Połączenie z MQTT obsługuje serwer Next.js; domyślny broker to `mqtt://127.0.0.1:1883`.
 Konfiguracja i szczegóły: [visualizer/README.md](visualizer/README.md).
@@ -311,7 +313,7 @@ Rozwiązania porównane w fazie 1 (`docs/OR-faza1.pptx`, slajd 02 „Istniejące
 
 | Osoba | Za co odpowiadała | Najważniejsze pliki i pull requesty |
 |---|---|---|
-| Patryk Skowron | wariant A: architektura, agenci MAS, protokół i koordynacja, walidator, punkt wymiany na fazę 4; poprawki symulatora po fazie 2, scenariusze S1–S4, ewaluacja fazy 3 i decyzje w wizualizatorze (na gałęzi `faza-3-mas-klasyczny`) | `agents/mas/`, `agents/run_mas.py`, `config/agents.json`, `config/scenes.json`, `config/commands.json`, `docs/mas.md`, `contracts/api.md`, `CHANGELOG.md`, `simulator/`, `scenarios/s1–s4`, `eval/run_faza3.py`, `visualizer/` |
+| Patryk Skowron | wariant A: architektura, agenci MAS, protokół i koordynacja, walidator, punkt wymiany na fazę 4; poprawki symulatora po fazie 2, scenariusze S1–S4, ewaluacja fazy 3; w wizualizatorze Macieja dołożone rozmowy agentów, pasek „kto działa” i przyciski szumu (na gałęzi `faza-3-mas-klasyczny`) | `agents/mas/`, `agents/run_mas.py`, `config/agents.json`, `config/scenes.json`, `config/commands.json`, `docs/mas.md`, `contracts/api.md`, `CHANGELOG.md`, `simulator/`, `scenarios/s1–s4`, `eval/run_faza3.py`, `visualizer/lib/agent-messages.ts`, `visualizer/app/components/agent-conversations.tsx`, `agents-strip.tsx` |
 | Jakub Sikora | do uzupełnienia | |
 | Adam Tokarz | do uzupełnienia | |
 | Maciej Trzaskacz | wizualizator: wywoływanie awarii z panelu, przełączanie między stanem symulacji a odczytami czujników oraz dziennik decyzji agentów z uzasadnieniami i wynikiem walidacji | `visualizer/`: `app/page.tsx`, `app/components/agent-decisions.tsx`, `app/components/sensor-display.tsx`, `lib/agent-decisions.ts`, `lib/sensor-readings.ts` (commity `014867e`, `905df37`, `9a30ae7`) |
