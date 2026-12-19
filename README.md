@@ -127,10 +127,10 @@ termostatu). Agent zna świat tylko z MQTT. Czyta `temp_<pokój>`, `motion_<pok�
 wysyła nastawę na `or/actuators/thermostat_<pokój>/set` i sprawdza odpowiedź na `.../ack`.
 Pole `reason` w każdej akcji podaje regułę i odczyty, które o niej zdecydowały.
 
-| Reguła | Warunek | Akcja |
-|---|---|---|
-| R1 komfort | ruch w ostatnich 30 min i temperatura < 21 °C | nastawa 22 °C, jeśli jest niższa |
-| R2 oszczędność | brak ruchu od 30 min | nastawa 18 °C, jeśli jest wyższa |
+| Reguła         | Warunek                                       | Akcja                            |
+| -------------- | --------------------------------------------- | -------------------------------- |
+| R1 komfort     | ruch w ostatnich 30 min i temperatura < 21 °C | nastawa 22 °C, jeśli jest niższa |
+| R2 oszczędność | brak ruchu od 30 min                          | nastawa 18 °C, jeśli jest wyższa |
 
 Progi są w `config/agents.json` (sekcja `rule_agent`). Komfort to 22 °C, bo termostat trzyma pokój
 ok. 0,2–0,3 °C poniżej nastawy, a wieczorne preferencje mieszkańców to 22–23 °C. Agent nie uznaje pokoju
@@ -171,15 +171,15 @@ Powtórzcie dla kilku seedów (np. 1–5).
 `eval/summarize.py` liczy metryki z fazy 1 (slajd 07) z logu `runs/<id>/events.jsonl`. Liczy je
 z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci.
 
-| Metryka | Jak liczona |
-|---|---|
-| `command_accuracy_pct` | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3) |
-| `reaction_ticks`, `reaction_s` | kroki (i sekundy) od komendy do pierwszej przyjętej akcji z poprawną wartością |
-| `cost_pln`, `energy_kwh`, `cost_pln_day` | koszt i energia z `run_end`, koszt przeliczony na dobę |
-| `discomfort_min`, `discomfort_pct` | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C |
-| `unwanted_actions` | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
-| `actions`, `rejected_pct`, `ineffective_actions` | liczba akcji, odsetek odrzuconych przez symulator, przyjęte bez skutku (awaria aktuatora) |
-| `latency_ticks_mean`, `faults` | średnie opóźnienie akcji, liczba awarii |
+| Metryka                                          | Jak liczona                                                                                                                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `command_accuracy_pct`                           | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3)         |
+| `reaction_ticks`, `reaction_s`                   | kroki (i sekundy) od komendy do pierwszej przyjętej akcji z poprawną wartością                                                                                                        |
+| `cost_pln`, `energy_kwh`, `cost_pln_day`         | koszt i energia z `run_end`, koszt przeliczony na dobę                                                                                                                                |
+| `discomfort_min`, `discomfort_pct`               | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C                                                                     |
+| `unwanted_actions`                               | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
+| `actions`, `rejected_pct`, `ineffective_actions` | liczba akcji, odsetek odrzuconych przez symulator, przyjęte bez skutku (awaria aktuatora)                                                                                             |
+| `latency_ticks_mean`, `faults`                   | średnie opóźnienie akcji, liczba awarii                                                                                                                                               |
 
 Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, kiedy w logu będą wiadomości agent–agent i wywołania LLM.
 
@@ -205,12 +205,12 @@ for s in 1 2 3; do python simulator/sim.py --offline --seed $s --run-id bez_agen
 python eval/summarize.py "runs/bez_agentow_s*" --out eval/results/faza2/bez_agentow --save-logs
 ```
 
-| Metryka | Średnia ± odch. std. (n = 3) |
-|---|---|
-| koszt [PLN / 6 h] | 28,51 ± 0,71 |
-| energia [kWh] | 27,79 ± 0,72 |
-| dyskomfort [min-osoby] | 758 ± 175 (72 ± 16% czasu w domu) |
-| trafność komend | 0% (nikt nie wykonuje komendy o 20:00) |
+| Metryka                | Średnia ± odch. std. (n = 3)           |
+| ---------------------- | -------------------------------------- |
+| koszt [PLN / 6 h]      | 28,51 ± 0,71                           |
+| energia [kWh]          | 27,79 ± 0,72                           |
+| dyskomfort [min-osoby] | 758 ± 175 (72 ± 16% czasu w domu)      |
+| trafność komend        | 0% (nikt nie wykonuje komendy o 20:00) |
 
 To punkt odniesienia dla agentów: wszystkie pokoje grzeją do 21 °C, także puste, a wieczorne preferencje
 mieszkańców to 22–23 °C, stąd duży dyskomfort. Wyniki są w `eval/results/faza2/bez_agentow/`.
@@ -221,14 +221,14 @@ Przebiegi z agentem regułowym (te same seedy i scenariusz, agenci z `--keep-run
 python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*" --out eval/results/faza2/agent --save-logs
 ```
 
-| Metryka | Bez agentów | Agent regułowy | Zmiana (parami, ten sam seed) |
-|---|---|---|---|
-| koszt [PLN / 6 h] | 28,51 ± 0,71 | 24,74 ± 1,12 | −13,2% (−15,8 / −12,2 / −11,6) |
-| energia [kWh] | 27,79 ± 0,72 | 24,40 ± 0,93 | −12% |
-| dyskomfort [min-osoby] | 758 ± 175 (72%) | 533 ± 25 (51%) | −225 (−450 / −100 / −125) |
-| niepożądane akcje | 0 | 2,3 ± 0,6 | |
-| akcje (odrzucone) | 0 | 24 ± 2 (0%) | |
-| trafność komend | 0% | 0% | |
+| Metryka                | Bez agentów     | Agent regułowy | Zmiana (parami, ten sam seed)  |
+| ---------------------- | --------------- | -------------- | ------------------------------ |
+| koszt [PLN / 6 h]      | 28,51 ± 0,71    | 24,74 ± 1,12   | −13,2% (−15,8 / −12,2 / −11,6) |
+| energia [kWh]          | 27,79 ± 0,72    | 24,40 ± 0,93   | −12%                           |
+| dyskomfort [min-osoby] | 758 ± 175 (72%) | 533 ± 25 (51%) | −225 (−450 / −100 / −125)      |
+| niepożądane akcje      | 0               | 2,3 ± 0,6      |                                |
+| akcje (odrzucone)      | 0               | 24 ± 2 (0%)    |                                |
+| trafność komend        | 0%              | 0%             |                                |
 
 Agent jest jednocześnie tańszy i wygodniejszy od odniesienia: grzeje do 22 °C pokoje, w których ktoś jest,
 i obniża nastawę w pustych. Wszystkie niepożądane akcje (7 w 3 przebiegach) pochodzą z reguły R2: nastawa
@@ -240,8 +240,8 @@ Wyniki są w `eval/results/faza2/agent/`.
 
 Rozwiązania porównane w fazie 1 (`docs/OR-faza1.pptx`, slajd 02 „Istniejące rozwiązania”):
 
-- D. Rivkin, F. Hogan, A. Feriani, A. Konar, A. Sigal, X. Liu, G. Dudek, *SAGE: Smart home Agent with
-  Grounded Execution*, arXiv:2311.00772, 2023. https://arxiv.org/abs/2311.00772
+- D. Rivkin, F. Hogan, A. Feriani, A. Konar, A. Sigal, X. Liu, G. Dudek, _SAGE: Smart home Agent with
+  Grounded Execution_, arXiv:2311.00772, 2023. https://arxiv.org/abs/2311.00772
 - Home Assistant: platforma automatyki domowej z regułami „if-this-then-that”. https://www.home-assistant.io/
 - Google Home: https://home.google.com/ , Amazon Alexa: https://developer.amazon.com/alexa
 
@@ -286,3 +286,9 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
     opartego na stanie symulatora oraz sprawdzeniu kompilacji, logiki zdarzeń i widoków responsywnych.
 - **MAS + LLM (Serhii Zeliuk):**
   - **Codex (GPT 6.2 Astra):** przeanalizowanie systemu i ustalenie reguł integracji LLM z resztą systemu.
+
+## Wkład indywidualny
+
+- **Wizualizator (Maciej Trzaskacz):**
+  - **Faza 2:** wizualizator Next.js z podglądem stanu domu przez MQTT, sterowanie symulacją (pauza, wznowienie, tempo) i wysyłanie poleceń do agentów.
+  - **Faza 3:** wywoływanie awarii z panelu, przełączanie między stanem symulacji a odczytami czujników oraz dziennik decyzji agentów z uzasadnieniami i wynikiem walidacji.
