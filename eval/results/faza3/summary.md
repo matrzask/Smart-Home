@@ -1,6 +1,6 @@
 # Ewaluacja fazy 3
 
-Warianty: bez_agentow, agent_f2, mas. Seedy: 1, 2, 3, 4, 5. Wersja: 20a54ac40a13f8036b556983f65fec8d0359154c.
+Warianty: bez_agentow, agent_f2, mas. Seedy: 1, 2, 3, 4, 5. Wersja: b9faccd09fd63e0c320e94f6a98e540490e007e4.
 
 W komórkach: średnia ± odchylenie standardowe (min–max) po seedach. Δ to różnica względem wariantu bez_agentow liczona parami na tych samych seedach. Nr to numer metryki z README.md (sekcja Metryki); brakujący numer to wiersz pominięty, bo w scenariuszu nie ma dla niego danych albo wszystkie warianty mają same zera.
 
@@ -24,7 +24,7 @@ W komórkach: średnia ± odchylenie standardowe (min–max) po seedach. Δ to r
 | 16 | odrzucone akcje | 0.00 ± 0.00 (0.00–0.00) | 0.00 ± 0.00 (0.00–0.00) | 0.00 ± 0.00 (0.00–0.00) | +0.00 ± 0.00 | +0.00 ± 0.00 |
 | 17 | odrzucone akcje [%] | – | 0.00 ± 0.00 (0.00–0.00) | 0.00 ± 0.00 (0.00–0.00) | – | – |
 | 19 | opóźnienie akcji [kroki] | – | 1.00 ± 0.00 (1.00–1.00) | 1.00 ± 0.00 (1.00–1.00) | – | – |
-| 21 | wiadomości agent-agent | 0.00 ± 0.00 (0.00–0.00) | 0.00 ± 0.00 (0.00–0.00) | 2319.20 ± 37.82 (2256.00–2353.00) | +0.00 ± 0.00 | +2319.20 ± 37.82 |
+| 21 | wiadomości agent-agent | 0.00 ± 0.00 (0.00–0.00) | 0.00 ± 0.00 (0.00–0.00) | 2318.60 ± 37.37 (2256.00–2353.00) | +0.00 ± 0.00 | +2318.60 ± 37.37 |
 | 22 | konflikty priorytetów | 0.00 ± 0.00 (0.00–0.00) | 0.00 ± 0.00 (0.00–0.00) | 28.20 ± 5.76 (19.00–35.00) | +0.00 ± 0.00 | +28.20 ± 5.76 |
 | 23 | konflikty rozstrzygnięte zgodnie z priorytetem [%] | – | – | 100.00 ± 0.00 (100.00–100.00) | – | – |
 

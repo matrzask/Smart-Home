@@ -23,7 +23,7 @@
   },
   "transport": "local",
   "git": {
-    "commit": "30b28253aa32446936f4b82d0ae9011dfbb8d236",
+    "commit": "b9faccd09fd63e0c320e94f6a98e540490e007e4",
     "branch": "faza-3-mas-klasyczny",
     "dirty": false
   },

@@ -1,6 +1,6 @@
 # Ewaluacja fazy 3
 
-Warianty: mas. Seedy: 1, 2, 3, 4, 5. Wersja: 30b28253aa32446936f4b82d0ae9011dfbb8d236.
+Warianty: mas. Seedy: 1, 2, 3, 4, 5. Wersja: b9faccd09fd63e0c320e94f6a98e540490e007e4.
 
 W komórkach: średnia ± odchylenie standardowe (min–max) po seedach. Nr to numer metryki z README.md (sekcja Metryki); brakujący numer to wiersz pominięty, bo w scenariuszu nie ma dla niego danych albo wszystkie warianty mają same zera.
 
@@ -25,7 +25,7 @@ Zatrzymane procesy: coordinator w kroku 120 (tylko w wariancie, który ma tego a
 | 16 | odrzucone akcje | 0.00 ± 0.00 (0.00–0.00) |
 | 17 | odrzucone akcje [%] | 0.00 ± 0.00 (0.00–0.00) |
 | 19 | opóźnienie akcji [kroki] | 1.00 ± 0.00 (1.00–1.00) |
-| 21 | wiadomości agent-agent | 2041.80 ± 15.32 (2025.00–2060.00) |
+| 21 | wiadomości agent-agent | 2041.60 ± 15.09 (2025.00–2060.00) |
 | 22 | konflikty priorytetów | 3.20 ± 0.84 (2.00–4.00) |
 | 23 | konflikty rozstrzygnięte zgodnie z priorytetem [%] | 100.00 ± 0.00 (100.00–100.00) |
 | 24 | padnięcia agentów | 1.00 ± 0.00 (1.00–1.00) |
@@ -157,7 +157,7 @@ Komendy: w ilu przebiegach wykonana (w nawiasie: w ilu oczekiwany stan panował 
 | 18 | akcje bez skutku (zablokowane urządzenie) | 10.40 ± 1.14 (9.00–12.00) |
 | 19 | opóźnienie akcji [kroki] | 1.00 ± 0.00 (1.00–1.00) |
 | 20 | awarie | 5.00 ± 0.00 (5.00–5.00) |
-| 21 | wiadomości agent-agent | 2496.80 ± 15.27 (2478.00–2518.00) |
+| 21 | wiadomości agent-agent | 2497.00 ± 14.90 (2478.00–2518.00) |
 | 22 | konflikty priorytetów | 1.60 ± 0.89 (0.00–2.00) |
 | 23 | konflikty rozstrzygnięte zgodnie z priorytetem [%] | 100.00 ± 0.00 (100.00–100.00) |
 | 24 | padnięcia agentów | 1.00 ± 0.00 (1.00–1.00) |
