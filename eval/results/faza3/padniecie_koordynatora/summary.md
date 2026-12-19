@@ -1,6 +1,6 @@
 # Ewaluacja fazy 3
 
-Warianty: mas. Seedy: 1, 2, 3, 4, 5. Wersja: 20a54ac40a13f8036b556983f65fec8d0359154c + niezapisane zmiany.
+Warianty: mas. Seedy: 1, 2, 3, 4, 5. Wersja: 30b28253aa32446936f4b82d0ae9011dfbb8d236.
 
 W komórkach: średnia ± odchylenie standardowe (min–max) po seedach. Nr to numer metryki z README.md (sekcja Metryki); brakujący numer to wiersz pominięty, bo w scenariuszu nie ma dla niego danych albo wszystkie warianty mają same zera.
 
