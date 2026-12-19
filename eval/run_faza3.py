@@ -45,29 +45,42 @@ SEEDS = [1, 2, 3, 4, 5]
 VARIANTS = ["bez_agentow", "agent_f2", "mas"]
 START_TIMEOUT_S = 60     # tyle czekamy na start procesów agentów (--transport mqtt)
 
-# wiersze tabel w summary.md: (metryka, opis)
+COST_CHANGE = "cost_change_pct"  # tylko w kolumnach Δ: zmiana kosztu względem wariantu odniesienia [%]
+# wiersze tabel w summary.md: (metryka, opis). Numer wiersza (od 1) to numer metryki z README.md (sekcja Metryki),
+# więc zmiana kolejności albo nowa metryka wymaga też zmiany tabeli w README.
 TABLE = [
+    # komendy
     ("command_accuracy_pct", "trafność komend [%]"),
     ("accuracy_prosta_pct", "– komendy proste [%]"),
     ("accuracy_naturalna_pct", "– komendy naturalne [%]"),
     ("accuracy_potoczna_pct", "– komendy potoczne [%]"),
     ("commands_already_ok", "komendy spełnione już w chwili wypowiedzenia"),
     ("reaction_ticks", "czas reakcji [kroki]"),
+    ("reaction_s", "czas reakcji [s]"),
+    # energia i koszt
     ("energy_kwh", "energia [kWh]"),
     ("cost_pln", "koszt energii [PLN]"),
+    ("cost_pln_day", "koszt energii na dobę [PLN]"),
+    (COST_CHANGE, "zmiana kosztu [%]"),
+    # komfort
     ("discomfort_min", "dyskomfort [minuty-osoby]"),
     ("discomfort_pct", "dyskomfort [% czasu w pokojach]"),
+    # akcje agentów
     ("unwanted_actions", "niepożądane akcje"),
     ("actions", "akcje agentów"),
+    ("rejected", "odrzucone akcje"),
     ("rejected_pct", "odrzucone akcje [%]"),
     ("ineffective_actions", "akcje bez skutku (zablokowane urządzenie)"),
+    ("latency_ticks_mean", "opóźnienie akcji [kroki]"),
+    # zakłócenia i współpraca agentów
+    ("faults", "awarie"),
     ("agent_messages", "wiadomości agent-agent"),
     ("conflicts", "konflikty priorytetów"),
     ("conflicts_ok_pct", "konflikty rozstrzygnięte zgodnie z priorytetem [%]"),
     ("agent_failures", "padnięcia agentów"),
 ]
-# te wiersze pomijamy w scenariuszu, w którym u wszystkich wyszły same zera
-HIDE_IF_ZERO = {"commands_already_ok", "ineffective_actions", "agent_messages", "conflicts", "agent_failures"}
+# te wiersze pomijamy w scenariuszu, w którym u wszystkich wyszły same zera (numery pozostałych się nie zmieniają)
+HIDE_IF_ZERO = {"commands_already_ok", "ineffective_actions", "faults", "agent_messages", "conflicts", "agent_failures"}
 
 
 # ---------------------------------------------------------------------------- szyna dla wariantu agent_f2
@@ -258,7 +271,7 @@ def aggregate(rows, scenarios, variants, baseline):
                     k: stats([r[k] - b[k] for r, b in zip(own, base) if r[k] is not None and b[k] is not None])
                     for k in summarize.NUMERIC}
                 # dodatnie = wzrost kosztu
-                entry["vs_baseline"]["cost_change_pct"] = stats(
+                entry["vs_baseline"][COST_CHANGE] = stats(
                     [100.0 * (r["cost_pln"] - b["cost_pln"]) / b["cost_pln"] for r, b in zip(own, base)])
             out[scen][variant] = entry
     return out
@@ -298,25 +311,29 @@ def markdown(rows, agg, info):
              f"Warianty: {', '.join(variants)}. Seedy: {', '.join(map(str, info['seeds']))}. "
              f"Wersja: {info['git']['commit'] or 'nieznana'}{' + niezapisane zmiany' if info['git']['dirty'] else ''}.", "",
              "W komórkach: średnia ± odchylenie standardowe (min–max) po seedach."
-             + (f" Δ to różnica względem wariantu {baseline} liczona parami na tych samych seedach." if others else ""),
+             + (f" Δ to różnica względem wariantu {baseline} liczona parami na tych samych seedach." if others else "")
+             + " Nr to numer metryki z README.md (sekcja Metryki); brakujący numer to wiersz pominięty, bo w scenariuszu"
+             " nie ma dla niego danych albo wszystkie warianty mają same zera.",
              ""]
     if info["kills"]:
         lines += ["Zatrzymane procesy: " + ", ".join(f"{a} w kroku {t}" for a, t in info["kills"].items())
                   + " (tylko w wariancie, który ma tego agenta).", ""]
     for scen, per_variant in agg.items():
         lines += [f"## {scen}", "",
-                  "| metryka | " + " | ".join(variants + [f"Δ {v}" for v in others]) + " |",
-                  "|" + "---|" * (1 + len(variants) + len(others))]
-        for key, label in TABLE:
+                  "| nr | metryka | " + " | ".join(variants + [f"Δ {v}" for v in others]) + " |",
+                  "|" + "---|" * (2 + len(variants) + len(others))]
+        for nr, (key, label) in enumerate(TABLE, 1):
+            if key == COST_CHANGE:  # istnieje tylko jako różnica względem wariantu odniesienia
+                if others:
+                    cells = [fmt_stats(per_variant[v]["vs_baseline"][key], sign=True) for v in others]
+                    lines.append(f"| {nr} | {label} | " + " | ".join([""] * len(variants) + cells) + " |")
+                continue
             found = [per_variant[v]["stats"][key] for v in variants]
             if not any(s["n"] for s in found) or (key in HIDE_IF_ZERO and not any(s["max"] for s in found)):
                 continue
             cells = [fmt_stats(per_variant[v]["stats"][key]) for v in variants]
             cells += [fmt_stats(per_variant[v]["vs_baseline"][key], sign=True) for v in others]
-            lines.append(f"| {label} | " + " | ".join(cells) + " |")
-        if others:
-            cells = [fmt_stats(per_variant[v]["vs_baseline"]["cost_change_pct"], sign=True) for v in others]
-            lines.append("| zmiana kosztu [%] | " + " | ".join([""] * len(variants) + cells) + " |")
+            lines.append(f"| {nr} | {label} | " + " | ".join(cells) + " |")
         lines += command_table(rows, scen, variants) + [""]
     return "\n".join(lines)
 

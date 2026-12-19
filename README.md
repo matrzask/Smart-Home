@@ -181,27 +181,44 @@ opis reguł w `agents/rule_agent.py`.
 **Metryki**
 
 `eval/summarize.py` liczy metryki z fazy 1 (slajd 07) z logu `runs/<id>/events.jsonl`. Liczy je
-z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci.
+z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci. `eval/run_faza3.py` wywołuje go dla każdego
+przebiegu i zbiera wyniki po seedach: średnia ± odchylenie standardowe (min–max), a Δ to różnica względem
+wariantu `bez_agentow` liczona parami na tym samym seedzie.
 
-| Nr  | Metryka                | Opis                                                                                                                                                                                  |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `command_accuracy_pct` | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3)         |
-| 2   | `reaction_ticks`       | kroki od komendy do pierwszej przyjętej akcji z poprawną wartością                                                                                                                    |
-| 3   | `reaction_s`           | to samo co `reaction_ticks`, w sekundach czasu rzeczywistego                                                                                                                          |
-| 4   | `energy_kwh`           | zużyta energia [kWh] z `run_end`                                                                                                                                                      |
-| 5   | `cost_pln`             | koszt przebiegu [PLN] z `run_end`                                                                                                                                                     |
-| 6   | `cost_pln_day`         | koszt przeliczony na dobę [PLN]                                                                                                                                                       |
-| 7   | `discomfort_min`       | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C                                                                     |
-| 8   | `discomfort_pct`       | to samo co `discomfort_min` jako % minut-osób spędzonych w pokojach z termostatem                                                                                                     |
-| 9   | `unwanted_actions`     | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
-| 10  | `actions`              | liczba akcji wysłanych przez agentów                                                                                                                                                  |
-| 11  | `rejected`             | liczba akcji odrzuconych przez symulator                                                                                                                                              |
-| 12  | `rejected_pct`         | odsetek akcji odrzuconych przez symulator                                                                                                                                             |
-| 13  | `ineffective_actions`  | akcje przyjęte bez skutku (aktuator z awarią `actuator_stuck`)                                                                                                                        |
-| 14  | `latency_ticks_mean`   | średnie opóźnienie akcji w krokach (krok zastosowania − krok z wiadomości agenta)                                                                                                     |
-| 15  | `faults`               | liczba awarii w przebiegu (ze scenariusza, losowych i włączonych na żywo)                                                                                                             |
+Wszystkie metryki są wierszami tabel w [`eval/results/faza3/summary.md`](eval/results/faza3/summary.md),
+w tej samej kolejności i z tymi samymi numerami (kolumna „nr”). Wiersz jest tam pomijany, gdy w scenariuszu nie ma
+dla niego danych (np. 4, gdy scenariusz nie ma komend potocznych) albo gdy wszystkie warianty mają same zera
+(tylko metryki 5, 18, 20, 21, 22 i 24), ale numery pozostałych się nie zmieniają. Te same wartości dla każdego
+przebiegu osobno są w `runs.csv` i `summary.json`.
 
-Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, kiedy w logu będą wiadomości agent–agent i wywołania LLM.
+| Nr | Grupa | Metryka | W `summary.md` | Opis |
+| --- | --- | --- | --- | --- |
+| 1 | Komendy | `command_accuracy_pct` | trafność komend [%] | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3), a przy `hold_ticks` utrzymuje się jeszcze tyle kroków |
+| 2 |  | `accuracy_prosta_pct` | – komendy proste [%] | to samo co 1, tylko dla komend z `level: prosta` |
+| 3 |  | `accuracy_naturalna_pct` | – komendy naturalne [%] | to samo co 1, tylko dla komend z `level: naturalna` |
+| 4 |  | `accuracy_potoczna_pct` | – komendy potoczne [%] | to samo co 1, tylko dla komend z `level: potoczna` |
+| 5 |  | `commands_already_ok` | komendy spełnione już w chwili wypowiedzenia | komendy, których oczekiwany stan panował już przed nimi: nie sprawdzają zrozumienia, więc im mniej, tym lepiej |
+| 6 |  | `reaction_ticks` | czas reakcji [kroki] | kroki od komendy do pierwszej przyjętej akcji z poprawną wartością na aktuatorze z `expected` (szukamy w ciągu 10 kroków), średnia z komend, na które była taka akcja |
+| 7 |  | `reaction_s` | czas reakcji [s] | to samo co 6, w sekundach czasu rzeczywistego (`tick_real_seconds`) |
+| 8 | Energia i koszt | `energy_kwh` | energia [kWh] | zużyta energia z `run_end` |
+| 9 |  | `cost_pln` | koszt energii [PLN] | koszt przebiegu z `run_end` (taryfa z `config/sim.json`) |
+| 10 |  | `cost_pln_day` | koszt energii na dobę [PLN] | koszt przeliczony na dobę |
+| 11 |  | `cost_change_pct` | zmiana kosztu [%] | tylko w kolumnach Δ: (koszt − koszt `bez_agentow`) / koszt `bez_agentow` · 100, parami na tym samym seedzie; ujemna = oszczędność |
+| 12 | Komfort | `discomfort_min` | dyskomfort [minuty-osoby] | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C |
+| 13 |  | `discomfort_pct` | dyskomfort [% czasu w pokojach] | to samo co 12 jako % minut-osób spędzonych w pokojach z termostatem |
+| 14 | Akcje agentów | `unwanted_actions` | niepożądane akcje | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju w ostatnich 5 krokach: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
+| 15 |  | `actions` | akcje agentów | liczba akcji wysłanych przez agentów |
+| 16 |  | `rejected` | odrzucone akcje | liczba akcji odrzuconych przez symulator (`accepted: false`; powody w `rejected_by_reason` w `runs.csv`) |
+| 17 |  | `rejected_pct` | odrzucone akcje [%] | to samo co 16 jako % wszystkich akcji |
+| 18 |  | `ineffective_actions` | akcje bez skutku (zablokowane urządzenie) | akcje przyjęte bez skutku (aktuator z awarią `actuator_stuck`) |
+| 19 |  | `latency_ticks_mean` | opóźnienie akcji [kroki] | średnie opóźnienie akcji (krok zastosowania − krok z wiadomości agenta) |
+| 20 | Zakłócenia i współpraca | `faults` | awarie | liczba awarii w przebiegu: ze scenariusza, losowych i włączonych na żywo (podział w `faults_by_source` w `runs.csv`) |
+| 21 |  | `agent_messages` | wiadomości agent-agent | liczba wiadomości między agentami (`agent_msg`) |
+| 22 |  | `conflicts` | konflikty priorytetów | decyzje koordynatora, w których propozycja zderzyła się z innym ustaleniem (niepuste pole `conflict`) |
+| 23 |  | `conflicts_ok_pct` | konflikty rozstrzygnięte zgodnie z priorytetem [%] | % konfliktów rozstrzygniętych zgodnie z kolejnością bezpieczeństwo > komenda > komfort > energia; remisów nie oceniamy |
+| 24 |  | `agent_failures` | padnięcia agentów | ile razy agent przestał działać (`agent_status`: online → offline) |
+
+Koszt LLM dojdzie w fazie 4, kiedy w logu będą wywołania LLM.
 
 **Faza 2 (Ewaluacja prostego agenta), jedną komendą:**
 
