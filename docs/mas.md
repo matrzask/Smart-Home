@@ -137,7 +137,7 @@ Wyniki: `eval/results/faza3/summary.md` (seedy 1–5). Każdy punkt to kandydat 
 1. **Komendy potoczne: 10%** (S2; proste 100%, naturalne 80%). Słowa kluczowe nie rozumieją narzekań
    („zimno mi tutaj”, „trochę za jasno”), wyjątków („wyłącz wszystko oprócz kuchni”), liczebników słownie
    („dwudziestu czterech stopni”) ani kontekstu („u małego”). To H1.
-2. **Koszt w krótkich scenariuszach wieczornych spada tylko o 1–5%**, przy 12% w całej dobie (S1). Reguły nie znają
+2. **Koszt w krótkich scenariuszach wieczornych spada tylko o 2–5%**, przy 11% w całej dobie (S1). Reguły nie znają
    nawyków: nie obniżają z wyprzedzeniem, nie dogrzewają przed powrotem i nie korzystają z tańszej strefy G12.
    Agent z fazy 2 jest wieczorem tańszy, ale kosztem dużo większego dyskomfortu. To H2.
 3. **Niepożądane akcje rosną w trudnych warunkach**: 2,0 w S1, 3,6 w S4, a z martwym koordynatorem 4,4 (S1).

@@ -467,6 +467,9 @@ def run_all(jobs, workers):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # Windows: wyjście do pliku ma domyślnie kodowanie bez polskich liter
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     start = time.time()
     jobs = []
