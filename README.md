@@ -164,21 +164,103 @@ W PowerShellu cudzysłowy w `-m` zapisuje się tak: `-m '{\"cmd\": \"pause\"}'`.
 
 **Co zmienić i gdzie:**
 
-| Co | Jak |
-|---|---|
-| scenariusz | `--scenario scenarios/<plik>.json` w `sim.py` albo `--scenarios` w `eval/run_faza3.py` |
-| seed | `--seed N` w `sim.py` albo `--seeds 1 2 3` w `eval/run_faza3.py` |
-| kadencja decyzji | `decision_period_ticks` w `config/agents.json` (teraz 5 kroków); ta sama wartość obowiązuje w fazie 4 |
-| polityka decyzyjna | `policy` w `config/agents.json` (`rules`; w fazie 4 dojdzie `llm`) |
-| progi reguł | sekcja `mas` w `config/agents.json`, sceny w `config/scenes.json`, słownik komend w `config/commands.json` |
-| tempo | `--tick-real-seconds` w `sim.py` albo przycisk tempa w wizualizatorze |
+| Co                 | Jak                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| scenariusz         | `--scenario scenarios/<plik>.json` w `sim.py` albo `--scenarios` w `eval/run_faza3.py`                     |
+| seed               | `--seed N` w `sim.py` albo `--seeds 1 2 3` w `eval/run_faza3.py`                                           |
+| kadencja decyzji   | `decision_period_ticks` w `config/agents.json` (teraz 5 kroków); ta sama wartość obowiązuje w fazie 4      |
+| polityka decyzyjna | `policy` w `config/agents.json` (`rules`; w fazie 4 dojdzie `llm`)                                         |
+| progi reguł        | sekcja `mas` w `config/agents.json`, sceny w `config/scenes.json`, słownik komend w `config/commands.json` |
+| tempo              | `--tick-real-seconds` w `sim.py` albo przycisk tempa w wizualizatorze                                      |
 
 Prosty agent z fazy 2 (tylko ogrzewanie, 5 procesów) zostaje jako punkt odniesienia: `python agents/run_rule_agents.py`,
 opis reguł w `agents/rule_agent.py`.
 
 ### Ewaluacja
 
-**Faza 3, jedną komendą:**
+**Metryki**
+
+`eval/summarize.py` liczy metryki z fazy 1 (slajd 07) z logu `runs/<id>/events.jsonl`. Liczy je
+z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci.
+
+| Nr  | Metryka                | Opis                                                                                                                                                                                  |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `command_accuracy_pct` | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3)         |
+| 2   | `reaction_ticks`       | kroki od komendy do pierwszej przyjętej akcji z poprawną wartością                                                                                                                    |
+| 3   | `reaction_s`           | to samo co `reaction_ticks`, w sekundach czasu rzeczywistego                                                                                                                          |
+| 4   | `energy_kwh`           | zużyta energia [kWh] z `run_end`                                                                                                                                                      |
+| 5   | `cost_pln`             | koszt przebiegu [PLN] z `run_end`                                                                                                                                                     |
+| 6   | `cost_pln_day`         | koszt przeliczony na dobę [PLN]                                                                                                                                                       |
+| 7   | `discomfort_min`       | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C                                                                     |
+| 8   | `discomfort_pct`       | to samo co `discomfort_min` jako % minut-osób spędzonych w pokojach z termostatem                                                                                                     |
+| 9   | `unwanted_actions`     | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
+| 10  | `actions`              | liczba akcji wysłanych przez agentów                                                                                                                                                  |
+| 11  | `rejected`             | liczba akcji odrzuconych przez symulator                                                                                                                                              |
+| 12  | `rejected_pct`         | odsetek akcji odrzuconych przez symulator                                                                                                                                             |
+| 13  | `ineffective_actions`  | akcje przyjęte bez skutku (aktuator z awarią `actuator_stuck`)                                                                                                                        |
+| 14  | `latency_ticks_mean`   | średnie opóźnienie akcji w krokach (krok zastosowania − krok z wiadomości agenta)                                                                                                     |
+| 15  | `faults`               | liczba awarii w przebiegu (ze scenariusza, losowych i włączonych na żywo)                                                                                                             |
+
+Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, kiedy w logu będą wiadomości agent–agent i wywołania LLM.
+
+**Faza 2 (Ewaluacja prostego agenta), jedną komendą:**
+
+Komenda liczy metryki z 3 przebiegów z agentem regułowym (scenariusz „wieczór filmowy”, seedy 1, 2 i 3)
+z logów zapisanych w repozytorium:
+
+```bash
+python eval/summarize.py "eval/results/faza2/agent/runs/*"
+```
+
+Wynik, który zwraca:
+
+```
+run_id                                seed  command_accuracy_pct        reaction_ticks              cost_pln        discomfort_min      unwanted_actions               actions          rejected_pct                faults
+agent_s1                                 1                  0.00                     –                 23.69                   510                     2                    23                  0.00                     1
+agent_s2                                 2                  0.00                     –                 24.62                   560                     3                    23                  0.00                     1
+agent_s3                                 3                  0.00                     –                 25.91                   530                     2                    26                  0.00                     1
+
+n = 3 przebiegów
+  command_accuracy_pct: średnia 0.00, odch. std. 0.00
+            energy_kwh: średnia 24.40, odch. std. 0.93
+              cost_pln: średnia 24.74, odch. std. 1.12
+          cost_pln_day: średnia 98.97, odch. std. 4.47
+        discomfort_min: średnia 533.33, odch. std. 25.17
+        discomfort_pct: średnia 50.74, odch. std. 2.32
+      unwanted_actions: średnia 2.33, odch. std. 0.58
+               actions: średnia 24, odch. std. 1.73
+              rejected: średnia 0, odch. std. 0.00
+          rejected_pct: średnia 0.00, odch. std. 0.00
+   ineffective_actions: średnia 0, odch. std. 0.00
+    latency_ticks_mean: średnia 1, odch. std. 0.00
+                faults: średnia 1, odch. std. 0.00
+```
+
+Ten sam wynik w tabelach:
+
+| run_id   | seed | command_accuracy_pct | reaction_ticks | cost_pln | discomfort_min | unwanted_actions | actions | rejected_pct | faults |
+| -------- | ---- | -------------------- | -------------- | -------- | -------------- | ---------------- | ------- | ------------ | ------ |
+| agent_s1 | 1    | 0.00                 | –              | 23.69    | 510            | 2                | 23      | 0.00         | 1      |
+| agent_s2 | 2    | 0.00                 | –              | 24.62    | 560            | 3                | 23      | 0.00         | 1      |
+| agent_s3 | 3    | 0.00                 | –              | 25.91    | 530            | 2                | 26      | 0.00         | 1      |
+
+| Metryka (n = 3 przebiegów) | Średnia | Odch. std. |
+| -------------------------- | ------- | ---------- |
+| command_accuracy_pct       | 0.00    | 0.00       |
+| energy_kwh                 | 24.40   | 0.93       |
+| cost_pln                   | 24.74   | 1.12       |
+| cost_pln_day               | 98.97   | 4.47       |
+| discomfort_min             | 533.33  | 25.17      |
+| discomfort_pct             | 50.74   | 2.32       |
+| unwanted_actions           | 2.33    | 0.58       |
+| actions                    | 24      | 1.73       |
+| rejected                   | 0       | 0.00       |
+| rejected_pct               | 0.00    | 0.00       |
+| ineffective_actions        | 0       | 0.00       |
+| latency_ticks_mean         | 1       | 0.00       |
+| faults                     | 1       | 0.00       |
+
+**Faza 3 (Ewaluacja wariantu A), jedną komendą:**
 
 ```bash
 python eval/run_faza3.py
@@ -201,90 +283,18 @@ do tego `wieczor_filmowy` i `awaria_czujnika` z fazy 2. Parametry agentów spraw
 
 Wybrane wyniki (średnia ± odchylenie standardowe, seedy 1–5):
 
-| Scenariusz | Metryka | Bez agentów | Agent z fazy 2 | MAS |
-|---|---|---|---|---|
-| S1 dzień roboczy | koszt [PLN/dobę] | 110,4 ± 1,3 | 98,7 ± 0,7 | 98,4 ± 0,7 |
-| S1 dzień roboczy | dyskomfort [min-osoby] | 1354 ± 217 | 1865 ± 91 | 570 ± 50 |
-| S1 dzień roboczy | niepożądane akcje | 0 | 10,0 ± 2,0 | 2,0 ± 1,9 |
-| S2 komendy | trafność komend [%] | 0 | 0 | 63,3 (proste 100, naturalne 80, potoczne 10) |
-| S3 konflikty | trafność komend [%] | 16,7 | 16,7 | 100 |
-| S4 zakłócenia | dyskomfort [min-osoby] | 1354 ± 217 | 1876 ± 242 | 603 ± 74 |
-| S4 zakłócenia | niepożądane akcje | 0 | 12,6 ± 0,6 | 3,6 ± 1,7 |
-| wszystkie | konflikty zgodne z priorytetem [%] | – | – | 100 |
+| Scenariusz       | Metryka                            | Bez agentów | Agent z fazy 2 | MAS                                          |
+| ---------------- | ---------------------------------- | ----------- | -------------- | -------------------------------------------- |
+| S1 dzień roboczy | koszt [PLN/dobę]                   | 110,4 ± 1,3 | 98,7 ± 0,7     | 98,4 ± 0,7                                   |
+| S1 dzień roboczy | dyskomfort [min-osoby]             | 1354 ± 217  | 1865 ± 91      | 570 ± 50                                     |
+| S1 dzień roboczy | niepożądane akcje                  | 0           | 10,0 ± 2,0     | 2,0 ± 1,9                                    |
+| S2 komendy       | trafność komend [%]                | 0           | 0              | 63,3 (proste 100, naturalne 80, potoczne 10) |
+| S3 konflikty     | trafność komend [%]                | 16,7        | 16,7           | 100                                          |
+| S4 zakłócenia    | dyskomfort [min-osoby]             | 1354 ± 217  | 1876 ± 242     | 603 ± 74                                     |
+| S4 zakłócenia    | niepożądane akcje                  | 0           | 12,6 ± 0,6     | 3,6 ± 1,7                                    |
+| wszystkie        | konflikty zgodne z priorytetem [%] | –           | –              | 100                                          |
 
 Gdzie wariant A radzi sobie źle (kandydaci na hipotezy fazy 4) opisuje koniec [`docs/mas.md`](docs/mas.md).
-
-**Metryki** (`eval/summarize.py`, liczone z prawdziwego stanu świata, a nie z pomiarów, które widzą agenci):
-
-| Metryka                                          | Jak liczona                                                                                                                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `command_accuracy_pct`                           | % komend z oczekiwanym efektem (`expected` w scenariuszu), po których prawdziwy stan aktuatorów zgadza się z oczekiwanym najpóźniej po `deadline_ticks` krokach (domyślnie 3)         |
-| `reaction_ticks`, `reaction_s`                   | kroki (i sekundy) od komendy do pierwszej przyjętej akcji z poprawną wartością                                                                                                        |
-| `cost_pln`, `energy_kwh`, `cost_pln_day`         | koszt i energia z `run_end`, koszt przeliczony na dobę                                                                                                                                |
-| `discomfort_min`, `discomfort_pct`               | minuty-osoby w pokojach z termostatem, w których temperatura odbiega od `pref_now_c` mieszkańca o więcej niż 1 °C                                                                     |
-| `unwanted_actions`                               | przyjęte akcje sprzeczne z prawdziwym stanem bez komendy w tym pokoju: zgaszenie światła przy kimś, kto nie śpi, albo nastawa w zajętym pokoju niższa niż preferencja obecnych − 1 °C |
-| `actions`, `rejected_pct`, `ineffective_actions` | liczba akcji, odsetek odrzuconych przez symulator, przyjęte bez skutku (awaria aktuatora)                                                                                             |
-| `latency_ticks_mean`, `faults`                   | średnie opóźnienie akcji, liczba awarii                                                                                                                                               |
-
-| `conflicts`, `conflicts_ok_pct` | liczba decyzji koordynatora, w których propozycja zderzyła się z aktywnym ustaleniem, i odsetek rozstrzygniętych zgodnie z kolejnością bezpieczeństwo > komenda > komfort > energia |
-| `agent_messages`, `agent_failures` | liczba wiadomości agent–agent i padnięć agentów (z `agent_status`) |
-
-Koszt i opóźnienie LLM dojdą w fazie 4.
-
-Faza 2 (dla porównania, polecenia ręczne):
-
-```bash
-# podsumowanie w terminalu (wzorce działają też w PowerShellu)
-python eval/summarize.py "runs/seed*"
-
-# zapis wyników do eval/results/ (trafiają do repozytorium) i porównanie z przebiegami bez agentów
-python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*"   --out eval/results/faza2/agent --save-logs
-```
-
-`--out` zapisuje `runs.csv`, `summary.json` i `summary.md`, a `--save-logs` dodatkowo spakowane logi
-(ok. 140 KB na przebieg) i konfigurację. `--baseline` porównuje koszt i dyskomfort parami z tym samym
-seedem i scenariuszem, więc różnica wynika tylko z działania agentów. Opcje `--tol` (tolerancja komfortu)
-i `--deadline` (termin komendy) zmieniają progi. Zapisane wyniki można przeliczyć ponownie:
-`python eval/summarize.py "eval/results/faza2/bez_agentow/runs/*"`.
-
-Przebiegi odniesienia bez agentów (wieczór filmowy, seedy 1–3):
-
-```bash
-for s in 1 2 3; do python simulator/sim.py --offline --seed $s --run-id bez_agentow_s$s; done
-# PowerShell: foreach ($s in 1..3) { python simulator/sim.py --offline --seed $s --run-id bez_agentow_s$s }
-python eval/summarize.py "runs/bez_agentow_s*" --out eval/results/faza2/bez_agentow --save-logs
-```
-
-| Metryka                | Średnia ± odch. std. (n = 3)           |
-| ---------------------- | -------------------------------------- |
-| koszt [PLN / 6 h]      | 28,51 ± 0,71                           |
-| energia [kWh]          | 27,79 ± 0,72                           |
-| dyskomfort [min-osoby] | 758 ± 175 (72 ± 16% czasu w domu)      |
-| trafność komend        | 0% (nikt nie wykonuje komendy o 20:00) |
-
-To punkt odniesienia dla agentów: wszystkie pokoje grzeją do 21 °C, także puste, a wieczorne preferencje
-mieszkańców to 22–23 °C, stąd duży dyskomfort. Wyniki są w `eval/results/faza2/bez_agentow/`.
-
-Przebiegi z agentem regułowym (te same seedy i scenariusz, agenci z `--keep-running`, tempo 0,5 s na krok):
-
-```bash
-python eval/summarize.py "runs/agent_s*" --baseline "runs/bez_agentow_s*" --out eval/results/faza2/agent --save-logs
-```
-
-| Metryka                | Bez agentów     | Agent regułowy | Zmiana (parami, ten sam seed)  |
-| ---------------------- | --------------- | -------------- | ------------------------------ |
-| koszt [PLN / 6 h]      | 28,51 ± 0,71    | 24,74 ± 1,12   | −13,2% (−15,8 / −12,2 / −11,6) |
-| energia [kWh]          | 27,79 ± 0,72    | 24,40 ± 0,93   | −12%                           |
-| dyskomfort [min-osoby] | 758 ± 175 (72%) | 533 ± 25 (51%) | −225 (−450 / −100 / −125)      |
-| niepożądane akcje      | 0               | 2,3 ± 0,6      |                                |
-| akcje (odrzucone)      | 0               | 24 ± 2 (0%)    |                                |
-| trafność komend        | 0%              | 0%             |                                |
-
-Agent jest jednocześnie tańszy i wygodniejszy od odniesienia: grzeje do 22 °C pokoje, w których ktoś jest,
-i obniża nastawę w pustych. Wszystkie niepożądane akcje (7 w 3 przebiegach) pochodzą z reguły R2: nastawa
-18 °C w pokoju dziecka, które śpi (5), i w salonie podczas filmu (2), bo czujnik ruchu nie widzi osób bez
-ruchu. To znane ograniczenie agenta. Trafność komend wynosi 0%, bo agent nie obsługuje komend głosowych.
-Wyniki są w `eval/results/faza2/agent/`.
 
 ## Źródła
 
@@ -311,13 +321,13 @@ Rozwiązania porównane w fazie 1 (`docs/OR-faza1.pptx`, slajd 02 „Istniejące
 
 ## Wkład indywidualny w fazie 3
 
-| Osoba | Za co odpowiadała | Najważniejsze pliki i pull requesty |
-|---|---|---|
-| Patryk Skowron | wariant A: architektura, agenci MAS, protokół i koordynacja, walidator, punkt wymiany na fazę 4; poprawki symulatora po fazie 2, scenariusze S1–S4, ewaluacja fazy 3; w wizualizatorze Macieja dołożone rozmowy agentów, pasek „kto działa” i przyciski szumu (na gałęzi `faza-3-mas-klasyczny`) | `agents/mas/`, `agents/run_mas.py`, `config/agents.json`, `config/scenes.json`, `config/commands.json`, `docs/mas.md`, `contracts/api.md`, `CHANGELOG.md`, `simulator/`, `scenarios/s1–s4`, `eval/run_faza3.py`, `visualizer/lib/agent-messages.ts`, `visualizer/app/components/agent-conversations.tsx`, `agents-strip.tsx` |
-| Jakub Sikora | do uzupełnienia | |
-| Adam Tokarz | do uzupełnienia | |
+| Osoba            | Za co odpowiadała                                                                                                                                                                                                                                                                                | Najważniejsze pliki i pull requesty                                                                                                                                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Patryk Skowron   | wariant A: architektura, agenci MAS, protokół i koordynacja, walidator, punkt wymiany na fazę 4; poprawki symulatora po fazie 2, scenariusze S1–S4, ewaluacja fazy 3; w wizualizatorze Macieja dołożone rozmowy agentów, pasek „kto działa” i przyciski szumu (na gałęzi `faza-3-mas-klasyczny`) | `agents/mas/`, `agents/run_mas.py`, `config/agents.json`, `config/scenes.json`, `config/commands.json`, `docs/mas.md`, `contracts/api.md`, `CHANGELOG.md`, `simulator/`, `scenarios/s1–s4`, `eval/run_faza3.py`, `visualizer/lib/agent-messages.ts`, `visualizer/app/components/agent-conversations.tsx`, `agents-strip.tsx` |
+| Jakub Sikora     | do uzupełnienia                                                                                                                                                                                                                                                                                  |                                                                                                                                                                                                                                                                                                                              |
+| Adam Tokarz      | do uzupełnienia                                                                                                                                                                                                                                                                                  |                                                                                                                                                                                                                                                                                                                              |
 | Maciej Trzaskacz | wizualizator: wywoływanie awarii z panelu, przełączanie między stanem symulacji a odczytami czujników oraz dziennik decyzji agentów z uzasadnieniami i wynikiem walidacji | `visualizer/`: `app/page.tsx`, `app/components/agent-decisions.tsx`, `app/components/sensor-display.tsx`, `lib/agent-decisions.ts`, `lib/sensor-readings.ts` (commity `014867e`, `905df37`, `9a30ae7`) |
-| Serhii Zeliuk | do uzupełnienia | |
+| Serhii Zeliuk    | do uzupełnienia                                                                                                                                                                                                                                                                                  |                                                                                                                                                                                                                                                                                                                              |
 
 Wkład w fazie 2 (Maciej Trzaskacz): wizualizator Next.js z podglądem stanu domu przez MQTT, sterowanie symulacją
 (pauza, wznowienie, tempo) i wysyłanie poleceń do agentów.
@@ -353,9 +363,3 @@ Każda osoba opisuje, jakich narzędzi AI użyła w swojej części i do czego, 
     opartego na stanie symulatora oraz sprawdzeniu kompilacji, logiki zdarzeń i widoków responsywnych.
 - **MAS + LLM (Serhii Zeliuk):**
   - **Codex (GPT 6.2 Astra):** przeanalizowanie systemu i ustalenie reguł integracji LLM z resztą systemu.
-
-## Wkład indywidualny
-
-- **Wizualizator (Maciej Trzaskacz):**
-  - **Faza 2:** wizualizator Next.js z podglądem stanu domu przez MQTT, sterowanie symulacją (pauza, wznowienie, tempo) i wysyłanie poleceń do agentów.
-  - **Faza 3:** wywoływanie awarii z panelu, przełączanie między stanem symulacji a odczytami czujników oraz dziennik decyzji agentów z uzasadnieniami i wynikiem walidacji.
