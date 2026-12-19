@@ -139,8 +139,8 @@
           },
           "agent_messages": {
             "n": 5,
-            "mean": 2041.6,
-            "sd": 15.093044755780724,
+            "mean": 2041.8,
+            "sd": 15.319921670818033,
             "min": 2025,
             "max": 2060
           },
@@ -404,7 +404,7 @@
           "actions": {
             "n": 5,
             "mean": 33.6,
-            "sd": 3.5071355833500366,
+            "sd": 3.507135583350036,
             "min": 28,
             "max": 37
           },
@@ -640,8 +640,8 @@
           },
           "agent_messages": {
             "n": 5,
-            "mean": 2497,
-            "sd": 14.89966442575134,
+            "mean": 2496.8,
+            "sd": 15.27088733505686,
             "min": 2478,
             "max": 2518
           },
@@ -703,7 +703,7 @@
           "cost_pln": {
             "n": 5,
             "mean": 26.9448,
-            "sd": 0.2625103807471246,
+            "sd": 0.2625103807471247,
             "min": 26.651,
             "max": 27.338
           },
@@ -905,7 +905,7 @@
           "actions": {
             "n": 5,
             "mean": 67.2,
-            "sd": 13.065221008463652,
+            "sd": 13.065221008463654,
             "min": 51,
             "max": 82
           },
@@ -1696,7 +1696,7 @@
       "accuracy_prosta_pct": 100.0,
       "accuracy_naturalna_pct": 100.0,
       "accuracy_potoczna_pct": null,
-      "agent_messages": 2055,
+      "agent_messages": 2056,
       "conflicts": 4,
       "conflicts_ok_pct": 100.0,
       "agent_failures": 1,
@@ -5374,7 +5374,7 @@
       "accuracy_prosta_pct": 100.0,
       "accuracy_naturalna_pct": 100.0,
       "accuracy_potoczna_pct": null,
-      "agent_messages": 2490,
+      "agent_messages": 2488,
       "conflicts": 2,
       "conflicts_ok_pct": 100.0,
       "agent_failures": 1,
@@ -5535,7 +5535,7 @@
       "accuracy_prosta_pct": 100.0,
       "accuracy_naturalna_pct": 100.0,
       "accuracy_potoczna_pct": null,
-      "agent_messages": 2503,
+      "agent_messages": 2504,
       "conflicts": 2,
       "conflicts_ok_pct": 100.0,
       "agent_failures": 1,

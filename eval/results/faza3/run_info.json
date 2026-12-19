@@ -23,9 +23,9 @@
   "kills": {},
   "transport": "local",
   "git": {
-    "commit": "da53274c733ef0bf1a7b4138a65a097cb740942e",
+    "commit": "20a54ac40a13f8036b556983f65fec8d0359154c",
     "branch": "faza-3-mas-klasyczny",
     "dirty": false
   },
-  "command": "python eval/run_faza3.py --out eval/results/faza3 --runs-dir C:/Users/Patryk/AppData/Local/Temp/claude/9d4fbfed474ac5ea/852ab28b-af33-48e0-adfe-d0a6ab0be88b/scratchpad/eval_runs --jobs 6"
+  "command": "python eval/run_faza3.py "
 }
