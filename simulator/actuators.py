@@ -1,11 +1,17 @@
 """Aktuatory: walidacja i zastosowanie akcji agentów (sekcja 8 specyfikacji).
 
-Kolejność sprawdzania (pierwszy błąd daje powód odrzucenia):
-  1. JSON (invalid_json),
-  2. typ aktuatora i pokój (unknown_actuator, unknown_room),
-  3. czy urządzenie jest w pokoju (no_such_device),
-  4. pola agent_id i reason (missing_field),
-  5. wartość: typ (invalid_value), potem zakres (out_of_range).
+Kolejność sprawdzania (pierwszy błąd daje powód odrzucenia, w postaci <kod>:<czego dotyczy>):
+  1. JSON (invalid_json, jedyny powód bez pola),
+  2. rodzaj aktuatora, pokój, urządzenie w pokoju (unknown_actuator, unknown_room, no_such_device),
+  3. wymagane pola agent_id, reason, value, tick (missing_field),
+  4. typy: najpierw value, potem tick (invalid_value),
+  5. zakres value (out_of_range),
+  6. wiek rozkazu: tick z przyszłości (invalid_value:tick) albo za stary (stale_command:tick).
+Dopiero potem liczy się stan urządzenia. Zablokowany aktuator (actuator_stuck) nie jest błędem rozkazu:
+przyjmuje go bez skutku, a agent ma to wykryć sam z czujnika potwierdzenia.
+
+Wiek jest na końcu, żeby błąd w treści był zawsze nazwany. Stary rozkaz z wartością poza zakresem
+po odświeżeniu dalej byłby zły, więc agent powinien dowiedzieć się o zakresie.
 """
 import json
 import re
@@ -14,7 +20,10 @@ TYPES = ("light", "blinds", "thermostat", "audio")
 DEVICE = {"blinds": "blinds", "thermostat": "thermostat", "audio": "speaker"}  # light jest w każdym pokoju
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 SCENES = ("music", "movie", "news", "off")
-SETPOINT_RANGE = (16, 26)
+# nazwa pola w powodzie odrzucenia, gdy value jest samą liczbą
+SCALAR_FIELD = {"blinds": "position", "thermostat": "setpoint"}
+OBJECT_FIELDS = {"light": ("on", "brightness", "color"), "audio": ("on", "volume", "scene")}
+RANGES = {"position": (0, 100), "brightness": (0, 100), "volume": (0, 100), "setpoint": (16, 26)}
 
 
 def is_number(x):
@@ -40,51 +49,60 @@ def split_id(actuator_id, world):
     """'light_pokoj_dziecka' -> ('light', 'pokoj_dziecka')."""
     kind, _, room_id = actuator_id.partition("_")
     if kind not in TYPES:
-        raise Rejected("unknown_actuator")
+        raise Rejected(f"unknown_actuator:{kind}")
     if room_id not in world.rooms:
-        raise Rejected("unknown_room")
+        raise Rejected(f"unknown_room:{room_id}")
     if kind in DEVICE and not world.has_device(room_id, DEVICE[kind]):
-        raise Rejected("no_such_device")
+        raise Rejected(f"no_such_device:{actuator_id}")
     return kind, room_id
 
 
 def check_fields(payload):
-    for field in ("agent_id", "reason"):
-        if not isinstance(payload.get(field), str) or not payload[field].strip():
-            raise Rejected("missing_field")
-    if "value" not in payload:
-        raise Rejected("invalid_value")
+    """Pola brakujące, null i puste ("  ") traktujemy tak samo."""
+    for field in ("agent_id", "reason", "value", "tick"):
+        x = payload.get(field)
+        blank = isinstance(x, str) and not x.strip()
+        if x is None or blank or (field in ("agent_id", "reason") and not isinstance(x, str)):
+            raise Rejected(f"missing_field:{field}")
 
 
-def check_percent(x):
-    if not is_number(x):
-        raise Rejected("invalid_value")
-    if not 0 <= x <= 100:
-        raise Rejected("out_of_range")
-
-
-def check_value(kind, value):
-    """Sprawdza wartość. Dla light i audio można podać tylko część pól."""
-    if kind in ("light", "audio"):
-        allowed = {"light": {"on", "brightness", "color"}, "audio": {"on", "volume", "scene"}}[kind]
-        if not isinstance(value, dict) or not value or not set(value) <= allowed:
-            raise Rejected("invalid_value")
-        if "on" in value and not isinstance(value["on"], bool):
-            raise Rejected("invalid_value")
-        if "color" in value and not (isinstance(value["color"], str) and COLOR.fullmatch(value["color"])):
-            raise Rejected("invalid_value")
-        if "scene" in value and value["scene"] not in SCENES:
-            raise Rejected("invalid_value")
-        for key in ("brightness", "volume"):
-            if key in value:
-                check_percent(value[key])
-    elif kind == "blinds":
-        check_percent(value)
-    elif kind == "thermostat":
+def check_types(kind, value):
+    """Typ wartości. Dla light i audio można podać tylko część pól."""
+    if kind in SCALAR_FIELD:
         if not is_number(value):
-            raise Rejected("invalid_value")
-        if not SETPOINT_RANGE[0] <= value <= SETPOINT_RANGE[1]:
-            raise Rejected("out_of_range")
+            raise Rejected(f"invalid_value:{SCALAR_FIELD[kind]}")
+        return
+    if not isinstance(value, dict) or not value:
+        raise Rejected("invalid_value:value")
+    for key, x in value.items():
+        if key not in OBJECT_FIELDS[kind]:
+            ok = False  # nieznane pole, np. {"glow": 5}
+        elif key == "on":
+            ok = isinstance(x, bool)
+        elif key == "color":
+            ok = isinstance(x, str) and bool(COLOR.fullmatch(x))
+        elif key == "scene":
+            ok = x in SCENES
+        else:  # brightness, volume
+            ok = is_number(x)
+        if not ok:
+            raise Rejected(f"invalid_value:{key}")
+
+
+def check_range(kind, value):
+    """Zakres liczb. Wołane po check_types, więc typy są już poprawne."""
+    fields = {SCALAR_FIELD[kind]: value} if kind in SCALAR_FIELD else value
+    for key, x in fields.items():
+        if key in RANGES and not RANGES[key][0] <= x <= RANGES[key][1]:
+            raise Rejected(f"out_of_range:{key}")
+
+
+def check_age(sent, tick, max_age_ticks):
+    """Rozkaz z przyszłości to błąd agenta (zły zegar). Za stary opiera się na nieaktualnym stanie domu."""
+    if sent > tick:
+        raise Rejected("invalid_value:tick")
+    if tick - sent > max_age_ticks:
+        raise Rejected("stale_command:tick")
 
 
 def apply(world, kind, room_id, value):
@@ -106,14 +124,22 @@ def request_tick(payload):
     return sent if isinstance(sent, int) and not isinstance(sent, bool) else None
 
 
-def handle(world, faults, actuator_id, raw, tick):
-    """Obsługa jednej akcji. Zwraca pola zdarzenia 'action' do logu."""
+def handle(world, faults, actuator_id, raw, tick, max_age_ticks):
+    """Obsługa jednej akcji. Zwraca pola zdarzenia 'action' do logu.
+
+    max_age_ticks: max_action_age_ticks z config/sim.json, starszy rozkaz jest odrzucany.
+    """
     payload = None
     try:
         payload = parse(raw)
         kind, room_id = split_id(actuator_id, world)
         check_fields(payload)
-        check_value(kind, payload["value"])
+        check_types(kind, payload["value"])
+        sent_tick = request_tick(payload)
+        if sent_tick is None:
+            raise Rejected("invalid_value:tick")
+        check_range(kind, payload["value"])
+        check_age(sent_tick, tick, max_age_ticks)
         accepted, reason = True, "ok"
     except Rejected as e:
         accepted, reason = False, str(e)

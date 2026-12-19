@@ -1,4 +1,5 @@
 import { isSameOrigin, publishMqtt } from "@/lib/mqtt-publish";
+import { noiseError } from "@/lib/noise";
 import { faultTypes } from "@/lib/simulator";
 
 export async function POST(request: Request) {
@@ -20,8 +21,8 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const { cmd, factor, fault, target, duration_ticks } = data;
-  if (cmd !== "pause" && cmd !== "resume" && cmd !== "speed" && cmd !== "fault") {
+  const { cmd, factor, fault, target, duration_ticks, params } = data;
+  if (cmd !== "pause" && cmd !== "resume" && cmd !== "speed" && cmd !== "fault" && cmd !== "noise") {
     return Response.json(
       { error: "Nieobsługiwane polecenie symulacji." },
       { status: 400 },
@@ -50,9 +51,13 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  const invalidNoise = cmd === "noise" ? noiseError(params) : null;
+  if (invalidNoise) {
+    return Response.json({ error: invalidNoise }, { status: 400 });
+  }
   const payload = cmd === "fault"
     ? { cmd, fault, target, duration_ticks }
-    : cmd === "speed" ? { cmd, factor } : { cmd };
+    : cmd === "speed" ? { cmd, factor } : cmd === "noise" ? { cmd, params } : { cmd };
   try {
     await publishMqtt("or/sim/control", payload);
     // PUBACK confirms broker delivery, not execution by the simulator.

@@ -5,6 +5,7 @@ Wynik to jeden słownik z trzema częściami:
 Ten słownik trafia w całości do runs/<run_id>/config.json i do zdarzenia run_start.
 """
 import json
+import sys
 from pathlib import Path
 
 from clock import hhmm_to_minutes
@@ -13,9 +14,11 @@ from scenario import event_tick
 # Klucze, bez których symulator nie ruszy. Brak któregoś = czytelny błąd zamiast KeyError w połowie przebiegu.
 SIM_KEYS = ["seed", "scenario", "house", "minutes_per_tick", "tick_real_seconds",
             "publish_viewer_state", "weather_update_ticks", "contact_heartbeat_ticks",
-            "noise", "random_faults", "tariff", "physics"]
+            "max_action_age_ticks", "noise", "random_faults", "tariff", "physics"]
 NOISE_KEYS = ["temp_sd_c", "lux_rel_sd", "dropout_prob", "delay_ticks", "pir_detect_prob",
               "pir_false_prob", "contact_flip_prob", "command_word_drop_prob"]
+# pozostałe parametry szumu to prawdopodobieństwa (0-1)
+NOISE_NOT_PROB = ["temp_sd_c", "lux_rel_sd", "delay_ticks"]
 RANDOM_FAULT_KEYS = ["prob_per_tick", "duration_ticks", "types"]
 FAULT_TYPES = ["sensor_freeze", "sensor_offline", "actuator_stuck"]
 TARIFF_KEYS = ["cheap_hours", "price_cheap_pln_kwh", "price_peak_pln_kwh"]
@@ -73,6 +76,50 @@ def require(d, keys, where):
         raise ConfigError(f"{where}: brak kluczy {missing}")
 
 
+def is_number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def is_int(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def noise_error(params):
+    """Sprawdza parametry szumu (z pliku albo z or/sim/control). Zwraca powód '<kod>:<parametr>' albo None."""
+    for key, x in params.items():
+        if key not in NOISE_KEYS or not is_number(x) or (key == "delay_ticks" and not is_int(x)):
+            return f"invalid_value:{key}"
+        # górna granica odrzuca też NaN i nieskończoność, które json.loads przepuszcza
+        if not 0 <= x <= (sys.float_info.max if key in NOISE_NOT_PROB else 1):
+            return f"out_of_range:{key}"
+    return None
+
+
+def validate_noise(params, where):
+    for key in params:
+        if key not in NOISE_KEYS:
+            raise ConfigError(f"{where}: nieznany parametr '{key}'")
+    error = noise_error(params)
+    if error:
+        raise ConfigError(f"{where}: zła wartość ({error})")
+
+
+def validate_random_faults(params, where):
+    """Wspólne dla sim.json i scenariusza, który może podać tylko część kluczy."""
+    for key in params:
+        if key not in RANDOM_FAULT_KEYS:
+            raise ConfigError(f"{where}: nieznany parametr '{key}'")
+    for fault in params.get("types", []):
+        if fault not in FAULT_TYPES:
+            raise ConfigError(f"{where}: nieznany typ awarii '{fault}'")
+    prob = params.get("prob_per_tick", 0)
+    if not is_number(prob) or not 0 <= prob <= 1:
+        raise ConfigError(f"{where}: prob_per_tick musi być liczbą 0-1")
+    span = params.get("duration_ticks", [1, 1])
+    if not (isinstance(span, list) and len(span) == 2 and all(map(is_int, span)) and 1 <= span[0] <= span[1]):
+        raise ConfigError(f"{where}: duration_ticks musi być parą liczb całkowitych [od, do], od >= 1")
+
+
 def validate_schedule(blocks, rooms, activity_params, where):
     """Plan dnia: bloki bez dziur od 00:00 do 24:00, znane pokoje, prawdopodobieństwa sumują się do 1,
     'away' (poza domem) ma pusty rozkład pokoi, a każdy inny blok niepusty."""
@@ -98,10 +145,11 @@ def validate(cfg):
     sim, house, scen = cfg["sim"], cfg["house"], cfg["scenario"]
     require(sim, SIM_KEYS, "sim.json")
     require(sim["noise"], NOISE_KEYS, "sim.json/noise")
+    validate_noise(sim["noise"], "sim.json/noise")
     require(sim["random_faults"], RANDOM_FAULT_KEYS, "sim.json/random_faults")
-    for fault in sim["random_faults"]["types"]:
-        if fault not in FAULT_TYPES:
-            raise ConfigError(f"sim.json/random_faults: nieznany typ awarii '{fault}'")
+    validate_random_faults(sim["random_faults"], "sim.json/random_faults")
+    if not is_int(sim["max_action_age_ticks"]) or sim["max_action_age_ticks"] < 0:
+        raise ConfigError("sim.json: max_action_age_ticks musi być liczbą całkowitą >= 0")
     require(sim["tariff"], TARIFF_KEYS, "sim.json/tariff")
     require(sim["physics"], PHYSICS_KEYS, "sim.json/physics")
 
@@ -135,9 +183,8 @@ def validate(cfg):
                 device, name = ROOM_STATE_DEVICE[key]
                 if not rooms[room_id][device]:
                     raise ConfigError(f"scenariusz/initial_state/{room_id}: pole '{key}', a pokój nie ma {name}")
-    for key in scen.get("noise", {}):
-        if key not in NOISE_KEYS:
-            raise ConfigError(f"scenariusz/noise: nieznany parametr '{key}'")
+    validate_noise(scen.get("noise", {}), "scenariusz/noise")
+    validate_random_faults(scen.get("random_faults", {}), "scenariusz/random_faults")
     for sid in scen.get("sensor_delay", {}):
         if not isinstance(scen["sensor_delay"][sid], int) or scen["sensor_delay"][sid] < 0:
             raise ConfigError(f"scenariusz/sensor_delay: opóźnienie '{sid}' musi być liczbą całkowitą >= 0")
@@ -192,7 +239,8 @@ def load(config_path, seed=None, scenario=None, tick_real_seconds=None):
 
     cfg = {"sim": sim, "house": read_json(sim["house"]), "scenario": read_json(sim["scenario"])}
     validate(cfg)
-    # Scenariusz może nadpisać parametry szumu (np. awaria_czujnika: delay_ticks = 2).
+    # Scenariusz może nadpisać parametry szumu (np. awaria_czujnika: delay_ticks = 2) i losowych awarii.
     # W zapisanym configu przebiegu widać już wartości, które obowiązywały.
     sim["noise"].update(cfg["scenario"].get("noise", {}))
+    sim["random_faults"].update(cfg["scenario"].get("random_faults", {}))
     return cfg

@@ -1,14 +1,20 @@
 """Awarie czujników i aktuatorów (sekcja 7.4 specyfikacji).
 
-Dwa źródła awarii:
+Trzy źródła awarii:
   * scenariusz (zdarzenie 'fault') - zawsze w tym samym miejscu i czasie,
-  * losowe (sim.json/random_faults) - domyślnie wyłączone (prob_per_tick = 0).
+  * losowe (random_faults w sim.json albo w scenariuszu) - domyślnie wyłączone (prob_per_tick = 0).
   * na żywo (or/sim/control, cmd "fault") - włączana przez operatora w trakcie przebiegu.
 Każdy początek i koniec awarii trafia do logu z polem source: "scenario", "random" albo "live".
 """
+import json
 
 SENSOR_FAULTS = ("sensor_freeze", "sensor_offline")
 ACTUATOR_FAULTS = ("actuator_stuck",)
+
+
+def name(x):
+    """Nazwa z wiadomości do powodu odrzucenia. Brak nazwy albo nie-tekst zapisujemy jak w JSON (null, 5)."""
+    return x if isinstance(x, str) else json.dumps(x, ensure_ascii=False)
 
 
 class Faults:
@@ -39,13 +45,13 @@ class Faults:
     def check_live(self, fault, target, duration_ticks):
         """Sprawdza awarię zleconą na żywo. Zwraca 'ok' albo powód odrzucenia."""
         if fault not in SENSOR_FAULTS + ACTUATOR_FAULTS:
-            return "unknown_fault"
+            return f"unknown_fault:{name(fault)}"
         if target not in self.targets["sensor" if fault in SENSOR_FAULTS else "actuator"]:
-            return "unknown_target"
+            return f"unknown_target:{name(target)}"
         if isinstance(duration_ticks, bool) or not isinstance(duration_ticks, int) or duration_ticks < 1:
-            return "invalid_value"
+            return "invalid_value:duration_ticks"
         if target in self.active:  # jedno urządzenie nie ma dwóch awarii naraz
-            return "target_busy"
+            return f"target_busy:{target}"
         return "ok"
 
     def step(self, tick):

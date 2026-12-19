@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { storeDecision, type Decision } from "./agent-decisions";
 import {
+  storeAgentMessage,
+  storeAgentStatus,
+  type AgentStatuses,
+  type Conversation,
+} from "./agent-messages";
+import {
   isSimulatorMessage,
   stateChanges,
   type ObservedEvent,
@@ -25,6 +31,8 @@ export function useSimulator() {
   const [readings, setReadings] = useState<Readings>({});
   const [clock, setClock] = useState<Clock | null>(null);
   const [decisions, setDecisions] = useState<Decision[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [agentStatuses, setAgentStatuses] = useState<AgentStatuses>({});
 
   useEffect(() => {
     const stream = new EventSource("/api/state");
@@ -40,6 +48,7 @@ export function useSimulator() {
       setClock(null);
       setReadings({});
       setDecisions([]);
+      setConversations([]);
     });
     stream.addEventListener("clock", (event: MessageEvent<string>) => {
       const next: unknown = JSON.parse(event.data);
@@ -47,6 +56,7 @@ export function useSimulator() {
       if (lastClock && (next.tick < lastClock.tick || Date.parse(next.sim_time) < Date.parse(lastClock.sim_time))) {
         setReadings({});
         setDecisions([]);
+        setConversations([]);
       }
       lastClock = next;
       setClock(next);
@@ -59,6 +69,15 @@ export function useSimulator() {
     stream.addEventListener("decision", (event: MessageEvent<string>) => {
       const next: unknown = JSON.parse(event.data);
       setDecisions((current) => storeDecision(current, next));
+    });
+    stream.addEventListener("agent_msg", (event: MessageEvent<string>) => {
+      const next: unknown = JSON.parse(event.data);
+      setConversations((current) => storeAgentMessage(current, next));
+    });
+    stream.addEventListener("agent_status", (event: MessageEvent<string>) => {
+      const next: unknown = JSON.parse(event.data);
+      const simTime = lastClock?.sim_time ?? previous.current?.sim_time ?? null;
+      setAgentStatuses((current) => storeAgentStatus(current, next, simTime));
     });
     stream.addEventListener("broker", (event: MessageEvent<string>) => {
       setBroker(JSON.parse(event.data));
@@ -103,5 +122,8 @@ export function useSimulator() {
     };
   }, []);
 
-  return { broker, message, receivedAt, stale, warning, events, readings, clock, decisions };
+  return {
+    broker, message, receivedAt, stale, warning, events, readings, clock, decisions,
+    conversations, agentStatuses,
+  };
 }

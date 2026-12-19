@@ -1,10 +1,84 @@
 {
   "decision_period_ticks": 5,
+  "policy": {"default": "rules", "command_agent": "rules", "coordinator": "rules"},
   "rule_agent": {
     "comfort_c": 22.0,
     "cold_below_c": 21.0,
     "eco_c": 18.0,
     "vacant_after_ticks": 30,
     "sensor_stale_ticks": 5
+  },
+  "mas": {
+    "reply_timeout_ticks": 2,
+    "suspect_ticks": 30,
+    "scenes_file": "config/scenes.json",
+    "commands_file": "config/commands.json",
+    "night_rooms": {
+      "pokoj_dziecka": {"from": "20:30", "to": "07:00"},
+      "sypialnia": {"from": "22:30", "to": "06:45"}
+    },
+    "beliefs": {
+      "stale_ticks": 8,
+      "offline_ticks": 10,
+      "temp_window": 7,
+      "freeze_repeats": 6,
+      "motion_if_occupied": 0.2,
+      "motion_if_sleeping": 0.02,
+      "motion_if_movie": 0.06,
+      "motion_if_empty": 0.01,
+      "move_prob_hall_quiet": 0.003,
+      "move_prob_hall_motion": 0.12,
+      "occupied_above": 0.7,
+      "empty_below": 0.2,
+      "inform_temp_change_c": 0.3
+    },
+    "device": {
+      "room_state_stale_ticks": 12,
+      "confirm_ticks": 4,
+      "confirm_give_up_ticks": 20,
+      "max_retries": 1,
+      "fault_backoff_ticks": 30,
+      "reject_backoff_ticks": 30
+    },
+    "heating": {
+      "comfort_c": {"day": 21.75, "evening": 22.5, "night": 20.0},
+      "periods": {"day": ["06:00", "17:00"], "evening": ["17:00", "22:00"], "night": ["22:00", "06:00"]},
+      "bedroom_night_c": 20.0,
+      "room_empty_c": 20.5,
+      "house_empty_c": 17.0,
+      "room_empty_after_ticks": 10,
+      "house_empty_after_ticks": 30,
+      "unknown_c": 21.0,
+      "frost_below_c": 14.0,
+      "frost_setpoint_c": 18.0,
+      "window_open_after_ticks": 3,
+      "window_open_c": 16.0,
+      "min_change_c": 0.25,
+      "manual_hold_ticks": 120
+    },
+    "light": {
+      "dark_below_lux": 80,
+      "comfort_brightness": 70,
+      "empty_after_ticks": 3,
+      "hall_night": {"from": "22:00", "to": "06:00", "brightness": 20, "off_after_ticks": 3}
+    },
+    "blinds": {
+      "open_from": "07:00",
+      "close_from": "17:30",
+      "overheat_above_c": 24.0,
+      "overheat_position": 40
+    },
+    "audio": {"empty_after_ticks": 10},
+    "coordinator": {
+      "collect_ticks": 1,
+      "claim_ttl_ticks": {"safety": 10, "command": 120, "comfort": 10, "energy": 5},
+      "release_empty_ticks": 30
+    },
+    "safety": {
+      "max_decision_age_ticks": 2,
+      "thermostat_c": [16, 26],
+      "night_thermostat_max_c": 24,
+      "occupied_min_c": 19.0
+    }
   }
 }

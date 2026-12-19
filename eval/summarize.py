@@ -7,25 +7,39 @@ nigdy z pomiarów, które widzą agenci.
 Metryki jednego przebiegu:
   command_accuracy_pct  trafność komend: % komend z polem expected, po których prawdziwy stan aktuatorów
                         zgadza się z oczekiwanym efektem najpóźniej po deadline_ticks krokach
-                        (z komendy, domyślnie 3)
+                        (z komendy, domyślnie 3), a przy polu hold_ticks utrzymuje się jeszcze przez tyle kroków
+  accuracy_<poziom>_pct to samo osobno dla komend prostych, naturalnych i potocznych (pole level w scenariuszu)
+  commands_already_ok   komendy, których oczekiwany stan panował już w chwili wypowiedzenia. Taka komenda nie sprawdza
+                        zrozumienia, więc im mniej, tym lepiej
   reaction_ticks        czas reakcji: kroki od komendy do pierwszej przyjętej akcji z poprawną wartością
-                        na aktuatorze z expected (średnia z komend, na które była taka akcja);
+                        na aktuatorze z expected (średnia z komend, na które była taka akcja). Szukamy przez
+                        REACTION_WINDOW kroków: późniejsza zgodna akcja to przypadek, a nie odpowiedź na komendę;
                         reaction_s to to samo w sekundach czasu rzeczywistego (tick_real_seconds)
   energy_kwh, cost_pln  energia i koszt z run_end; cost_pln_day przeliczony na dobę
   discomfort_min        dyskomfort termiczny: minuty-osoby, w których mieszkaniec jest w pokoju
                         z termostatem, a temperatura odbiega od jego pref_now_c o więcej niż --tol (1 °C)
   discomfort_pct        to samo jako % minut-osób spędzonych w pokojach z termostatem
   unwanted_actions      niepożądane akcje: przyjęte akcje sprzeczne z prawdziwym stanem, bez komendy
-                        w tym pokoju w ostatnich --command-window krokach:
+                        dotyczącej tego pokoju w ostatnich --command-window krokach:
                           - zgaszenie światła, gdy w pokoju jest ktoś, kto nie śpi,
                           - obniżenie nastawy w zajętym pokoju poniżej preferencji obecnych o więcej niż --tol
   actions, rejected, rejected_pct   liczba akcji agentów i odsetek odrzuconych (accepted: false)
   ineffective_actions   akcje przyjęte bez skutku (aktuator z awarią actuator_stuck)
   latency_ticks_mean    średnie opóźnienie akcji (krok zastosowania − tick z wiadomości agenta)
   faults                liczba awarii (start), osobno ze scenariusza, losowych i na żywo
+  agent_messages        wiadomości agent-agent (agent_msg)
+  conflicts             decyzje koordynatora z niepustym polem conflict: propozycja zderzyła się z innym ustaleniem
+  conflicts_ok_pct      % tych konfliktów rozstrzygniętych zgodnie z bezpieczeństwo > komenda > komfort > energia.
+                        Porównujemy tu sami priorytet z wiadomości proposal z priorytetem ustalenia. Remisów nie oceniamy,
+                        bo kolejność priorytetów ich nie rozstrzyga. Konfliktu, którego koordynator nie zgłosił, tu nie widać
+                        (pokaże go hold_ticks)
+  agent_failures        ile razy agent przestał działać (agent_status: online -> offline)
 
-Rozstrzyganie konfliktów i koszt LLM dojdą w fazach 3–4, gdy w logu będą wiadomości agent–agent
-i wywołania LLM.
+Pole expected komendy: {"<actuator_id>": wartość, ...}, a wartość to liczba, zakres [od, do], słownik pól
+albo {"change": [od, do]}, czyli zmiana względem stanu z chwili komendy („cieplej” znaczy co innego
+przy nastawie 21 i 23). Zmiana nie może wymagać wyjścia poza zakres urządzenia. Oprócz tego deadline_ticks i hold_ticks.
+
+Koszt LLM dojdzie w fazie 4. Logi z fazy 2 (bez wiadomości agentów) liczą się tak samo jak wcześniej.
 
 Użycie:
   python eval/summarize.py runs/seed1 runs/seed2 runs/seed3
@@ -48,7 +62,11 @@ from pathlib import Path
 
 DEFAULT_DEADLINE = 3          # slajd 07: stan zgodny z oczekiwanym w ciągu 3 kroków
 COMFORT_TOL_C = 1.0           # slajd 07: odchylenie od preferencji o więcej niż ±1 °C
+REACTION_WINDOW = 10          # najdalszy krok po komendzie, w którym akcję uznajemy za reakcję na nią
 COMMAND_WINDOW = 5            # tyle kroków po komendzie zmiana w pokoju nie jest „niepożądana”
+LEVELS = ("prosta", "naturalna", "potoczna")                  # trudność komendy (pole level w scenariuszu)
+PRIORITIES = ("safety", "command", "comfort", "energy")       # slajd 07, od najważniejszego
+SETPOINT_RANGE, PERCENT_RANGE = (16, 26), (0, 100)            # contracts/api.md
 
 # kolejność kolumn w tabelach; tylko liczby (średnia i odchylenie)
 NUMERIC = [
@@ -57,6 +75,8 @@ NUMERIC = [
     "discomfort_min", "discomfort_pct",
     "unwanted_actions", "actions", "rejected", "rejected_pct", "ineffective_actions", "latency_ticks_mean",
     "faults",
+    "accuracy_prosta_pct", "accuracy_naturalna_pct", "accuracy_potoczna_pct", "commands_already_ok",
+    "agent_messages", "conflicts", "conflicts_ok_pct", "agent_failures",
 ]
 
 
@@ -103,6 +123,18 @@ def matches(actual, spec):
     return actual == spec
 
 
+def resolve(spec, before, limits=PERCENT_RANGE):
+    """Zamienia {"change": [od, do]} na zwykły zakres, licząc od wartości sprzed komendy (before)."""
+    if not isinstance(spec, dict):
+        return spec
+    if set(spec) == {"change"}:
+        if before is None:
+            return [1, 0]  # nie ma urządzenia, więc nic nie spełni oczekiwania (pusty zakres)
+        low, high = limits
+        return [min(high, max(low, before + d)) for d in spec["change"]]
+    return {k: resolve(v, (before or {}).get(k)) for k, v in spec.items()}
+
+
 def actuator_value(room, kind):
     """Prawdziwa wartość aktuatora w stanie pokoju, w tej samej postaci co w expected."""
     if kind == "light":
@@ -115,7 +147,8 @@ def actuator_value(room, kind):
     if kind == "thermostat":
         return room.get("setpoint_c")
     if kind == "audio":
-        return room.get("audio")
+        audio = room.get("audio")
+        return {**audio, "volume": 0} if audio and not audio.get("on") else audio  # wyłączone = cisza
     return None
 
 
@@ -129,37 +162,57 @@ def value_after(room, kind, value):
     if kind in ("light", "audio") and isinstance(value, dict):
         base = dict(room["lamp"] if kind == "light" else (room.get("audio") or {}))
         base.update(value)
-        if kind == "light" and not base.get("on"):
-            base["brightness"] = 0
+        if not base.get("on"):
+            base["brightness" if kind == "light" else "volume"] = 0
         return base
     return value
 
 
 # ---------------------------------------------------------------------------- metryki
 
+def command_levels(events):
+    """Poziom trudności po treści komendy. Symulator nie zapisuje go przy komendzie, ale w run_start jest
+    cały scenariusz."""
+    start = next((e for e in events if e["type"] == "run_start"), {})
+    scenario = start.get("config", {}).get("scenario", {})
+    return {e["text"]: e["level"] for e in scenario.get("events", []) if e.get("type") == "command" and "level" in e}
+
+
+def command_rooms(cmd):
+    """Pokoje, których dotyczy komenda: ten, w którym padła, i te z expected („zgaś światło w całym domu”)."""
+    return {cmd.get("room")} | {split_actuator(a)[1] for a in cmd.get("expected") or {}}
+
+
 def commands(events, states, default_deadline):
     """Trafność i czas reakcji dla komend z oczekiwanym efektem."""
     actions = [e for e in events if e["type"] == "action" and e.get("accepted")]
+    levels = command_levels(events)
     results = []
     for cmd in events:
         if cmd["type"] != "user_command" or not cmd.get("expected") or not cmd.get("accepted", True):
             continue
         expected = dict(cmd["expected"])
         deadline = expected.pop("deadline_ticks", default_deadline)
+        hold = expected.pop("hold_ticks", 0)
         t0 = cmd["tick"]
+        now = states.get(t0)
+        if now:
+            expected = {act: resolve(spec, *_before(now, act)) for act, spec in expected.items()}
+
+        def fulfilled(t):
+            return t in states and all(_room_matches(states[t], act, spec) for act, spec in expected.items())
 
         # stan zgodny z oczekiwanym w którymkolwiek kroku po komendzie, najpóźniej t0 + deadline
-        ok_tick = None
-        for t in range(t0 + 1, t0 + deadline + 1):
-            st = states.get(t)
-            if st and all(_room_matches(st, act, spec) for act, spec in expected.items()):
-                ok_tick = t
-                break
+        ok_tick = next((t for t in range(t0 + 1, t0 + deadline + 1) if fulfilled(t)), None)
+        # ...i od tej chwili utrzymany (kroki po końcu przebiegu się nie liczą)
+        broken_tick = None
+        if ok_tick is not None:
+            broken_tick = next((t for t in range(ok_tick, ok_tick + hold + 1) if t in states and not fulfilled(t)), None)
 
         # pierwsza przyjęta akcja z poprawną wartością na którymś z oczekiwanych aktuatorów
         reaction = None
         for a in actions:
-            if a["tick"] <= t0 or a["actuator"] not in expected:
+            if not t0 < a["tick"] <= t0 + max(deadline, REACTION_WINDOW) or a["actuator"] not in expected:
                 continue
             kind, room = split_actuator(a["actuator"])
             before = states.get(a["tick"] - 1) or states.get(a["tick"])
@@ -169,9 +222,22 @@ def commands(events, states, default_deadline):
                     reaction = a["tick"] - t0
                     break
 
-        results.append({"tick": t0, "room": cmd.get("room"), "text": cmd.get("text_original", cmd.get("text")),
-                        "ok": ok_tick is not None, "ok_tick": ok_tick, "reaction_ticks": reaction})
+        text = cmd.get("text_original", cmd.get("text"))
+        results.append({"tick": t0, "room": cmd.get("room"), "text": text, "level": levels.get(text),
+                        "ok": ok_tick is not None and broken_tick is None, "ok_tick": ok_tick,
+                        "broken_tick": broken_tick, "already_ok": fulfilled(t0), "reaction_ticks": reaction})
     return results
+
+
+def _before(state, actuator_id):
+    """(wartość aktuatora w chwili komendy, jego zakres) dla resolve."""
+    kind, room = split_actuator(actuator_id)
+    value = actuator_value(state["rooms"][room], kind) if room in state["rooms"] else None
+    return value, SETPOINT_RANGE if kind == "thermostat" else PERCENT_RANGE
+
+
+def accuracy(cmds):
+    return 100.0 * sum(c["ok"] for c in cmds) / len(cmds) if cmds else None
 
 
 def _room_matches(state, actuator_id, spec):
@@ -200,7 +266,8 @@ def unwanted(events, states, tol, window):
     command_ticks = {}
     for e in events:
         if e["type"] == "user_command" and e.get("accepted", True):
-            command_ticks.setdefault(e.get("room"), []).append(e["tick"])
+            for room in command_rooms(e):
+                command_ticks.setdefault(room, []).append(e["tick"])
     found = []
     for a in events:
         if a["type"] != "action" or not a.get("accepted"):
@@ -226,6 +293,50 @@ def unwanted(events, states, tol, window):
             if value < r["setpoint_c"] and value < min(p["pref_now_c"] for p in people) - tol:
                 found.append({"tick": a["tick"], "actuator": a["actuator"], "why": "setpoint_below_pref"})
     return found
+
+
+def conflicts(events):
+    """Decyzje koordynatora o propozycjach, które zderzyły się z innym ustaleniem.
+
+    Priorytet propozycji bierzemy z wiadomości agenta urządzeń (proposal w tej samej rozmowie), a nie z tego,
+    co powtórzył koordynator. ok: True / False albo None, gdy priorytety są równe.
+    """
+    proposals, found = {}, []
+    for e in events:
+        msg = e.get("msg") if e["type"] == "agent_msg" else None
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if not isinstance(content, dict):
+            continue
+        key = (msg.get("conversation_id"), content.get("actuator_id"))
+        if content.get("type") == "proposal":
+            proposals[key] = content.get("priority")
+        elif content.get("type") == "decision" and isinstance(content.get("conflict"), dict):
+            proposed = proposals.get(key, content.get("priority"))
+            active = content["conflict"].get("priority")
+            accepted = msg.get("performative") == "accept"
+            if proposed not in PRIORITIES or active not in PRIORITIES:
+                ok = False  # bez znanych priorytetów decyzji nie da się obronić
+            elif proposed == active:
+                ok = None
+            else:
+                ok = accepted == (PRIORITIES.index(proposed) < PRIORITIES.index(active))
+            found.append({"tick": e["tick"], "actuator": content.get("actuator_id"), "proposed": proposed,
+                          "active": active, "accepted": accepted, "ok": ok})
+    return found
+
+
+def agent_failures(events):
+    """Przejścia online -> offline. Samo offline na początku to zachowany status z poprzedniego przebiegu."""
+    online, count = set(), 0
+    for e in events:
+        if e["type"] != "agent_status":
+            continue
+        if e.get("status") == "online":
+            online.add(e.get("agent_id"))
+        elif e.get("agent_id") in online:
+            online.remove(e["agent_id"])
+            count += 1
+    return count
 
 
 def metrics(events, tol=COMFORT_TOL_C, deadline=DEFAULT_DEADLINE, window=COMMAND_WINDOW):
@@ -256,9 +367,11 @@ def metrics(events, tol=COMFORT_TOL_C, deadline=DEFAULT_DEADLINE, window=COMMAND
     acts = [e for e in events if e["type"] == "action"]
     rejected = [a for a in acts if not a.get("accepted")]
     latencies = [a["latency_ticks"] for a in acts if a.get("latency_ticks") is not None]
-    reasons = {}
+    reasons, full_reasons = {}, {}  # kod sprzed dwukropka i pełny powód, np. out_of_range:setpoint
     for a in rejected:
-        reasons[a["reason"]] = reasons.get(a["reason"], 0) + 1
+        code = a["reason"].split(":")[0]
+        reasons[code] = reasons.get(code, 0) + 1
+        full_reasons[a["reason"]] = full_reasons.get(a["reason"], 0) + 1
 
     faults = [e for e in events if e["type"] == "fault" and e.get("phase") == "start"]
     fault_sources = {}
@@ -266,6 +379,10 @@ def metrics(events, tol=COMFORT_TOL_C, deadline=DEFAULT_DEADLINE, window=COMMAND
         fault_sources[f["source"]] = fault_sources.get(f["source"], 0) + 1
 
     bad_actions = unwanted(events, states, tol, window)
+    by_level = {lv: [c for c in cmds if c["level"] == lv] for lv in LEVELS}
+    messages = [e for e in events if e["type"] == "agent_msg"]
+    clashes = conflicts(events)
+    judged = [c for c in clashes if c["ok"] is not None]
 
     def mean(xs):
         return statistics.mean(xs) if xs else None
@@ -277,7 +394,7 @@ def metrics(events, tol=COMFORT_TOL_C, deadline=DEFAULT_DEADLINE, window=COMMAND
         "ticks": len(states),
         "agents": sorted({a["agent_id"] for a in acts if a.get("agent_id")}),
         "commands": len(cmds),
-        "command_accuracy_pct": 100.0 * sum(c["ok"] for c in cmds) / len(cmds) if cmds else None,
+        "command_accuracy_pct": accuracy(cmds),
         "reaction_ticks": mean(reactions),
         "reaction_s": mean(reactions) * tick_s if reactions else None,
         "energy_kwh": energy,
@@ -294,7 +411,14 @@ def metrics(events, tol=COMFORT_TOL_C, deadline=DEFAULT_DEADLINE, window=COMMAND
         "latency_ticks_mean": mean(latencies),
         "faults": len(faults),
         "faults_by_source": fault_sources,
-        "details": {"commands": cmds, "unwanted": bad_actions},
+        "commands_already_ok": sum(c["already_ok"] for c in cmds),
+        "commands_by_level": {lv: {"n": len(cs), "ok": sum(c["ok"] for c in cs)} for lv, cs in by_level.items() if cs},
+        **{f"accuracy_{lv}_pct": accuracy(cs) for lv, cs in by_level.items()},
+        "agent_messages": len(messages),
+        "conflicts": len(clashes),
+        "conflicts_ok_pct": 100.0 * sum(c["ok"] for c in judged) / len(judged) if judged else None,
+        "agent_failures": agent_failures(events),
+        "details": {"commands": cmds, "unwanted": bad_actions, "rejected_reasons": full_reasons, "conflicts": clashes},
     }
 
 

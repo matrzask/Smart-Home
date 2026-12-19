@@ -1,11 +1,14 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { AgentConversations } from "./components/agent-conversations";
 import { AgentDecisions } from "./components/agent-decisions";
+import { AgentsStrip } from "./components/agents-strip";
 import { SensorRoomDetails, SensorRoomTile } from "./components/sensor-display";
 import { Icon, type IconName } from "./components/ui-icon";
 import { useSimulator } from "@/lib/use-simulator";
 import { useMqttAction } from "@/lib/use-mqtt-action";
+import { hardNoise, normalNoise } from "@/lib/noise";
 import {
   faultNames,
   faultTypes,
@@ -129,9 +132,11 @@ function RoomTile({
 }
 
 export default function Home() {
-  const { broker, message, receivedAt, stale, warning, events, readings, clock, decisions } =
-    useSimulator();
-  const [journalView, setJournalView] = useState<"events" | "decisions">("events");
+  const {
+    broker, message, receivedAt, stale, warning, events, readings, clock, decisions,
+    conversations, agentStatuses,
+  } = useSimulator();
+  const [journalView, setJournalView] = useState<"events" | "decisions" | "conversations">("events");
   const [sensorMode, setSensorMode] = useState(false);
   const [selected, setSelected] = useState("salon");
   const [layer, setLayer] = useState("light");
@@ -397,6 +402,8 @@ export default function Home() {
           </article>
         </section>
 
+        <AgentsStrip statuses={agentStatuses} connected={broker.connected} />
+
         <div className="workspace-grid">
           <section className="panel house-panel" aria-labelledby="house-title">
             <div className="panel-header">
@@ -579,10 +586,17 @@ export default function Home() {
               <div className="segmented" role="group" aria-label="Widok dziennika">
                 <button type="button" aria-pressed={journalView === "events"} onClick={() => setJournalView("events")}>Zdarzenia</button>
                 <button type="button" aria-pressed={journalView === "decisions"} onClick={() => setJournalView("decisions")}>Decyzje agentów</button>
+                <button type="button" aria-pressed={journalView === "conversations"} onClick={() => setJournalView("conversations")}>Rozmowy agentów</button>
               </div>
             </div>
             <div className="journal-controls">
-              <p>{journalView === "events" ? "Zmiany zaobserwowane od otwarcia podglądu." : "Akcje agentów odebrane na żywo z MQTT."}</p>
+              <p>
+                {journalView === "events"
+                  ? "Zmiany zaobserwowane od otwarcia podglądu."
+                  : journalView === "decisions"
+                    ? "Akcje agentów odebrane na żywo z MQTT."
+                    : "Wiadomości między agentami, zgrupowane po rozmowie."}
+              </p>
               <label className="sr-only" htmlFor="event-room">
                 Filtruj wpisy według pokoju
               </label>
@@ -665,6 +679,7 @@ export default function Home() {
             </div>
             </div>
             {journalView === "decisions" && <AgentDecisions decisions={decisions} room={filter} />}
+            {journalView === "conversations" && <AgentConversations conversations={conversations} room={filter} />}
           </section>
         </div>
 
@@ -816,6 +831,21 @@ export default function Home() {
               <Icon name="alert" size={17} />
             </button>
           </form>
+          <div className="noise-buttons" role="group" aria-label="Szum czujników">
+            <span>Szum czujników w całym domu:</span>
+            <button type="button" className="control-button" disabled={controlsDisabled}
+              onClick={() => void sendFault("control", { cmd: "noise", params: hardNoise },
+                "Trudne warunki: polecenie przekazane do brokera. Działają od następnego kroku.")}>
+              <Icon name="alert" size={15} />
+              Trudne warunki
+            </button>
+            <button type="button" className="control-button" disabled={controlsDisabled}
+              onClick={() => void sendFault("control", { cmd: "noise", params: normalNoise },
+                "Normalne warunki: polecenie przekazane do brokera. Działają od następnego kroku.")}>
+              <Icon name="check" size={15} />
+              Normalne warunki
+            </button>
+          </div>
           {faultFeedback && (
             <p className={`controls-feedback ${faultFeedback.error ? "is-error" : ""}`}
               role={faultFeedback.error ? "alert" : "status"}>

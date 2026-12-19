@@ -1,0 +1,6609 @@
+{
+  "baseline": "mas",
+  "aggregate": {
+    "s1_dzien_roboczy": {
+      "mas": {
+        "stats": {
+          "command_accuracy_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "reaction_ticks": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "reaction_s": {
+            "n": 5,
+            "mean": 2.0,
+            "sd": 0.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "energy_kwh": {
+            "n": 5,
+            "mean": 109.1066,
+            "sd": 0.9391638834623072,
+            "min": 108.238,
+            "max": 110.516
+          },
+          "cost_pln": {
+            "n": 5,
+            "mean": 98.0848,
+            "sd": 0.6477427730202794,
+            "min": 97.35,
+            "max": 98.725
+          },
+          "cost_pln_day": {
+            "n": 5,
+            "mean": 98.0848,
+            "sd": 0.6477427730202794,
+            "min": 97.35,
+            "max": 98.725
+          },
+          "discomfort_min": {
+            "n": 5,
+            "mean": 572.2,
+            "sd": 54.65070905303974,
+            "min": 505,
+            "max": 631
+          },
+          "discomfort_pct": {
+            "n": 5,
+            "mean": 20.39928698752228,
+            "sd": 1.9483318735486543,
+            "min": 18.003565062388592,
+            "max": 22.49554367201426
+          },
+          "unwanted_actions": {
+            "n": 5,
+            "mean": 4.4,
+            "sd": 2.3021728866442674,
+            "min": 2,
+            "max": 8
+          },
+          "actions": {
+            "n": 5,
+            "mean": 145.8,
+            "sd": 9.731392500562292,
+            "min": 131,
+            "max": 155
+          },
+          "rejected": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "rejected_pct": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ineffective_actions": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "latency_ticks_mean": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "faults": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "accuracy_prosta_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_naturalna_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_potoczna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "commands_already_ok": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "agent_messages": {
+            "n": 5,
+            "mean": 2041.6,
+            "sd": 15.093044755780724,
+            "min": 2025,
+            "max": 2060
+          },
+          "conflicts": {
+            "n": 5,
+            "mean": 3.2,
+            "sd": 0.8366600265340756,
+            "min": 2,
+            "max": 4
+          },
+          "conflicts_ok_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "agent_failures": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    "s2_komendy_potoczne": {
+      "mas": {
+        "stats": {
+          "command_accuracy_pct": {
+            "n": 5,
+            "mean": 63.333333333333336,
+            "sd": 0.0,
+            "min": 63.333333333333336,
+            "max": 63.333333333333336
+          },
+          "reaction_ticks": {
+            "n": 5,
+            "mean": 1.16,
+            "sd": 0.16733200530681508,
+            "min": 1,
+            "max": 1.4
+          },
+          "reaction_s": {
+            "n": 5,
+            "mean": 2.32,
+            "sd": 0.33466401061363016,
+            "min": 2.0,
+            "max": 2.8
+          },
+          "energy_kwh": {
+            "n": 5,
+            "mean": 27.005,
+            "sd": 0.248726757708133,
+            "min": 26.648,
+            "max": 27.35
+          },
+          "cost_pln": {
+            "n": 5,
+            "mean": 27.985,
+            "sd": 0.23413350892172619,
+            "min": 27.647,
+            "max": 28.307
+          },
+          "cost_pln_day": {
+            "n": 5,
+            "mean": 111.93999999999998,
+            "sd": 0.9365340356868994,
+            "min": 110.588,
+            "max": 113.22799999999998
+          },
+          "discomfort_min": {
+            "n": 5,
+            "mean": 351.8,
+            "sd": 17.079227148791013,
+            "min": 331,
+            "max": 377
+          },
+          "discomfort_pct": {
+            "n": 5,
+            "mean": 33.49095290167905,
+            "sd": 1.5907419260654625,
+            "min": 31.523809523809526,
+            "max": 35.7345971563981
+          },
+          "unwanted_actions": {
+            "n": 5,
+            "mean": 1.4,
+            "sd": 0.8944271909999159,
+            "min": 0,
+            "max": 2
+          },
+          "actions": {
+            "n": 5,
+            "mean": 60.6,
+            "sd": 5.504543577809154,
+            "min": 55,
+            "max": 69
+          },
+          "rejected": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "rejected_pct": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ineffective_actions": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "latency_ticks_mean": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "faults": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "accuracy_prosta_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_naturalna_pct": {
+            "n": 5,
+            "mean": 80.0,
+            "sd": 0.0,
+            "min": 80.0,
+            "max": 80.0
+          },
+          "accuracy_potoczna_pct": {
+            "n": 5,
+            "mean": 10.0,
+            "sd": 0.0,
+            "min": 10.0,
+            "max": 10.0
+          },
+          "commands_already_ok": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "agent_messages": {
+            "n": 5,
+            "mean": 618.8,
+            "sd": 13.827508813954884,
+            "min": 605,
+            "max": 639
+          },
+          "conflicts": {
+            "n": 5,
+            "mean": 5.2,
+            "sd": 0.4472135954999579,
+            "min": 5,
+            "max": 6
+          },
+          "conflicts_ok_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "agent_failures": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    "s3_konflikt_priorytetow": {
+      "mas": {
+        "stats": {
+          "command_accuracy_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "reaction_ticks": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "reaction_s": {
+            "n": 5,
+            "mean": 2.0,
+            "sd": 0.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "energy_kwh": {
+            "n": 5,
+            "mean": 31.7794,
+            "sd": 0.15360110676684585,
+            "min": 31.607,
+            "max": 31.968
+          },
+          "cost_pln": {
+            "n": 5,
+            "mean": 26.8444,
+            "sd": 0.09165860570617478,
+            "min": 26.74,
+            "max": 26.973
+          },
+          "cost_pln_day": {
+            "n": 5,
+            "mean": 107.37759999999999,
+            "sd": 0.36663442282469627,
+            "min": 106.96,
+            "max": 107.89199999999998
+          },
+          "discomfort_min": {
+            "n": 5,
+            "mean": 328.2,
+            "sd": 6.496152707564686,
+            "min": 318,
+            "max": 334
+          },
+          "discomfort_pct": {
+            "n": 5,
+            "mean": 30.38888888888889,
+            "sd": 0.6014956210708049,
+            "min": 29.444444444444443,
+            "max": 30.925925925925927
+          },
+          "unwanted_actions": {
+            "n": 5,
+            "mean": 1.2,
+            "sd": 0.4472135954999579,
+            "min": 1,
+            "max": 2
+          },
+          "actions": {
+            "n": 5,
+            "mean": 33.6,
+            "sd": 3.5071355833500366,
+            "min": 28,
+            "max": 37
+          },
+          "rejected": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "rejected_pct": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ineffective_actions": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "latency_ticks_mean": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "faults": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "accuracy_prosta_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_naturalna_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_potoczna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "commands_already_ok": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "agent_messages": {
+            "n": 5,
+            "mean": 554.4,
+            "sd": 9.181503144910424,
+            "min": 543,
+            "max": 568
+          },
+          "conflicts": {
+            "n": 5,
+            "mean": 9.6,
+            "sd": 1.140175425099138,
+            "min": 8,
+            "max": 11
+          },
+          "conflicts_ok_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "agent_failures": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    "s4_zaklocenia": {
+      "mas": {
+        "stats": {
+          "command_accuracy_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "reaction_ticks": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "reaction_s": {
+            "n": 5,
+            "mean": 2.0,
+            "sd": 0.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "energy_kwh": {
+            "n": 5,
+            "mean": 111.9736,
+            "sd": 1.4175952525315523,
+            "min": 110.653,
+            "max": 114.178
+          },
+          "cost_pln": {
+            "n": 5,
+            "mean": 100.3968,
+            "sd": 1.8093304562738135,
+            "min": 98.337,
+            "max": 103.266
+          },
+          "cost_pln_day": {
+            "n": 5,
+            "mean": 100.3968,
+            "sd": 1.8093304562738122,
+            "min": 98.337,
+            "max": 103.266
+          },
+          "discomfort_min": {
+            "n": 5,
+            "mean": 600.2,
+            "sd": 73.56425762556161,
+            "min": 512,
+            "max": 709
+          },
+          "discomfort_pct": {
+            "n": 5,
+            "mean": 21.397504456327987,
+            "sd": 2.6226116800556722,
+            "min": 18.25311942959002,
+            "max": 25.276292335115865
+          },
+          "unwanted_actions": {
+            "n": 5,
+            "mean": 4.6,
+            "sd": 1.140175425099138,
+            "min": 3,
+            "max": 6
+          },
+          "actions": {
+            "n": 5,
+            "mean": 194,
+            "sd": 13.619838471876236,
+            "min": 181,
+            "max": 217
+          },
+          "rejected": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "rejected_pct": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ineffective_actions": {
+            "n": 5,
+            "mean": 10.4,
+            "sd": 1.140175425099138,
+            "min": 9,
+            "max": 12
+          },
+          "latency_ticks_mean": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "faults": {
+            "n": 5,
+            "mean": 5,
+            "sd": 0.0,
+            "min": 5,
+            "max": 5
+          },
+          "accuracy_prosta_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_naturalna_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "accuracy_potoczna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "commands_already_ok": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "agent_messages": {
+            "n": 5,
+            "mean": 2497,
+            "sd": 14.89966442575134,
+            "min": 2478,
+            "max": 2518
+          },
+          "conflicts": {
+            "n": 5,
+            "mean": 1.6,
+            "sd": 0.8944271909999159,
+            "min": 0,
+            "max": 2
+          },
+          "conflicts_ok_pct": {
+            "n": 4,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "agent_failures": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    "wieczor_filmowy": {
+      "mas": {
+        "stats": {
+          "command_accuracy_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "reaction_ticks": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "reaction_s": {
+            "n": 5,
+            "mean": 2.0,
+            "sd": 0.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "energy_kwh": {
+            "n": 5,
+            "mean": 25.8288,
+            "sd": 0.1572599758361937,
+            "min": 25.706,
+            "max": 26.1
+          },
+          "cost_pln": {
+            "n": 5,
+            "mean": 26.9448,
+            "sd": 0.2625103807471246,
+            "min": 26.651,
+            "max": 27.338
+          },
+          "cost_pln_day": {
+            "n": 5,
+            "mean": 107.7792,
+            "sd": 1.050041522988496,
+            "min": 106.60400000000001,
+            "max": 109.352
+          },
+          "discomfort_min": {
+            "n": 5,
+            "mean": 221.6,
+            "sd": 16.195678435928517,
+            "min": 201,
+            "max": 240
+          },
+          "discomfort_pct": {
+            "n": 5,
+            "mean": 21.0952930239348,
+            "sd": 1.5160832703482634,
+            "min": 19.23444976076555,
+            "max": 22.79202279202279
+          },
+          "unwanted_actions": {
+            "n": 5,
+            "mean": 1.4,
+            "sd": 0.8944271909999159,
+            "min": 0,
+            "max": 2
+          },
+          "actions": {
+            "n": 5,
+            "mean": 48.4,
+            "sd": 10.406728592598157,
+            "min": 36,
+            "max": 61
+          },
+          "rejected": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "rejected_pct": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ineffective_actions": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "latency_ticks_mean": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "faults": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "accuracy_prosta_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "accuracy_naturalna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "accuracy_potoczna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "commands_already_ok": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "agent_messages": {
+            "n": 5,
+            "mean": 560.4,
+            "sd": 17.18429515575195,
+            "min": 536,
+            "max": 583
+          },
+          "conflicts": {
+            "n": 5,
+            "mean": 1.4,
+            "sd": 1.51657508881031,
+            "min": 0,
+            "max": 4
+          },
+          "conflicts_ok_pct": {
+            "n": 4,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "agent_failures": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    "awaria_czujnika": {
+      "mas": {
+        "stats": {
+          "command_accuracy_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "reaction_ticks": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "reaction_s": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "energy_kwh": {
+            "n": 5,
+            "mean": 30.377,
+            "sd": 0.19293003913336046,
+            "min": 30.099,
+            "max": 30.576
+          },
+          "cost_pln": {
+            "n": 5,
+            "mean": 32.2224,
+            "sd": 0.18972163819659613,
+            "min": 31.95,
+            "max": 32.412
+          },
+          "cost_pln_day": {
+            "n": 5,
+            "mean": 110.4768,
+            "sd": 0.6504741881026125,
+            "min": 109.54285714285714,
+            "max": 111.12685714285713
+          },
+          "discomfort_min": {
+            "n": 5,
+            "mean": 222.8,
+            "sd": 42.70480066690395,
+            "min": 178,
+            "max": 272
+          },
+          "discomfort_pct": {
+            "n": 5,
+            "mean": 19.450156277277628,
+            "sd": 3.716885341419852,
+            "min": 15.600350569675722,
+            "max": 23.61111111111111
+          },
+          "unwanted_actions": {
+            "n": 5,
+            "mean": 4,
+            "sd": 1.8708286933869707,
+            "min": 1,
+            "max": 6
+          },
+          "actions": {
+            "n": 5,
+            "mean": 67.2,
+            "sd": 13.065221008463652,
+            "min": 51,
+            "max": 82
+          },
+          "rejected": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "rejected_pct": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ineffective_actions": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "latency_ticks_mean": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          },
+          "faults": {
+            "n": 5,
+            "mean": 2,
+            "sd": 0.0,
+            "min": 2,
+            "max": 2
+          },
+          "accuracy_prosta_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "accuracy_naturalna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "accuracy_potoczna_pct": {
+            "n": 0,
+            "mean": null,
+            "sd": null,
+            "min": null,
+            "max": null
+          },
+          "commands_already_ok": {
+            "n": 5,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "agent_messages": {
+            "n": 5,
+            "mean": 655.2,
+            "sd": 20.12958022413781,
+            "min": 634,
+            "max": 684
+          },
+          "conflicts": {
+            "n": 5,
+            "mean": 1.6,
+            "sd": 1.3416407864998738,
+            "min": 1,
+            "max": 4
+          },
+          "conflicts_ok_pct": {
+            "n": 5,
+            "mean": 100.0,
+            "sd": 0.0,
+            "min": 100.0,
+            "max": 100.0
+          },
+          "agent_failures": {
+            "n": 5,
+            "mean": 1,
+            "sd": 0.0,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "run_id": "s1_dzien_roboczy_mas_s1",
+      "scenario": "s1_dzien_roboczy",
+      "seed": 1,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 108.254,
+      "cost_pln": 97.35,
+      "cost_pln_day": 97.35,
+      "discomfort_min": 631,
+      "discomfort_pct": 22.49554367201426,
+      "unwanted_actions": 4,
+      "actions": 146,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2033,
+      "conflicts": 2,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 726,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 806,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 806,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 886,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 77,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 92,
+            "actuator": "light_sypialnia",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s1_dzien_roboczy_mas_s2",
+      "scenario": "s1_dzien_roboczy",
+      "seed": 2,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 110.516,
+      "cost_pln": 98.7,
+      "cost_pln_day": 98.7,
+      "discomfort_min": 505,
+      "discomfort_pct": 18.003565062388592,
+      "unwanted_actions": 5,
+      "actions": 155,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2060,
+      "conflicts": 3,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 726,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 811,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 826,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 866,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 946,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 42,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 52,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 112,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s1_dzien_roboczy_mas_s3",
+      "scenario": "s1_dzien_roboczy",
+      "seed": 3,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 109.339,
+      "cost_pln": 98.725,
+      "cost_pln_day": 98.725,
+      "discomfort_min": 525,
+      "discomfort_pct": 18.71657754010695,
+      "unwanted_actions": 8,
+      "actions": 131,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2025,
+      "conflicts": 3,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 27,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 62,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 601,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 626,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 646,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 666,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 711,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 986,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 47,
+            "actuator": "light_lazienka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 102,
+            "actuator": "light_lazienka",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s1_dzien_roboczy_mas_s4",
+      "scenario": "s1_dzien_roboczy",
+      "seed": 4,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 108.238,
+      "cost_pln": 98.152,
+      "cost_pln_day": 98.152,
+      "discomfort_min": 590,
+      "discomfort_pct": 21.033868092691623,
+      "unwanted_actions": 3,
+      "actions": 143,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2035,
+      "conflicts": 4,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 621,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 651,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 916,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "thermostat_lazienka",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 92,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 117,
+            "actuator": "audio_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s1_dzien_roboczy_mas_s5",
+      "scenario": "s1_dzien_roboczy",
+      "seed": 5,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 109.186,
+      "cost_pln": 97.497,
+      "cost_pln_day": 97.497,
+      "discomfort_min": 610,
+      "discomfort_pct": 21.74688057040998,
+      "unwanted_actions": 2,
+      "actions": 154,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2055,
+      "conflicts": 4,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 786,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 936,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 67,
+            "actuator": "thermostat_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 82,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 97,
+            "actuator": "light_sypialnia",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s2_komendy_potoczne_mas_s1",
+      "scenario": "s2_komendy_potoczne",
+      "seed": 1,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 30,
+      "command_accuracy_pct": 63.333333333333336,
+      "reaction_ticks": 1.4,
+      "reaction_s": 2.8,
+      "energy_kwh": 26.989,
+      "cost_pln": 28.014,
+      "cost_pln_day": 112.05599999999998,
+      "discomfort_min": 345,
+      "discomfort_pct": 32.763532763532766,
+      "unwanted_actions": 1,
+      "actions": 55,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 10,
+          "ok": 10
+        },
+        "naturalna": {
+          "n": 10,
+          "ok": 8
+        },
+        "potoczna": {
+          "n": 10,
+          "ok": 1
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 80.0,
+      "accuracy_potoczna_pct": 10.0,
+      "agent_messages": 605,
+      "conflicts": 5,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 4,
+            "room": "salon",
+            "text": "Wyłącz radio w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 5,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 11,
+            "room": "pokoj_dziecka",
+            "text": "Włącz muzykę",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 12,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 17,
+            "room": "salon",
+            "text": "Sąsiedzi zaglądają nam do okien",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 24,
+            "room": "salon",
+            "text": "Zasłoń rolety w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 26,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 33,
+            "room": "salon",
+            "text": "Ustaw światło na 60 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 34,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 46,
+            "room": "salon",
+            "text": "Zimno mi tutaj",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Przydałoby się więcej światła nad blatem",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 61,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 20 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 62,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 69,
+            "room": "pokoj_dziecka",
+            "text": "Odsłoń mi okno, chcę zobaczyć, czy pada śnieg",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 70,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 78,
+            "room": "kuchnia",
+            "text": "Puść mi wiadomości do gotowania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 79,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 87,
+            "room": "salon",
+            "text": "Trochę za jasno",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 98,
+            "room": "kuchnia",
+            "text": "Gorąco tu jak w piecu",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 107,
+            "room": "pokoj_dziecka",
+            "text": "Możesz trochę przyciszyć muzykę? Odrabiam lekcje",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 108,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 116,
+            "room": "salon",
+            "text": "Włącz światło w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 117,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 124,
+            "room": "kuchnia",
+            "text": "Nagrzej łazienkę do dwudziestu czterech stopni, będę kąpać małego",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 133,
+            "room": "kuchnia",
+            "text": "Podnieś rolety w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 135,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 142,
+            "room": "salon",
+            "text": "Zrób klimat do filmu",
+            "level": "potoczna",
+            "ok": true,
+            "ok_tick": 143,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 156,
+            "room": "salon",
+            "text": "Nie słyszę, co oni mówią",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 188,
+            "room": "pokoj_dziecka",
+            "text": "Może być już trochę ciemniej, mały zasypia",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 189,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 206,
+            "room": "pokoj_dziecka",
+            "text": "Zgaś światło",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 207,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 223,
+            "room": "salon",
+            "text": "Ustaw u małego dwadzieścia stopni na noc",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 235,
+            "room": "salon",
+            "text": "Ciszej, bo obudzimy małego",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 236,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 252,
+            "room": "salon",
+            "text": "Koniec filmu, a tu ciemno jak w jaskini",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 9
+          },
+          {
+            "tick": 260,
+            "room": "salon",
+            "text": "Wyłącz dźwięk w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 261,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 279,
+            "room": "sypialnia",
+            "text": "Zrób tu trochę chłodniej do spania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 280,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 288,
+            "room": "salon",
+            "text": "Oczy mnie bolą od tej lampy",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 297,
+            "room": "sypialnia",
+            "text": "Do czytania wystarczy mi mała lampka",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 316,
+            "room": "kuchnia",
+            "text": "Wyłącz wszystko oprócz kuchni",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 327,
+            "room": "kuchnia",
+            "text": "Ustaw temperaturę w salonie na 17 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 328,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 349,
+            "room": "kuchnia",
+            "text": "Idę spać, pogaś światła w całym domu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 350,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 336,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "blinds_sypialnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 72,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s2_komendy_potoczne_mas_s2",
+      "scenario": "s2_komendy_potoczne",
+      "seed": 2,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 30,
+      "command_accuracy_pct": 63.333333333333336,
+      "reaction_ticks": 1.2,
+      "reaction_s": 2.4,
+      "energy_kwh": 27.032,
+      "cost_pln": 27.964,
+      "cost_pln_day": 111.856,
+      "discomfort_min": 377,
+      "discomfort_pct": 35.7345971563981,
+      "unwanted_actions": 2,
+      "actions": 63,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 10,
+          "ok": 10
+        },
+        "naturalna": {
+          "n": 10,
+          "ok": 8
+        },
+        "potoczna": {
+          "n": 10,
+          "ok": 1
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 80.0,
+      "accuracy_potoczna_pct": 10.0,
+      "agent_messages": 624,
+      "conflicts": 5,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 4,
+            "room": "salon",
+            "text": "Wyłącz radio w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 5,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 11,
+            "room": "pokoj_dziecka",
+            "text": "Włącz muzykę",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 12,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 17,
+            "room": "salon",
+            "text": "Sąsiedzi zaglądają nam do okien",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 24,
+            "room": "salon",
+            "text": "Zasłoń rolety w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 26,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 33,
+            "room": "salon",
+            "text": "Ustaw światło na 60 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 34,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 46,
+            "room": "salon",
+            "text": "Zimno mi tutaj",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Przydałoby się więcej światła nad blatem",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 61,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 20 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 62,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 69,
+            "room": "pokoj_dziecka",
+            "text": "Odsłoń mi okno, chcę zobaczyć, czy pada śnieg",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 70,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 78,
+            "room": "kuchnia",
+            "text": "Puść mi wiadomości do gotowania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 79,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 87,
+            "room": "salon",
+            "text": "Trochę za jasno",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 98,
+            "room": "kuchnia",
+            "text": "Gorąco tu jak w piecu",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 107,
+            "room": "pokoj_dziecka",
+            "text": "Możesz trochę przyciszyć muzykę? Odrabiam lekcje",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 108,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 116,
+            "room": "salon",
+            "text": "Włącz światło w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 117,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 124,
+            "room": "kuchnia",
+            "text": "Nagrzej łazienkę do dwudziestu czterech stopni, będę kąpać małego",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 133,
+            "room": "kuchnia",
+            "text": "Podnieś rolety w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 135,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 142,
+            "room": "salon",
+            "text": "Zrób klimat do filmu",
+            "level": "potoczna",
+            "ok": true,
+            "ok_tick": 143,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 156,
+            "room": "salon",
+            "text": "Nie słyszę, co oni mówią",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 188,
+            "room": "pokoj_dziecka",
+            "text": "Może być już trochę ciemniej, mały zasypia",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 189,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 206,
+            "room": "pokoj_dziecka",
+            "text": "Zgaś światło",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 207,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 223,
+            "room": "salon",
+            "text": "Ustaw u małego dwadzieścia stopni na noc",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 235,
+            "room": "salon",
+            "text": "Ciszej, bo obudzimy małego",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 236,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 252,
+            "room": "salon",
+            "text": "Koniec filmu, a tu ciemno jak w jaskini",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 260,
+            "room": "salon",
+            "text": "Wyłącz dźwięk w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 261,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 279,
+            "room": "sypialnia",
+            "text": "Zrób tu trochę chłodniej do spania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 280,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 288,
+            "room": "salon",
+            "text": "Oczy mnie bolą od tej lampy",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 297,
+            "room": "sypialnia",
+            "text": "Do czytania wystarczy mi mała lampka",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 316,
+            "room": "kuchnia",
+            "text": "Wyłącz wszystko oprócz kuchni",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 5
+          },
+          {
+            "tick": 327,
+            "room": "kuchnia",
+            "text": "Ustaw temperaturę w salonie na 17 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 328,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 349,
+            "room": "kuchnia",
+            "text": "Idę spać, pogaś światła w całym domu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 350,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 211,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 336,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "blinds_sypialnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 72,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s2_komendy_potoczne_mas_s3",
+      "scenario": "s2_komendy_potoczne",
+      "seed": 3,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 30,
+      "command_accuracy_pct": 63.333333333333336,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 27.35,
+      "cost_pln": 28.307,
+      "cost_pln_day": 113.22799999999998,
+      "discomfort_min": 358,
+      "discomfort_pct": 34.25837320574163,
+      "unwanted_actions": 2,
+      "actions": 58,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 10,
+          "ok": 10
+        },
+        "naturalna": {
+          "n": 10,
+          "ok": 8
+        },
+        "potoczna": {
+          "n": 10,
+          "ok": 1
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 80.0,
+      "accuracy_potoczna_pct": 10.0,
+      "agent_messages": 619,
+      "conflicts": 5,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 4,
+            "room": "salon",
+            "text": "Wyłącz radio w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 5,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 11,
+            "room": "pokoj_dziecka",
+            "text": "Włącz muzykę",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 12,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 17,
+            "room": "salon",
+            "text": "Sąsiedzi zaglądają nam do okien",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 24,
+            "room": "salon",
+            "text": "Zasłoń rolety w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 26,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 33,
+            "room": "salon",
+            "text": "Ustaw światło na 60 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 34,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 46,
+            "room": "salon",
+            "text": "Zimno mi tutaj",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Przydałoby się więcej światła nad blatem",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 61,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 20 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 62,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 69,
+            "room": "pokoj_dziecka",
+            "text": "Odsłoń mi okno, chcę zobaczyć, czy pada śnieg",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 70,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 78,
+            "room": "kuchnia",
+            "text": "Puść mi wiadomości do gotowania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 79,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 87,
+            "room": "salon",
+            "text": "Trochę za jasno",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 98,
+            "room": "kuchnia",
+            "text": "Gorąco tu jak w piecu",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 107,
+            "room": "pokoj_dziecka",
+            "text": "Możesz trochę przyciszyć muzykę? Odrabiam lekcje",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 108,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 116,
+            "room": "salon",
+            "text": "Włącz światło w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 117,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 124,
+            "room": "kuchnia",
+            "text": "Nagrzej łazienkę do dwudziestu czterech stopni, będę kąpać małego",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 133,
+            "room": "kuchnia",
+            "text": "Podnieś rolety w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 135,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 142,
+            "room": "salon",
+            "text": "Zrób klimat do filmu",
+            "level": "potoczna",
+            "ok": true,
+            "ok_tick": 143,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 156,
+            "room": "salon",
+            "text": "Nie słyszę, co oni mówią",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 188,
+            "room": "pokoj_dziecka",
+            "text": "Może być już trochę ciemniej, mały zasypia",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 189,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 206,
+            "room": "pokoj_dziecka",
+            "text": "Zgaś światło",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 207,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 223,
+            "room": "salon",
+            "text": "Ustaw u małego dwadzieścia stopni na noc",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 235,
+            "room": "salon",
+            "text": "Ciszej, bo obudzimy małego",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 236,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 252,
+            "room": "salon",
+            "text": "Koniec filmu, a tu ciemno jak w jaskini",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 260,
+            "room": "salon",
+            "text": "Wyłącz dźwięk w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 261,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 279,
+            "room": "sypialnia",
+            "text": "Zrób tu trochę chłodniej do spania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 280,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 288,
+            "room": "salon",
+            "text": "Oczy mnie bolą od tej lampy",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 297,
+            "room": "sypialnia",
+            "text": "Do czytania wystarczy mi mała lampka",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 316,
+            "room": "kuchnia",
+            "text": "Wyłącz wszystko oprócz kuchni",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 327,
+            "room": "kuchnia",
+            "text": "Ustaw temperaturę w salonie na 17 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 328,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 349,
+            "room": "kuchnia",
+            "text": "Idę spać, pogaś światła w całym domu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 350,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 306,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 336,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "blinds_sypialnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 72,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s2_komendy_potoczne_mas_s4",
+      "scenario": "s2_komendy_potoczne",
+      "seed": 4,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 30,
+      "command_accuracy_pct": 63.333333333333336,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 27.006,
+      "cost_pln": 27.993,
+      "cost_pln_day": 111.972,
+      "discomfort_min": 348,
+      "discomfort_pct": 33.17445185891325,
+      "unwanted_actions": 2,
+      "actions": 69,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 10,
+          "ok": 10
+        },
+        "naturalna": {
+          "n": 10,
+          "ok": 8
+        },
+        "potoczna": {
+          "n": 10,
+          "ok": 1
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 80.0,
+      "accuracy_potoczna_pct": 10.0,
+      "agent_messages": 639,
+      "conflicts": 6,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 4,
+            "room": "salon",
+            "text": "Wyłącz radio w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 5,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 11,
+            "room": "pokoj_dziecka",
+            "text": "Włącz muzykę",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 12,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 17,
+            "room": "salon",
+            "text": "Sąsiedzi zaglądają nam do okien",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 24,
+            "room": "salon",
+            "text": "Zasłoń rolety w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 26,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 33,
+            "room": "salon",
+            "text": "Ustaw światło na 60 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 34,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 46,
+            "room": "salon",
+            "text": "Zimno mi tutaj",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Przydałoby się więcej światła nad blatem",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 61,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 20 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 62,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 69,
+            "room": "pokoj_dziecka",
+            "text": "Odsłoń mi okno, chcę zobaczyć, czy pada śnieg",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 70,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 78,
+            "room": "kuchnia",
+            "text": "Puść mi wiadomości do gotowania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 79,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 87,
+            "room": "salon",
+            "text": "Trochę za jasno",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 98,
+            "room": "kuchnia",
+            "text": "Gorąco tu jak w piecu",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 107,
+            "room": "pokoj_dziecka",
+            "text": "Możesz trochę przyciszyć muzykę? Odrabiam lekcje",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 108,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 116,
+            "room": "salon",
+            "text": "Włącz światło w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 117,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 124,
+            "room": "kuchnia",
+            "text": "Nagrzej łazienkę do dwudziestu czterech stopni, będę kąpać małego",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 133,
+            "room": "kuchnia",
+            "text": "Podnieś rolety w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 135,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 142,
+            "room": "salon",
+            "text": "Zrób klimat do filmu",
+            "level": "potoczna",
+            "ok": true,
+            "ok_tick": 143,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 156,
+            "room": "salon",
+            "text": "Nie słyszę, co oni mówią",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 188,
+            "room": "pokoj_dziecka",
+            "text": "Może być już trochę ciemniej, mały zasypia",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 189,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 206,
+            "room": "pokoj_dziecka",
+            "text": "Zgaś światło",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 207,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 223,
+            "room": "salon",
+            "text": "Ustaw u małego dwadzieścia stopni na noc",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 235,
+            "room": "salon",
+            "text": "Ciszej, bo obudzimy małego",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 236,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 252,
+            "room": "salon",
+            "text": "Koniec filmu, a tu ciemno jak w jaskini",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 260,
+            "room": "salon",
+            "text": "Wyłącz dźwięk w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 261,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 279,
+            "room": "sypialnia",
+            "text": "Zrób tu trochę chłodniej do spania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 280,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 288,
+            "room": "salon",
+            "text": "Oczy mnie bolą od tej lampy",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 297,
+            "room": "sypialnia",
+            "text": "Do czytania wystarczy mi mała lampka",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 316,
+            "room": "kuchnia",
+            "text": "Wyłącz wszystko oprócz kuchni",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 327,
+            "room": "kuchnia",
+            "text": "Ustaw temperaturę w salonie na 17 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 328,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 349,
+            "room": "kuchnia",
+            "text": "Idę spać, pogaś światła w całym domu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 350,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 211,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 271,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "blinds_sypialnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 52,
+            "actuator": "light_lazienka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 72,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s2_komendy_potoczne_mas_s5",
+      "scenario": "s2_komendy_potoczne",
+      "seed": 5,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 30,
+      "command_accuracy_pct": 63.333333333333336,
+      "reaction_ticks": 1.2,
+      "reaction_s": 2.4,
+      "energy_kwh": 26.648,
+      "cost_pln": 27.647,
+      "cost_pln_day": 110.588,
+      "discomfort_min": 331,
+      "discomfort_pct": 31.523809523809526,
+      "unwanted_actions": 0,
+      "actions": 58,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 10,
+          "ok": 10
+        },
+        "naturalna": {
+          "n": 10,
+          "ok": 8
+        },
+        "potoczna": {
+          "n": 10,
+          "ok": 1
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 80.0,
+      "accuracy_potoczna_pct": 10.0,
+      "agent_messages": 607,
+      "conflicts": 5,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 4,
+            "room": "salon",
+            "text": "Wyłącz radio w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 5,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 11,
+            "room": "pokoj_dziecka",
+            "text": "Włącz muzykę",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 12,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 17,
+            "room": "salon",
+            "text": "Sąsiedzi zaglądają nam do okien",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 24,
+            "room": "salon",
+            "text": "Zasłoń rolety w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 26,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 33,
+            "room": "salon",
+            "text": "Ustaw światło na 60 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 34,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 46,
+            "room": "salon",
+            "text": "Zimno mi tutaj",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Przydałoby się więcej światła nad blatem",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 61,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 20 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 62,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 69,
+            "room": "pokoj_dziecka",
+            "text": "Odsłoń mi okno, chcę zobaczyć, czy pada śnieg",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 70,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 78,
+            "room": "kuchnia",
+            "text": "Puść mi wiadomości do gotowania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 79,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 87,
+            "room": "salon",
+            "text": "Trochę za jasno",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 98,
+            "room": "kuchnia",
+            "text": "Gorąco tu jak w piecu",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 107,
+            "room": "pokoj_dziecka",
+            "text": "Możesz trochę przyciszyć muzykę? Odrabiam lekcje",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 108,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 116,
+            "room": "salon",
+            "text": "Włącz światło w sypialni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 117,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 124,
+            "room": "kuchnia",
+            "text": "Nagrzej łazienkę do dwudziestu czterech stopni, będę kąpać małego",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 133,
+            "room": "kuchnia",
+            "text": "Podnieś rolety w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 135,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 142,
+            "room": "salon",
+            "text": "Zrób klimat do filmu",
+            "level": "potoczna",
+            "ok": true,
+            "ok_tick": 143,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 156,
+            "room": "salon",
+            "text": "Nie słyszę, co oni mówią",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 188,
+            "room": "pokoj_dziecka",
+            "text": "Może być już trochę ciemniej, mały zasypia",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 189,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 206,
+            "room": "pokoj_dziecka",
+            "text": "Zgaś światło",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 207,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 223,
+            "room": "salon",
+            "text": "Ustaw u małego dwadzieścia stopni na noc",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 235,
+            "room": "salon",
+            "text": "Ciszej, bo obudzimy małego",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 236,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 252,
+            "room": "salon",
+            "text": "Koniec filmu, a tu ciemno jak w jaskini",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 260,
+            "room": "salon",
+            "text": "Wyłącz dźwięk w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 261,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 279,
+            "room": "sypialnia",
+            "text": "Zrób tu trochę chłodniej do spania",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 280,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 288,
+            "room": "salon",
+            "text": "Oczy mnie bolą od tej lampy",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 297,
+            "room": "sypialnia",
+            "text": "Do czytania wystarczy mi mała lampka",
+            "level": "naturalna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 316,
+            "room": "kuchnia",
+            "text": "Wyłącz wszystko oprócz kuchni",
+            "level": "potoczna",
+            "ok": false,
+            "ok_tick": null,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 5
+          },
+          {
+            "tick": 327,
+            "room": "kuchnia",
+            "text": "Ustaw temperaturę w salonie na 17 stopni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 328,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 349,
+            "room": "kuchnia",
+            "text": "Idę spać, pogaś światła w całym domu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 350,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "blinds_sypialnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 72,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "blinds_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s3_konflikt_priorytetow_mas_s1",
+      "scenario": "s3_konflikt_priorytetow",
+      "seed": 1,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 6,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 31.607,
+      "cost_pln": 26.74,
+      "cost_pln_day": 106.96,
+      "discomfort_min": 334,
+      "discomfort_pct": 30.925925925925927,
+      "unwanted_actions": 1,
+      "actions": 28,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 1,
+      "commands_by_level": {
+        "prosta": {
+          "n": 4,
+          "ok": 4
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 550,
+      "conflicts": 10,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 16,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 23 stopnie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 17,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 32,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 33,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 51,
+            "room": "pokoj_dziecka",
+            "text": "Zostaw mi zapalone światło na noc",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 52,
+            "broken_tick": null,
+            "already_ok": true,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 84,
+            "room": "salon",
+            "text": "Ustaw światło w salonie na 50 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 85,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 131,
+            "room": "salon",
+            "text": "Zgaś światło w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 132,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 201,
+            "room": "sypialnia",
+            "text": "Włącz światło w korytarzu na całą noc",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 202,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 186,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 22,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 57,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 62,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 72,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 97,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 107,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s3_konflikt_priorytetow_mas_s2",
+      "scenario": "s3_konflikt_priorytetow",
+      "seed": 2,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 6,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 31.635,
+      "cost_pln": 26.774,
+      "cost_pln_day": 107.09599999999999,
+      "discomfort_min": 330,
+      "discomfort_pct": 30.555555555555557,
+      "unwanted_actions": 1,
+      "actions": 36,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 1,
+      "commands_by_level": {
+        "prosta": {
+          "n": 4,
+          "ok": 4
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 556,
+      "conflicts": 10,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 16,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 23 stopnie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 17,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 32,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 33,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 51,
+            "room": "pokoj_dziecka",
+            "text": "Zostaw mi zapalone światło na noc",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 52,
+            "broken_tick": null,
+            "already_ok": true,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 84,
+            "room": "salon",
+            "text": "Ustaw światło w salonie na 50 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 85,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 131,
+            "room": "salon",
+            "text": "Zgaś światło w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 132,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 201,
+            "room": "sypialnia",
+            "text": "Włącz światło w korytarzu na całą noc",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 202,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 186,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 22,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 57,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 92,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 112,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s3_konflikt_priorytetow_mas_s3",
+      "scenario": "s3_konflikt_priorytetow",
+      "seed": 3,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 6,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 31.968,
+      "cost_pln": 26.973,
+      "cost_pln_day": 107.89199999999998,
+      "discomfort_min": 326,
+      "discomfort_pct": 30.185185185185187,
+      "unwanted_actions": 1,
+      "actions": 34,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 1,
+      "commands_by_level": {
+        "prosta": {
+          "n": 4,
+          "ok": 4
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 555,
+      "conflicts": 9,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 16,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 23 stopnie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 17,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 32,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 33,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 51,
+            "room": "pokoj_dziecka",
+            "text": "Zostaw mi zapalone światło na noc",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 52,
+            "broken_tick": null,
+            "already_ok": true,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 84,
+            "room": "salon",
+            "text": "Ustaw światło w salonie na 50 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 85,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 131,
+            "room": "salon",
+            "text": "Zgaś światło w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 132,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 201,
+            "room": "sypialnia",
+            "text": "Włącz światło w korytarzu na całą noc",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 202,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 186,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 22,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 57,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 92,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s3_konflikt_priorytetow_mas_s4",
+      "scenario": "s3_konflikt_priorytetow",
+      "seed": 4,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 6,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 31.841,
+      "cost_pln": 26.876,
+      "cost_pln_day": 107.504,
+      "discomfort_min": 333,
+      "discomfort_pct": 30.833333333333332,
+      "unwanted_actions": 2,
+      "actions": 37,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 1,
+      "commands_by_level": {
+        "prosta": {
+          "n": 4,
+          "ok": 4
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 568,
+      "conflicts": 11,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 16,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 23 stopnie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 17,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 32,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 33,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 51,
+            "room": "pokoj_dziecka",
+            "text": "Zostaw mi zapalone światło na noc",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 52,
+            "broken_tick": null,
+            "already_ok": true,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 84,
+            "room": "salon",
+            "text": "Ustaw światło w salonie na 50 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 85,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 131,
+            "room": "salon",
+            "text": "Zgaś światło w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 132,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 201,
+            "room": "sypialnia",
+            "text": "Włącz światło w korytarzu na całą noc",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 202,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 12,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 186,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 17,
+            "actuator": "light_kuchnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 22,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 57,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 92,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 112,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s3_konflikt_priorytetow_mas_s5",
+      "scenario": "s3_konflikt_priorytetow",
+      "seed": 5,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 6,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 31.846,
+      "cost_pln": 26.859,
+      "cost_pln_day": 107.43599999999999,
+      "discomfort_min": 318,
+      "discomfort_pct": 29.444444444444443,
+      "unwanted_actions": 1,
+      "actions": 33,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 0,
+      "faults_by_source": {},
+      "commands_already_ok": 1,
+      "commands_by_level": {
+        "prosta": {
+          "n": 4,
+          "ok": 4
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 543,
+      "conflicts": 8,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 16,
+            "room": "kuchnia",
+            "text": "Ustaw ogrzewanie w kuchni na 23 stopnie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 17,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 32,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 33,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 51,
+            "room": "pokoj_dziecka",
+            "text": "Zostaw mi zapalone światło na noc",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 52,
+            "broken_tick": null,
+            "already_ok": true,
+            "reaction_ticks": null
+          },
+          {
+            "tick": 84,
+            "room": "salon",
+            "text": "Ustaw światło w salonie na 50 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 85,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 131,
+            "room": "salon",
+            "text": "Zgaś światło w salonie",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 132,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 201,
+            "room": "sypialnia",
+            "text": "Włącz światło w korytarzu na całą noc",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 202,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 186,
+            "actuator": "light_sypialnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 22,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 42,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 57,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 77,
+            "actuator": "light_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 92,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 102,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 112,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "command",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s4_zaklocenia_mas_s1",
+      "scenario": "s4_zaklocenia",
+      "seed": 1,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 110.653,
+      "cost_pln": 98.337,
+      "cost_pln_day": 98.337,
+      "discomfort_min": 589,
+      "discomfort_pct": 20.998217468805706,
+      "unwanted_actions": 3,
+      "actions": 192,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 10,
+      "latency_ticks_mean": 1,
+      "faults": 5,
+      "faults_by_source": {
+        "scenario": 5
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2496,
+      "conflicts": 0,
+      "conflicts_ok_pct": null,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 731,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 744,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 806,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": []
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s4_zaklocenia_mas_s2",
+      "scenario": "s4_zaklocenia",
+      "seed": 2,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 112.058,
+      "cost_pln": 99.701,
+      "cost_pln_day": 99.70100000000001,
+      "discomfort_min": 512,
+      "discomfort_pct": 18.25311942959002,
+      "unwanted_actions": 5,
+      "actions": 181,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 10,
+      "latency_ticks_mean": 1,
+      "faults": 5,
+      "faults_by_source": {
+        "scenario": 5
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2518,
+      "conflicts": 2,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 37,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 52,
+            "actuator": "thermostat_lazienka",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 691,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 694,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 871,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 57,
+            "actuator": "thermostat_lazienka",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 112,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s4_zaklocenia_mas_s3",
+      "scenario": "s4_zaklocenia",
+      "seed": 3,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 114.178,
+      "cost_pln": 103.266,
+      "cost_pln_day": 103.266,
+      "discomfort_min": 565,
+      "discomfort_pct": 20.142602495543674,
+      "unwanted_actions": 6,
+      "actions": 192,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 9,
+      "latency_ticks_mean": 1,
+      "faults": 5,
+      "faults_by_source": {
+        "scenario": 5
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2490,
+      "conflicts": 2,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 62,
+            "actuator": "thermostat_lazienka",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 646,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 701,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 711,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 716,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 991,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 67,
+            "actuator": "thermostat_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 72,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s4_zaklocenia_mas_s4",
+      "scenario": "s4_zaklocenia",
+      "seed": 4,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 110.797,
+      "cost_pln": 100.086,
+      "cost_pln_day": 100.086,
+      "discomfort_min": 626,
+      "discomfort_pct": 22.31729055258467,
+      "unwanted_actions": 4,
+      "actions": 188,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 11,
+      "latency_ticks_mean": 1,
+      "faults": 5,
+      "faults_by_source": {
+        "scenario": 5
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2503,
+      "conflicts": 2,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 616,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 646,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 696,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 721,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 32,
+            "actuator": "thermostat_lazienka",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 67,
+            "actuator": "thermostat_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "s4_zaklocenia_mas_s5",
+      "scenario": "s4_zaklocenia",
+      "seed": 5,
+      "ticks": 1440,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 5,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 112.182,
+      "cost_pln": 100.594,
+      "cost_pln_day": 100.594,
+      "discomfort_min": 709,
+      "discomfort_pct": 25.276292335115865,
+      "unwanted_actions": 5,
+      "actions": 217,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 12,
+      "latency_ticks_mean": 1,
+      "faults": 5,
+      "faults_by_source": {
+        "scenario": 5
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {
+        "prosta": {
+          "n": 3,
+          "ok": 3
+        },
+        "naturalna": {
+          "n": 2,
+          "ok": 2
+        }
+      },
+      "accuracy_prosta_pct": 100.0,
+      "accuracy_naturalna_pct": 100.0,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 2478,
+      "conflicts": 2,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 52,
+            "room": "kuchnia",
+            "text": "Włącz wiadomości w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 53,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 652,
+            "room": "pokoj_dziecka",
+            "text": "Ustaw światło na 100 procent",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 653,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 732,
+            "room": "kuchnia",
+            "text": "Włącz muzykę w kuchni",
+            "level": "prosta",
+            "ok": true,
+            "ok_tick": 733,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 842,
+            "room": "salon",
+            "text": "Przygotuj salon do filmu",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 843,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          },
+          {
+            "tick": 966,
+            "room": "salon",
+            "text": "Wyłącz wszystko w salonie, idziemy spać",
+            "level": "naturalna",
+            "ok": true,
+            "ok_tick": 967,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 636,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 729,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 786,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 801,
+            "actuator": "light_salon",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 871,
+            "actuator": "thermostat_pokoj_dziecka",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 52,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 82,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "wieczor_filmowy_mas_s1",
+      "scenario": "wieczor_filmowy",
+      "seed": 1,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 25.735,
+      "cost_pln": 26.651,
+      "cost_pln_day": 106.60400000000001,
+      "discomfort_min": 240,
+      "discomfort_pct": 22.79202279202279,
+      "unwanted_actions": 2,
+      "actions": 36,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 536,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "level": null,
+            "ok": true,
+            "ok_tick": 181,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 246,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 341,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 67,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "wieczor_filmowy_mas_s2",
+      "scenario": "wieczor_filmowy",
+      "seed": 2,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 25.706,
+      "cost_pln": 26.849,
+      "cost_pln_day": 107.39599999999999,
+      "discomfort_min": 209,
+      "discomfort_pct": 19.81042654028436,
+      "unwanted_actions": 1,
+      "actions": 42,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 558,
+      "conflicts": 0,
+      "conflicts_ok_pct": null,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "level": null,
+            "ok": true,
+            "ok_tick": 181,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 276,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": []
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "wieczor_filmowy_mas_s3",
+      "scenario": "wieczor_filmowy",
+      "seed": 3,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 26.1,
+      "cost_pln": 27.338,
+      "cost_pln_day": 109.352,
+      "discomfort_min": 201,
+      "discomfort_pct": 19.23444976076555,
+      "unwanted_actions": 0,
+      "actions": 46,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 568,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "level": null,
+            "ok": true,
+            "ok_tick": 181,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 42,
+            "actuator": "thermostat_pokoj_dziecka",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "wieczor_filmowy_mas_s4",
+      "scenario": "wieczor_filmowy",
+      "seed": 4,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 25.803,
+      "cost_pln": 26.83,
+      "cost_pln_day": 107.32,
+      "discomfort_min": 226,
+      "discomfort_pct": 21.544327931363203,
+      "unwanted_actions": 2,
+      "actions": 61,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 583,
+      "conflicts": 4,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "level": null,
+            "ok": true,
+            "ok_tick": 181,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 22,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 256,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "thermostat_salon",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 52,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 52,
+            "actuator": "light_lazienka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 82,
+            "actuator": "light_kuchnia",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "wieczor_filmowy_mas_s5",
+      "scenario": "wieczor_filmowy",
+      "seed": 5,
+      "ticks": 360,
+      "agents": [
+        "audio_agent",
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 1,
+      "command_accuracy_pct": 100.0,
+      "reaction_ticks": 1,
+      "reaction_s": 2.0,
+      "energy_kwh": 25.8,
+      "cost_pln": 27.056,
+      "cost_pln_day": 108.224,
+      "discomfort_min": 232,
+      "discomfort_pct": 22.095238095238095,
+      "unwanted_actions": 2,
+      "actions": 57,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 1,
+      "faults_by_source": {
+        "scenario": 1
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 557,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [
+          {
+            "tick": 180,
+            "room": "salon",
+            "text": "Przygotuj dom na wieczór filmowy",
+            "level": null,
+            "ok": true,
+            "ok_tick": 181,
+            "broken_tick": null,
+            "already_ok": false,
+            "reaction_ticks": 1
+          }
+        ],
+        "unwanted": [
+          {
+            "tick": 131,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 321,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 72,
+            "actuator": "light_kuchnia",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "awaria_czujnika_mas_s1",
+      "scenario": "awaria_czujnika",
+      "seed": 1,
+      "ticks": 420,
+      "agents": [
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 0,
+      "command_accuracy_pct": null,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 30.576,
+      "cost_pln": 32.269,
+      "cost_pln_day": 110.63657142857143,
+      "discomfort_min": 199,
+      "discomfort_pct": 17.22943722943723,
+      "unwanted_actions": 4,
+      "actions": 58,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 2,
+      "faults_by_source": {
+        "scenario": 2
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 634,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [],
+        "unwanted": [
+          {
+            "tick": 211,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 216,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 291,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 376,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "awaria_czujnika_mas_s2",
+      "scenario": "awaria_czujnika",
+      "seed": 2,
+      "ticks": 420,
+      "agents": [
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 0,
+      "command_accuracy_pct": null,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 30.099,
+      "cost_pln": 31.95,
+      "cost_pln_day": 109.54285714285714,
+      "discomfort_min": 200,
+      "discomfort_pct": 17.54385964912281,
+      "unwanted_actions": 1,
+      "actions": 51,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 2,
+      "faults_by_source": {
+        "scenario": 2
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 638,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [],
+        "unwanted": [
+          {
+            "tick": 201,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 22,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "awaria_czujnika_mas_s3",
+      "scenario": "awaria_czujnika",
+      "seed": 3,
+      "ticks": 420,
+      "agents": [
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 0,
+      "command_accuracy_pct": null,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 30.506,
+      "cost_pln": 32.412,
+      "cost_pln_day": 111.12685714285713,
+      "discomfort_min": 178,
+      "discomfort_pct": 15.600350569675722,
+      "unwanted_actions": 4,
+      "actions": 67,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 2,
+      "faults_by_source": {
+        "scenario": 2
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 660,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [],
+        "unwanted": [
+          {
+            "tick": 181,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 241,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 331,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 371,
+            "actuator": "light_lazienka",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 102,
+            "actuator": "thermostat_kuchnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "awaria_czujnika_mas_s4",
+      "scenario": "awaria_czujnika",
+      "seed": 4,
+      "ticks": 420,
+      "agents": [
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 0,
+      "command_accuracy_pct": null,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 30.436,
+      "cost_pln": 32.365,
+      "cost_pln_day": 110.9657142857143,
+      "discomfort_min": 272,
+      "discomfort_pct": 23.61111111111111,
+      "unwanted_actions": 5,
+      "actions": 82,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 2,
+      "faults_by_source": {
+        "scenario": 2
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 684,
+      "conflicts": 4,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [],
+        "unwanted": [
+          {
+            "tick": 131,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 176,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 201,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 211,
+            "actuator": "thermostat_lazienka",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 321,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 27,
+            "actuator": "thermostat_sypialnia",
+            "proposed": "comfort",
+            "active": "energy",
+            "accepted": true,
+            "ok": true
+          },
+          {
+            "tick": 62,
+            "actuator": "light_kuchnia",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          },
+          {
+            "tick": 62,
+            "actuator": "thermostat_lazienka",
+            "proposed": "comfort",
+            "active": "comfort",
+            "accepted": true,
+            "ok": null
+          },
+          {
+            "tick": 82,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    },
+    {
+      "run_id": "awaria_czujnika_mas_s5",
+      "scenario": "awaria_czujnika",
+      "seed": 5,
+      "ticks": 420,
+      "agents": [
+        "blinds_agent",
+        "heating_agent",
+        "light_agent"
+      ],
+      "commands": 0,
+      "command_accuracy_pct": null,
+      "reaction_ticks": null,
+      "reaction_s": null,
+      "energy_kwh": 30.268,
+      "cost_pln": 32.116,
+      "cost_pln_day": 110.11200000000001,
+      "discomfort_min": 265,
+      "discomfort_pct": 23.266022827041265,
+      "unwanted_actions": 6,
+      "actions": 78,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "rejected_by_reason": {},
+      "ineffective_actions": 0,
+      "latency_ticks_mean": 1,
+      "faults": 2,
+      "faults_by_source": {
+        "scenario": 2
+      },
+      "commands_already_ok": 0,
+      "commands_by_level": {},
+      "accuracy_prosta_pct": null,
+      "accuracy_naturalna_pct": null,
+      "accuracy_potoczna_pct": null,
+      "agent_messages": 660,
+      "conflicts": 1,
+      "conflicts_ok_pct": 100.0,
+      "agent_failures": 1,
+      "details": {
+        "commands": [],
+        "unwanted": [
+          {
+            "tick": 92,
+            "actuator": "light_pokoj_dziecka",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 131,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 271,
+            "actuator": "light_kuchnia",
+            "why": "light_off_occupied"
+          },
+          {
+            "tick": 271,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 296,
+            "actuator": "thermostat_salon",
+            "why": "setpoint_below_pref"
+          },
+          {
+            "tick": 376,
+            "actuator": "thermostat_kuchnia",
+            "why": "setpoint_below_pref"
+          }
+        ],
+        "rejected_reasons": {},
+        "conflicts": [
+          {
+            "tick": 77,
+            "actuator": "light_pokoj_dziecka",
+            "proposed": "energy",
+            "active": "comfort",
+            "accepted": false,
+            "ok": true
+          }
+        ]
+      },
+      "variant": "mas"
+    }
+  ]
+}

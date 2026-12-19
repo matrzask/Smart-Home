@@ -1,0 +1,44 @@
+{
+  "MOVIE": {
+    "priority": "command",
+    "ttl_ticks": 150,
+    "scope": "room",
+    "settings": {
+      "light": {"on": true, "brightness": 20},
+      "blinds": 0,
+      "audio": {"on": true, "volume": 40, "scene": "movie"}
+    },
+    "if_stuck": {
+      "blinds": {"light": {"on": true, "brightness": 10}}
+    }
+  },
+  "NIGHT": {
+    "priority": "command",
+    "ttl_ticks": 450,
+    "scope": "room",
+    "settings": {
+      "light": {"on": false},
+      "blinds": 0,
+      "audio": {"on": false}
+    }
+  },
+  "MORNING": {
+    "priority": "command",
+    "ttl_ticks": 60,
+    "scope": "room",
+    "settings": {
+      "light": {"on": true, "brightness": 60},
+      "blinds": 100
+    }
+  },
+  "AWAY": {
+    "priority": "command",
+    "ttl_ticks": 600,
+    "scope": "house",
+    "settings": {
+      "light": {"on": false},
+      "audio": {"on": false},
+      "thermostat": 17
+    }
+  }
+}

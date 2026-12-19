@@ -99,3 +99,65 @@ def test_initial_state_rooms_only_existing_devices(tmp_path, rooms, match):
 def test_initial_state_rooms_valid(tmp_path):
     cfg = config.load(write_scenario_rooms(tmp_path, {"salon": {"window_open": True, "temp_c": 18.0}}))
     assert cfg["scenario"]["initial_state"]["rooms"]["salon"]["window_open"] is True
+
+
+@pytest.mark.parametrize("change, match", [
+    ({"max_action_age_ticks": -1}, "max_action_age_ticks"),
+    ({"max_action_age_ticks": 2.5}, "max_action_age_ticks"),
+    ({"noise": {"dropout_prob": 1.5}}, "out_of_range:dropout_prob"),
+    ({"noise": {"delay_ticks": "3"}}, "invalid_value:delay_ticks"),
+    ({"random_faults": {"prob_per_tick": 2}}, "prob_per_tick"),
+    ({"random_faults": {"duration_ticks": [50, 10]}}, "duration_ticks"),
+])
+def test_bad_sim_values_are_reported(tmp_path, change, match):
+    path = write_sim(tmp_path)
+    sim = json.loads(path.read_text(encoding="utf-8"))
+    for key, value in change.items():
+        if isinstance(value, dict):
+            sim[key].update(value)
+        else:
+            sim[key] = value
+    path.write_text(json.dumps(sim), encoding="utf-8")
+    with pytest.raises(config.ConfigError, match=match):
+        config.load(path)
+
+
+def test_missing_max_action_age_is_reported(tmp_path):
+    path = write_sim(tmp_path)
+    sim = json.loads(path.read_text(encoding="utf-8"))
+    del sim["max_action_age_ticks"]
+    path.write_text(json.dumps(sim), encoding="utf-8")
+    with pytest.raises(config.ConfigError, match="max_action_age_ticks"):
+        config.load(path)
+
+
+def load_with_scenario(tmp_path, **changes):
+    scen = json.loads((ROOT / "scenarios/wieczor_filmowy.json").read_text(encoding="utf-8"))
+    scen.update(changes)
+    path = tmp_path / "scen.json"
+    path.write_text(json.dumps(scen), encoding="utf-8")
+    return config.load(write_sim(tmp_path, scenario=str(path)))
+
+
+def test_scenario_overrides_every_noise_parameter(tmp_path):
+    noise = {"temp_sd_c": 0.6, "lux_rel_sd": 0.1, "dropout_prob": 0.1, "delay_ticks": 3, "pir_detect_prob": 0.8,
+             "pir_false_prob": 0.02, "contact_flip_prob": 0.002, "command_word_drop_prob": 0.05}
+    assert set(noise) == set(config.NOISE_KEYS)
+    assert load_with_scenario(tmp_path, noise=noise)["sim"]["noise"] == noise
+
+
+def test_scenario_overrides_random_faults(tmp_path):
+    cfg = load_with_scenario(tmp_path, random_faults={"prob_per_tick": 0.05, "types": ["actuator_stuck"]})
+    assert cfg["sim"]["random_faults"] == {"prob_per_tick": 0.05, "duration_ticks": [30, 120],
+                                           "types": ["actuator_stuck"]}
+
+
+@pytest.mark.parametrize("change, match", [
+    ({"random_faults": {"types": ["pozar"]}}, "scenariusz/random_faults.*pozar"),
+    ({"random_faults": {"czas": 3}}, "nieznany parametr 'czas'"),
+    ({"noise": {"delay": 3}}, "nieznany parametr 'delay'"),
+    ({"noise": {"delay_ticks": -1}}, "out_of_range:delay_ticks"),
+])
+def test_bad_scenario_overrides_are_reported(tmp_path, change, match):
+    with pytest.raises(config.ConfigError, match=match):
+        load_with_scenario(tmp_path, **change)

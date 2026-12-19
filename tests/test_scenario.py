@@ -20,9 +20,9 @@ def in_project_root(monkeypatch):
     monkeypatch.chdir(ROOT)
 
 
-def test_five_scenarios_exist():
-    assert SCENARIOS == ["awaria_czujnika", "mrozny_sloneczny_dzien", "niespodziewany_powrot",
-                         "poranek_wyjscie", "wieczor_filmowy"]
+def test_phase2_scenarios_exist():
+    assert {"awaria_czujnika", "mrozny_sloneczny_dzien", "niespodziewany_powrot",
+            "poranek_wyjscie", "wieczor_filmowy"} <= set(SCENARIOS)
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
@@ -44,9 +44,9 @@ def test_event_tick_crosses_midnight():
 
 def test_word_drop_noise():
     scen = {"events": [], "start_time": "2027-01-11T17:00:00"}
-    assert Scenario(scen, 1, random.Random(0), 0.0).noisy_text("Przygotuj dom na film") == "Przygotuj dom na film"
-    assert Scenario(scen, 1, random.Random(0), 1.0).noisy_text("Przygotuj dom na film") == ""
-    texts = {Scenario(scen, 1, random.Random(s), 0.5).noisy_text("a b c d e f") for s in range(20)}
+    assert Scenario(scen, 1, random.Random(0), {"command_word_drop_prob": 0.0}).noisy_text("Przygotuj dom na film") == "Przygotuj dom na film"
+    assert Scenario(scen, 1, random.Random(0), {"command_word_drop_prob": 1.0}).noisy_text("Przygotuj dom na film") == ""
+    texts = {Scenario(scen, 1, random.Random(s), {"command_word_drop_prob": 0.5}).noisy_text("a b c d e f") for s in range(20)}
     assert len(texts) > 5
 
 
@@ -133,7 +133,7 @@ def control_env():
 
 def control(env, raw, tick=0):
     clock, faults, _ = env
-    return sim.handle_control(raw, clock, faults, tick)
+    return sim.handle_control(raw, clock, faults, {}, tick)
 
 
 def test_control_commands(control_env):
@@ -149,17 +149,20 @@ def test_control_commands(control_env):
 @pytest.mark.parametrize("raw, reason", [
     (b"nie json", "invalid_json"),
     (b"[]", "invalid_json"),
-    (b'{"cmd": "jump"}', "unknown_cmd"),
-    (b'{"cmd": "speed", "factor": 50}', "out_of_range"),
-    (b'{"cmd": "speed", "factor": "4"}', "invalid_value"),
-    (b'{"cmd": "speed"}', "invalid_value"),
-    (b'{"cmd": "fault", "fault": "explode", "target": "temp_salon", "duration_ticks": 5}', "unknown_fault"),
-    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_garaz", "duration_ticks": 5}', "unknown_target"),
-    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "light_salon", "duration_ticks": 5}', "unknown_target"),
-    (b'{"cmd": "fault", "fault": "actuator_stuck", "target": "temp_salon", "duration_ticks": 5}', "unknown_target"),
-    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 0}', "invalid_value"),
-    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 2.5}', "invalid_value"),
-    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon"}', "invalid_value"),
+    (b'{"cmd": "jump"}', "unknown_cmd:jump"),
+    (b'{"factor": 2}', "unknown_cmd:null"),
+    (b'{"cmd": "speed", "factor": 50}', "out_of_range:factor"),
+    (b'{"cmd": "speed", "factor": "4"}', "invalid_value:factor"),
+    (b'{"cmd": "speed"}', "invalid_value:factor"),
+    (b'{"cmd": "fault", "fault": "explode", "target": "temp_salon", "duration_ticks": 5}', "unknown_fault:explode"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_garaz", "duration_ticks": 5}', "unknown_target:temp_garaz"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "light_salon", "duration_ticks": 5}',
+     "unknown_target:light_salon"),
+    (b'{"cmd": "fault", "fault": "actuator_stuck", "target": "temp_salon", "duration_ticks": 5}',
+     "unknown_target:temp_salon"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 0}', "invalid_value:duration_ticks"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon", "duration_ticks": 2.5}', "invalid_value:duration_ticks"),
+    (b'{"cmd": "fault", "fault": "sensor_freeze", "target": "temp_salon"}', "invalid_value:duration_ticks"),
 ])
 def test_invalid_control_is_rejected(control_env, raw, reason):
     c, faults, _ = control_env
@@ -179,7 +182,7 @@ def test_live_fault(control_env):
                                     "until_tick": 42, "source": "live"}]
     # drugi raz na to samo urządzenie: odrzucone, pierwsza awaria trwa dalej
     fields, fault_event = control(control_env, raw.replace(b"sensor_offline", b"sensor_freeze"), tick=13)
-    assert (fields["reason"], fault_event) == ("target_busy", None)
+    assert (fields["reason"], fault_event) == ("target_busy:motion_salon", None)
     assert faults.sensor_fault("motion_salon") == "sensor_offline"
 
 
@@ -218,6 +221,7 @@ def test_live_commands():
     (b'{"room": "salon", "text": "   ", "source": "live"}', "missing_text"),
     (b'{"room": "garaz", "text": "x", "source": "live"}', "unknown_room"),
     (b'{"text": "x", "source": "live"}', "unknown_room"),
+    (b'{"room": ["salon"], "text": "x", "source": "live"}', "unknown_room"),
 ])
 def test_invalid_live_commands_are_logged(raw, reason):
     from helpers import make_world

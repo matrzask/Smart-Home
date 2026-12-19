@@ -1,6 +1,6 @@
 import mqtt, { type MqttClient } from "mqtt";
 
-const topic = "or/viewer/state";
+const topic = "sim/truth/state";
 
 export async function GET(request: Request) {
   // Reading the request signal keeps this streaming route request-time only.
@@ -69,15 +69,17 @@ export async function GET(request: Request) {
           "or/control": { qos: 1 },
           "or/actuators/+/set": { qos: 1 },
           "or/actuators/+/ack": { qos: 1 },
+          "or/agents/+/msg": { qos: 1 },
+          "or/agents/+/status": { qos: 1 },
         }, (error, granted) => {
           if (error || !granted?.length || granted.some((item) => item.qos === 128)) {
             status(false, "Nie udało się zasubskrybować stanu symulatora.");
             return;
           }
-          status(true, "Subskrypcja stanu symulatora aktywna.");
+          status(true, "Subskrypcja stanu symulatora i rozmów agentów aktywna.");
         });
       });
-      client.on("message", (receivedTopic, payload) => {
+      client.on("message", (receivedTopic, payload, packet) => {
         try {
           const data: unknown = JSON.parse(payload.toString());
           if (receivedTopic === topic) send("state", data);
@@ -86,6 +88,10 @@ export async function GET(request: Request) {
           else if (receivedTopic.startsWith("or/actuators/")) {
             const [, , actuator, kind] = receivedTopic.split("/");
             send("decision", { actuator, kind, data });
+          } else if (receivedTopic.startsWith("or/agents/")) {
+            // Agent id from the topic: the receiver for msg, the reporting agent for status.
+            const [, , id, kind] = receivedTopic.split("/");
+            send(kind === "status" ? "agent_status" : "agent_msg", { id, data, retained: packet.retain });
           } else if (receivedTopic.startsWith("or/sensors/")) {
             send("sensor", { id: receivedTopic.slice("or/sensors/".length), sample: data });
           }

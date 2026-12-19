@@ -45,9 +45,7 @@ class Sensors:
         self.rng = rng
         self.faults = faults
         self.sensors = sensor_list(world)
-        # opóźnienie: globalne z noise.delay_ticks, scenariusz może nadpisać dla wybranych czujników
-        per_sensor = scenario.get("sensor_delay", {})
-        self.delay = {sid: per_sensor.get(sid, self.noise["delay_ticks"]) for sid, _, _ in self.sensors}
+        self.sensor_delay = scenario.get("sensor_delay", {})  # opóźnienia wybranych czujników ze scenariusza
         self.queue = []          # (krok publikacji, rekord) w kolejności dodania (FIFO)
         self.last_true = {}      # ostatnia prawdziwa wartość czujników drzwi/okien (wykrycie zmiany)
         self.last_measured = {}  # ostatni odczyt (do awarii sensor_freeze)
@@ -110,6 +108,12 @@ class Sensors:
             return changed or tick % self.heartbeat_every == 0
         return True
 
+    def delay(self, sid):
+        """Opóźnienie czujnika teraz: ze scenariusza albo globalne, które operator może zmienić na żywo.
+        Odczyty, które już czekają w kolejce, zachowują swój termin. Po skróceniu opóźnienia wychodzą więc
+        razem z nowszymi, ale żaden nie ginie."""
+        return self.sensor_delay.get(sid, self.noise["delay_ticks"])
+
     def step(self, tick, sim_time):
         """Mierzy wszystkie czujniki i zwraca rekordy, których czas publikacji to ten krok.
         Rekord: sensor, unit, tick i sim_time pomiaru, true, measured (None gdy nie publikujemy),
@@ -140,7 +144,7 @@ class Sensors:
                 "true": round_value(true), "measured": round_value(measured) if publish else None,
                 "dropped": dropped, "fault": fault, "publish": publish,
             }
-            self.queue.append((tick + self.delay[sid], record))
+            self.queue.append((tick + self.delay(sid), record))
 
         due = [rec for when, rec in self.queue if when == tick]
         self.queue = [(when, rec) for when, rec in self.queue if when != tick]
